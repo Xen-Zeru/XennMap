@@ -1,13 +1,11 @@
 package com.xennmap.data.maps.bathymetry.download
 
-import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.xennmap.data.maps.bathymetry.model.BathymetryRegion
-import com.xennmap.data.maps.bathymetry.source.BathymetryBinaryGridReader
 import com.xennmap.data.maps.bathymetry.source.BathymetryMbtilesProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,7 +19,6 @@ import java.util.zip.ZipFile
 import androidx.work.workDataOf
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.roundToInt
 
 /**
  * WorkManager worker for downloading bathymetry data.

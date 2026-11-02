@@ -1,6 +1,5 @@
 package com.xennmap.domain.repository
 
-import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.GpsState
 import kotlinx.coroutines.flow.StateFlow
 

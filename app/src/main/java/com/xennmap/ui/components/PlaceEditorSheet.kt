@@ -1,5 +1,6 @@
 package com.xennmap.ui.components
 
+import com.xennmap.presentation.common.FeatureAvailability
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -75,14 +76,16 @@ fun PlaceEditorSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
-            Text(
-                text = estimatedDepth?.let {
-                    "Charted Depth: " + FormatUtils.depth(it.meters, depthUnit) +
-                        if (it.downloaded) " (downloaded area)" else " (charted)"
-                } ?: "Depth unavailable at this point",
-                style = MaterialTheme.typography.bodySmall,
-                color = XennThemeExtended.colors.textSecondary,
-            )
+            if (FeatureAvailability.bathymetryControlsEnabled) {
+                Text(
+                    text = estimatedDepth?.let {
+                        "Charted Depth: " + FormatUtils.depth(it.meters, depthUnit) +
+                            if (it.downloaded) " (downloaded area)" else " (charted)"
+                    } ?: "Depth unavailable at this point",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = XennThemeExtended.colors.textSecondary,
+                )
+            }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; nameError = false },

@@ -13,17 +13,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,13 +40,13 @@ import com.xennmap.domain.model.DistanceUnit
 import com.xennmap.domain.model.LocationAccuracyMode
 import com.xennmap.domain.model.SpeedUnit
 import com.xennmap.domain.model.ThemeMode
+import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.ui.components.SectionHeader
 import com.xennmap.ui.theme.XennThemeExtended
 
 
 @Composable
 fun ProfileScreen(
-    onOpenOffline: () -> Unit,
     vm: ProfileViewModel = hiltViewModel(),
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
@@ -105,16 +101,18 @@ fun ProfileScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Text("Depth", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DepthUnit.entries.forEach { unit ->
-                    FilterChip(
-                        selected = ui.settings.depthUnit == unit,
-                        onClick = { vm.setDepthUnit(unit) },
-                        label = { Text(unit.label) },
-                    )
+            if (FeatureAvailability.bathymetryControlsEnabled) {
+                Spacer(Modifier.height(12.dp))
+                Text("Depth", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DepthUnit.entries.forEach { unit ->
+                        FilterChip(
+                            selected = ui.settings.depthUnit == unit,
+                            onClick = { vm.setDepthUnit(unit) },
+                            label = { Text(unit.label) },
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -135,10 +133,22 @@ fun ProfileScreen(
         SectionHeader("MAP")
         SettingsCard {
             val layers = ui.settings.layers
-            ToggleRow("Bathymetry", "Depth zones from available chart data", layers.bathymetryEnabled) {
+            ToggleRow(
+                "Bathymetry",
+                if (FeatureAvailability.bathymetryControlsEnabled) "Depth zones from available chart data"
+                else FeatureAvailability.unavailableMessage,
+                FeatureAvailability.visibleLayers(layers).bathymetryEnabled,
+                enabled = FeatureAvailability.bathymetryControlsEnabled,
+            ) {
                 vm.setLayers(layers.copy(bathymetryEnabled = it))
             }
-            ToggleRow("Depth labels", "Small depth markers on the water", layers.depthLabelsEnabled) {
+            ToggleRow(
+                "Depth labels",
+                if (FeatureAvailability.bathymetryControlsEnabled) "Small depth markers on the water"
+                else FeatureAvailability.unavailableMessage,
+                FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
+                enabled = FeatureAvailability.bathymetryControlsEnabled,
+            ) {
                 vm.setLayers(layers.copy(depthLabelsEnabled = it))
             }
             ToggleRow("Saved places", "Show your pins on the map", layers.savedPlacesVisible) {
@@ -153,7 +163,7 @@ fun ProfileScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Satellite imagery", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Available in a future update — needs a downloadable imagery package.",
+                        "Available in a future update.",
                         style = MaterialTheme.typography.bodySmall,
                         color = XennThemeExtended.colors.textSecondary,
                     )
@@ -203,7 +213,7 @@ fun ProfileScreen(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "GPS works fully offline. XennMap pauses GPS when hidden to save battery.",
+                    "GPS can work without internet. Background and screen-off recording are not guaranteed; keep XennMap visible while recording.",
                     style = MaterialTheme.typography.bodySmall,
                     color = XennThemeExtended.colors.textSecondary,
                 )
@@ -245,7 +255,7 @@ fun ProfileScreen(
             Spacer(Modifier.height(10.dp))
             Text("Privacy", style = MaterialTheme.typography.titleMedium)
             Text(
-                "All locations, tracks and settings stay on this device. Nothing is uploaded — your fishing spots belong to you.",
+                "Places, tracks, location history and settings are stored locally. Android backup or device transfer may include this data. Online maps contact the map provider; XennMap has no account or cloud-sync service.",
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
@@ -273,6 +283,7 @@ private fun ToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
     Row(
@@ -289,6 +300,6 @@ private fun ToggleRow(
                 color = XennThemeExtended.colors.textSecondary,
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

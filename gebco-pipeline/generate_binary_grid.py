@@ -80,32 +80,21 @@ def extract_tile(elev, ds, tile_lat, tile_lon):
         # Tile is outside the dataset bounds
         return np.full((CELLS_PER_DEG, CELLS_PER_DEG), NO_DATA, dtype=np.int16)
     
-    # Extract the tile (lat_var decreases northward, so we need to reverse lat)
-    lat_start = lat_indices[0]
-    lat_end = lat_indices[-1] + 1
-    lon_start = lon_indices[0]
-    lon_end = lon_indices[-1] + 1
-    
-    # Extract the tile (lat_var decreases northward, so we need to reverse)
-    tile_data = elev[lat_start:lat_end, lon_start:lon_end]
-    
-    # The lat array is decreasing (north to south), so we need to flip vertically
-    tile_data = tile_data[::-1, :]
-    
-    # Ensure correct shape (240x240)
-    if tile_data.shape != (CELLS_PER_DEG, CELLS_PER_DEG):
-        # Pad or crop if needed
-        padded = np.full((CELLS_PER_DEG, CELLS_PER_DEG), NO_DATA, dtype=np.int16)
-        h, w = min(tile_data.shape[0], CELLS_PER_DEG), min(tile_data.shape[1], CELLS_PER_DEG)
-        padded[:h, :w] = tile_data[:h, :w]
-        tile_data = padded
-    
+    # Position cells by geographic coordinate rather than padding a partial tile at row 0.
+    # This also supports either latitude ordering in a source NetCDF.
+    tile_data = np.full((CELLS_PER_DEG, CELLS_PER_DEG), NO_DATA, dtype=np.int16)
+    lat_indices = lat_indices[lat_var[lat_indices] < PH_NORTH]
+    lon_indices = lon_indices[lon_var[lon_indices] < PH_EAST]
+    rows = np.floor((tile_lat + 1 - lat_var[lat_indices]) * CELLS_PER_DEG).astype(int)
+    cols = np.floor((lon_var[lon_indices] - tile_lon) * CELLS_PER_DEG).astype(int)
+    tile_data[np.ix_(rows, cols)] = elev[np.ix_(lat_indices, lon_indices)]
+
     return tile_data
 
 def write_binary_tile(tile_data, output_path):
     """Write tile as little-endian int16 binary file."""
     # Ensure int16
-    tile_data = tile_data.astype(np.int16)
+    tile_data = tile_data.astype("<i2")
     # Write as little-endian binary
     with open(output_path, 'wb') as f:
         f.write(tile_data.tobytes(order='C'))

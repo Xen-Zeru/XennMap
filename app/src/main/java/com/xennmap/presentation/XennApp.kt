@@ -15,9 +15,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -26,7 +28,6 @@ import com.xennmap.presentation.dashboard.DashboardScreen
 import com.xennmap.presentation.locations.LocationsScreen
 import com.xennmap.presentation.map.MapScreen
 import com.xennmap.presentation.navigation.NavigationScreen
-import com.xennmap.presentation.offline.OfflineMapsScreen
 import com.xennmap.presentation.profile.ProfileScreen
 import com.xennmap.presentation.tracks.TracksScreen
 
@@ -51,8 +52,7 @@ private val bottomTabs = listOf(
 )
 
 @Composable
-fun XennApp() {
-    val navController = rememberNavController()
+fun XennApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = bottomTabs.any { it.route == currentRoute }
@@ -91,7 +91,6 @@ fun XennApp() {
                 DashboardScreen(
                     onOpenMap = { navController.navigateTo(Routes.MAP) },
                     onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
-                    onOpenOffline = { navController.navigate(Routes.OFFLINE) },
                     onOpenTracks = { navController.navigateTo(Routes.TRACKS) },
                 )
             }
@@ -99,7 +98,6 @@ fun XennApp() {
                 MapScreen(
                     onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
                     onOpenDashboard = { navController.navigateTo(Routes.DASHBOARD) },
-                    onOpenOffline = { navController.navigate(Routes.OFFLINE) },
                     onOpenProfile = { navController.navigateTo(Routes.PROFILE) },
                 )
             }
@@ -113,13 +111,16 @@ fun XennApp() {
                 TracksScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
             }
             composable(Routes.PROFILE) {
-                ProfileScreen(onOpenOffline = { navController.navigate(Routes.OFFLINE) })
+                ProfileScreen()
             }
             composable(Routes.OFFLINE) {
-                OfflineMapsScreen(
-                    onClose = { navController.popBackStack() },
-                    onOpenMap = { navController.navigateTo(Routes.MAP) },
-                )
+                // A restored retired destination must not instantiate its screen/viewmodel.
+                LaunchedEffect(Unit) {
+                    navController.navigate(Routes.MAP) {
+                        popUpTo(Routes.OFFLINE) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
             }
         }
     }

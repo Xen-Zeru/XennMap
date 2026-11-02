@@ -1,7 +1,6 @@
 package com.xennmap.data.maps.bathymetry.source
 
 import android.content.Context
-import com.xennmap.data.maps.bathymetry.model.BathymetryRegion
 import com.xennmap.domain.model.BathymetryMetadata
 import org.maplibre.android.style.sources.RasterSource
 import java.io.File

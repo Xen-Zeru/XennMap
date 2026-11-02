@@ -1,7 +1,7 @@
 package com.xennmap.presentation.locations
 
+import com.xennmap.presentation.common.FeatureAvailability
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -239,7 +239,7 @@ private fun PlaceCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
-            depth?.let { d ->
+            depth?.takeIf { FeatureAvailability.bathymetryControlsEnabled }?.let { d ->
                 Text(
                     "Depth: ~" + FormatUtils.depth(d.meters, depthUnit) +
                         if (d.downloaded) " (downloaded)" else " (chart)",

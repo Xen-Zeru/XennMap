@@ -3,7 +3,6 @@ package com.xennmap.domain.usecase
 import com.xennmap.domain.model.TrackPoint
 import com.xennmap.utils.GeoUtils
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 data class TrackStats(
     val distanceMeters: Double,

@@ -21,7 +21,7 @@ class BathymetryTile(
 ) {
     fun readDepthMeters(cellX: Int, cellY: Int): Int {
         val index = (cellY * BathymetryBinaryGridReader.CELLS_PER_DEG + cellX) * 2
-        return data[index].toInt() + (data[index + 1].toInt() shl 8) // little-endian int16
+        return (data[index].toInt() and 0xff) or (data[index + 1].toInt() shl 8) // little-endian int16
     }
 
     companion object {

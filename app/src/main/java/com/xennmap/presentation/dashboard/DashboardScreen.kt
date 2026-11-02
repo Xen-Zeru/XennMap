@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Anchor
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Notifications
@@ -28,14 +27,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -52,7 +49,6 @@ import com.xennmap.utils.GeoUtils
 fun DashboardScreen(
     onOpenMap: () -> Unit,
     onOpenLocations: () -> Unit,
-    onOpenOffline: () -> Unit,
     onOpenTracks: () -> Unit,
     vm: DashboardViewModel = hiltViewModel(),
 ) {
@@ -81,7 +77,7 @@ fun DashboardScreen(
             }
         }
         Text(
-            "Your Offline Sea Map Companion",
+            "GPS guidance for docks and fishing spots",
             style = MaterialTheme.typography.bodyMedium,
             color = XennThemeExtended.colors.textSecondary,
         )
@@ -129,12 +125,6 @@ fun DashboardScreen(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatCard(
-                value = "${ui.regionCount}",
-                label = "Offline regions",
-                icon = Icons.Rounded.Download,
-                modifier = Modifier.weight(1f),
-            )
-            StatCard(
                 value = "${ui.placeCount}",
                 label = "Saved locations",
                 icon = Icons.Rounded.Place,
@@ -164,9 +154,6 @@ fun DashboardScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onOpenLocations, modifier = Modifier.weight(1f)) {
                 Text("Locations")
-            }
-            OutlinedButton(onClick = onOpenOffline, modifier = Modifier.weight(1f)) {
-                Text("Offline Maps")
             }
             OutlinedButton(onClick = onOpenTracks, modifier = Modifier.weight(1f)) {
                 Text("Tracks")

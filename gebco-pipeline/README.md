@@ -1,186 +1,108 @@
-# GEBCO 2024 Bathymetry Preprocessing Pipeline
+# GEBCO 2024 Android asset preparation
 
-## Overview
-This pipeline converts the GEBCO 2024 NetCDF grid into two Android-friendly formats:
-1. **MBTiles** - For MapLibre raster-dem/raster rendering
-2. **Binary grid tiles** - For fast offline point queries
+Bathymetry display is currently forced OFF and its controls are temporarily
+unavailable. This pipeline is retained to reproduce the APK's bundled assets and
+regression-check the query/provisioning infrastructure. These data are not an
+offline base map, live sonar, or suitable for navigation/safety at sea.
 
-## Prerequisites
+## Existing source data and outputs
 
-### Fedora/RHEL Setup
-```bash
-sudo dnf install gdal python3-gdal python3-numpy python3-netcdf4 unzip
-```
+Preserve all original NetCDFs, compressed packages and binary grids. The app uses
+the existing Philippine source subset `GEBCO_2024_PH.nc`, covering 4–21.5°N and
+116–127°E at 15 arc-second spacing. Do not replace missing values with synthetic
+sea depths. Grids contain signed little-endian int16 elevations: negative values
+below mean sea level, positive land and -32768 NoData.
 
-### Ubuntu/Debian Setup
-```bash
-sudo apt-get install gdal-bin python3-gdal python3-numpy python3-netcdf4 unzip
-```
+The preparation script is the supported APK path. Historical regional ZIPs and
+metadata remain as source packages, not active download services. No production
+bathymetry download CDN is configured; the current interface exposes no download
+flow. The old generic gdal2tiles recipe did not reproduce the app's corrected
+color-band raster or TMS row indexing and should not be used for APK preparation.
 
-### Verify GDAL Version
-```bash
-gdalinfo --version
-# Should be 3.5+ for NetCDF-4 support
-```
+For future dataset regeneration, `generate_binary_grid.py --help` and
+`generate_mbtiles.py --help` describe the generators. Normal fresh-clone builds
+do not require downloading global GEBCO or installing GDAL.
 
-## Source Data
+## Android assets from a fresh clone
 
-Download GEBCO 2024 Grid from https://download.gebco.net/
-- File: `gebco_2024.nc` (~7.5 GB)
-- Format: NetCDF-4, CF-1.6 compliant
-- Resolution: 15 arc-second (43200 × 86400 grid)
-- Values: int16 meters (negative = depth below MSL)
-- NoData: -32768
-
-## Pipeline Steps
-
-### Step 1: Extract Philippines Region
+The app uses the checked-in `app/src/main/assets/bathymetry/gebco2024_tiles/`
+for point queries. Before building, use Python 3.12+ and the existing pipeline's
+NumPy, Pillow and netCDF4 packages in a virtual environment outside the clone:
 
 ```bash
-# Philippines bounding box: 4°N-21.5°N, 116°E-127°E
-gdal_translate \
-    -projwin 116 21.5 127 4 \
-    -of NetCDF \
-    gebco_2024.nc gebco_2024_ph.nc
+python3 -m venv "$HOME/.cache/xennmap-gebco-venv"
+"$HOME/.cache/xennmap-gebco-venv/bin/pip" install -r gebco-pipeline/requirements-assets.txt
+"$HOME/.cache/xennmap-gebco-venv/bin/python" gebco-pipeline/prepare_android_assets.py
+"$HOME/.cache/xennmap-gebco-venv/bin/python" -m unittest discover -s gebco-pipeline/tests -v
 ```
 
-### Step 2: Generate Regional Subsets
+Run these commands from the repository root. No GEBCO data download is needed;
+installing the Python tools requires network access unless already available.
+The preparation script verifies the existing whole-country raster ZIP, its
+unpacked checksum, and the checked-in `GEBCO_2024_PH.nc` checksum. The historical
+raster has incorrect baked depth colors as well as XYZ row keys. Preparation
+preserves the original package, rebuilds all PNGs from that NetCDF with the
+existing depth bands and Web Mercator pixel coordinates, converts the row keys
+to standard TMS, and writes the ignored
+`app/src/main/assets/bathymetry/mbtiles/gebco2024_ph_whole.mbtiles`. It also writes
+the tracked `bundled_manifest.json` covering that output and all 198 bundled grids.
+Preparation can take several minutes and needs temporary disk space for the
+raster database. PNG/SQLite output bytes may vary with Python library versions;
+the manifest always describes the assets actually prepared. Gradle verifies all manifest
+hashes before building and fails with the preparation command if an asset is
+missing or mismatched. Keep generated `.mbtiles` files out of Git; preserve the
+original ZIPs, NetCDFs, grids, coastline and metadata.
+
+The historical compressed grid packages are **not** the app's query source: the
+whole-country ZIP contains only NoData cells. The bundled grid files were checked
+cell-for-cell against `GEBCO_2024_PH.nc`; the partial northern tiles now place real
+21–21.5°N cells in the correct rows and retain NoData above coverage. The generator
+also positions partial tiles by their actual coordinates and writes explicit
+little-endian int16 values. Use the existing scientific dependencies documented
+above only if regenerating these data from NetCDF in future.
+
+Provisioning owns `files/bathymetry/bundled/` only. Legacy download paths under
+`files/bathymetry/mbtiles/` and `files/bathymetry/gebco2024_tiles/` remain untouched,
+even when they use the same GEBCO filenames. Existing installations may retain
+both copies; this deliberately spends additional storage rather than deleting
+or guessing ownership of old files.
+
+Provisioning validates each managed internal file against the APK manifest, copies only
+missing or damaged bundled files into a staging file, verifies and syncs it, then
+atomically renames it over that file. A failed copy leaves the destination intact;
+a later launch retries it. No database, preferences, MapLibre offline packs or
+unrelated bathymetry files are cleared. Queries can read validated APK grids while
+provisioning runs or if an internal grid is damaged. NoData and land stay distinct
+from sea depth. Grid values remain signed GEBCO elevations (negative below MSL).
+
+### Regression checks on an isolated emulator
+
+The project includes a small platform `Instrumentation` runner with no additional
+library dependencies. Build and run it against a dedicated test AVD:
 
 ```bash
-# Whole Philippines
-gdal_translate -projwin 116 21.5 127 4 -of NetCDF gebco_2024.nc gebco_ph_whole.nc
-
-# Luzon (12°N-21.5°N, 116°E-127°E)
-gdal_translate -projwin 116 21.5 127 12 -of NetCDF gebco_2024.nc gebco_ph_luzon.nc
-
-# Visayas (8°N-12.5°N, 121°E-127°E)
-gdal_translate -projwin 121 12.5 127 8 -of NetCDF gebco_2024.nc gebco_ph_visayas.nc
-
-# Mindanao (4°N-9°N, 116°E-127°E)
-gdal_translate -projwin 116 9 127 4 -of NetCDF gebco_2024.nc gebco_ph_mindanao.nc
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
+adb -s emulator-5554 install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s emulator-5554 shell am instrument -w \
+  com.xennmap.test/com.xennmap.bathymetry.BathymetryRegressionInstrumentation
 ```
 
-### Step 3: Generate MBTiles (for MapLibre rendering)
+Select the intended emulator serial explicitly; install these only on an isolated
+AVD. The runner exercises decoding, pre-provision queries, corrupt-file fallback,
+partial recovery, injected read failures, and idempotence in its own fixture
+directory. `testDebugUnitTest` currently has no JVM unit test sources. Python tests
+compare every grid cell to the checked-in source NetCDF, all raster tile keys to
+the original ZIP, and sampled PNG pixels at multiple locations and zooms to
+source elevations and the documented color bands. These are consistency and software-behavior checks, **not** an
+independent validation of GEBCO's real-world depths or navigation suitability.
 
-```bash
-# Install gdal2tiles.py (part of GDAL)
-# Generate MBTiles with zoom levels 0-13
+## Attribution and limits
 
-# Whole Philippines
-gdal2tiles.py \
-    --zoom=0-13 \
-    --processes=4 \
-    --xyz \
-    --webviewer=none \
-    gebco_ph_whole.nc gebco_ph_whole.mbtiles
-
-# Luzon
-gdal2tiles.py \
-    --zoom=0-13 \
-    --processes=4 \
-    --xyz \
-    --webviewer=none \
-    gebco_ph_luzon.nc gebco_ph_luzon.mbtiles
-
-# Visayas
-gdal2tiles.py \
-    --zoom=0-13 \
-    --processes=4 \
-    --xyz \
-    --webviewer=none \
-    gebco_ph_visayas.nc gebco_ph_visayas.mbtiles
-
-# Mindanao
-gdal2tiles.py \
-    --zoom=0-13 \
-    --processes=4 \
-    --xyz \
-    --webviewer=none \
-    gebco_ph_mindanao.nc gebco_ph_mindanao.mbtiles
-```
-
-**Note**: gdal2tiles.py generates PNG tiles by default. For depth data, we need single-channel data.
-Use the Python script below instead for proper single-channel MBTiles generation.
-
-### Step 4: Generate Binary Grid Tiles
-
-```bash
-# Run the Python script to generate 1°×1° binary tiles
-python3 generate_binary_grid.py \
-    --input gebco_2024_ph.nc \
-    --output-dir gebco2024_tiles \
-    --region ph_whole
-```
-
-This creates:
-- `gebco_N{lat}_E{lon}.bin` files (115,200 bytes each)
-- 1° × 1° tiles covering the Philippine bounding box
-- Little-endian int16 meters (native GEBCO precision)
-- NoData = -32768
-
-### Step 5: Package for Download
-
-```bash
-# Create ZIP for binary grid tiles
-zip -r gebco2024_ph_whole_grid.zip gebco2024_tiles/
-
-# Verify sizes
-ls -lh *.mbtiles *.zip
-```
-
-## Validation
-
-### Validate Binary Grid Against Source NetCDF
-
-```bash
-python3 validate_binary_grid.py \
-    --source gebco_2024_ph.nc \
-    --tiles-dir gebco2024_tiles/
-```
-
-### Sample Validation Points (Philippines)
-
-| Location | Lat | Lon | Expected GEBCO Value |
-|----------|-----|-----|---------------------|
-| Manila Bay | 14.5995 | 120.9842 | ~ -15m |
-| Cebu Strait | 10.3157 | 123.8854 | ~ -42m |
-| Philippine Sea | 15.0 | 127.0 | ~ -5000m |
-| Manila (land) | 14.5995 | 120.9842 | > 0 (elevation) |
-
-## Package Structure
-
-```
-download/
-├── gebco2024_ph_whole.mbtiles      # ~250 MB
-├── gebco2024_ph_whole_grid.zip     # ~80 MB
-├── gebco2024_ph_luzon.mbtiles      # ~100 MB
-├── gebco2024_ph_luzon_grid.zip     # ~30 MB
-├── gebco2024_ph_visayas.mbtiles    # ~80 MB
-├── gebco2024_ph_visayas_grid.zip   # ~25 MB
-├── gebco2024_ph_mindanao.mbtiles   # ~90 MB
-└── gebco2024_ph_mindanao_grid.zip  # ~28 MB
-```
-
-## Deployment
-
-Upload to CDN and configure in app:
-- `bathymetry.base_url` in build config or remote config
-- Format: `{base_url}/{region_id}.mbtiles` and `{base_url}/{region_id}_grid.zip`
-
-## Attribution
-
-Required in app and any redistribution:
-```
-GEBCO Compilation Group (2024) GEBCO 2024 Grid 
-(doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f)
-License: CC-BY 4.0
-```
-
-## Disclaimer
-
-GEBCO explicitly states:
-> "The accuracy and completeness of The GEBCO Grid cannot be guaranteed. 
-> No responsibility can be accepted by GEBCO, IHO, IOC, or those involved 
-> in its creation or publication for any consequential loss, injury or 
-> damage arising from its use or for determining the fitness of The 
-> GEBCO Grid for any particular use."
+GEBCO Compilation Group (2024), GEBCO 2024 Grid,
+[doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f](https://doi.org/10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f).
+GEBCO places the grid in the public domain under its
+[conditions of use](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2024-grid),
+including acknowledgment and no implied endorsement. GEBCO's grid must not be
+used for navigation or safety at sea. Regression checks establish consistency
+with that source, not independent real-world depth accuracy.

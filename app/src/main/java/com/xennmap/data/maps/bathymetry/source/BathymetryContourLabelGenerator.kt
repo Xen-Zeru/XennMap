@@ -9,12 +9,7 @@ import java.io.BufferedWriter
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
-import kotlin.math.cos
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Generates contour lines and depth labels from real GEBCO binary grid data.
@@ -320,7 +315,7 @@ class BathymetryContourLabelGenerator(private val context: Context) {
         dir.mkdirs()
         File(dir, "contours.geojson").writeText(contoursJson)
         File(dir, "labels.geojson").writeText(labelsJson)
-        Log.i(TAG, "Saved contours and labels to ${dir.absolutePath}")
+        Log.i(TAG, "Saved generated contours and labels")
     }
 
     /**

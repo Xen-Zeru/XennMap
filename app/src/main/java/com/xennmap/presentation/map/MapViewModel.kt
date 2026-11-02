@@ -18,8 +18,6 @@ import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.model.TerrainType
 import com.xennmap.domain.model.ChartDepth
-import com.xennmap.domain.model.OfflineRegion
-import com.xennmap.domain.model.RegionPreset
 import com.xennmap.domain.model.TrackPoint
 import com.xennmap.domain.repository.BathymetryRepository
 import com.xennmap.domain.repository.LocationRepository
@@ -30,7 +28,7 @@ import com.xennmap.domain.usecase.GetDepthAtPositionUseCase
 import com.xennmap.domain.usecase.PlanNavigationUseCase
 import com.xennmap.presentation.common.AreaPickerSession
 import com.xennmap.presentation.common.AreaPickerState
-import com.xennmap.presentation.common.DownloadBounds
+import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.presentation.common.MapCommand
 import com.xennmap.presentation.common.MapCommandBus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,6 +41,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -68,10 +67,6 @@ class MapViewModel @Inject constructor(
     private val planNavigation: PlanNavigationUseCase,
     private val getDepthAtPosition: GetDepthAtPositionUseCase,
 ) : ViewModel() {
-
-    init {
-        android.util.Log.i("XennMap", "MapViewModel created")
-    }
 
     /** Framing session for the custom download area (drives the map overlay). */
     val areaPickerState: StateFlow<AreaPickerState?> = AreaPickerSession().state
@@ -173,7 +168,7 @@ class MapViewModel @Inject constructor(
             }.collect { input ->
                 _uiState.update {
                     it.copy(
-                        settings = input.settings,
+                        settings = input.settings.copy(layers = FeatureAvailability.visibleLayers(input.settings.layers)),
                         gps = input.gps,
                         places = input.places,
                         navState = input.nav,
@@ -192,10 +187,6 @@ class MapViewModel @Inject constructor(
                 val data = bathymetryRepository.data()
                 val coastline = bathymetryRepository.coastlineGeoJson()
                 _uiState.update { it.copy(bathymetry = data, coastline = coastline) }
-                android.util.Log.i(
-                    "XennMap",
-                    "bathy ready: fill=${data.fillGeoJson.length} contour=${data.contourGeoJson.length} coast=${coastline.length}",
-                )
             }.onFailure { error ->
                 android.util.Log.e("XennMap", "bathymetry load failed", error)
             }
@@ -500,7 +491,9 @@ class MapViewModel @Inject constructor(
     // --------------------------------------------------------------- layers
 
     fun setLayers(layers: MapLayers) {
-        viewModelScope.launch { preferencesRepository.setLayers(layers) }
+        viewModelScope.launch {
+            preferencesRepository.setLayers(FeatureAvailability.visibleLayers(layers))
+        }
     }
 
     fun setLayersSheetVisible(visible: Boolean) {

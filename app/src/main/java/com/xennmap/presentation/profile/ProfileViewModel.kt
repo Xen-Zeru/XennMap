@@ -11,6 +11,7 @@ import com.xennmap.domain.model.MapLayers
 import com.xennmap.domain.model.SpeedUnit
 import com.xennmap.domain.model.ThemeMode
 import com.xennmap.domain.repository.PreferencesRepository
+import com.xennmap.presentation.common.FeatureAvailability
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,7 +45,7 @@ class ProfileViewModel @Inject constructor(
         message,
     ) { settings, v, msg ->
         UiState(
-            settings = settings,
+            settings = settings.copy(layers = FeatureAvailability.visibleLayers(settings.layers)),
             versionName = v,
             message = msg,
         )
@@ -71,7 +71,9 @@ class ProfileViewModel @Inject constructor(
 
     fun setTrackingInterval(seconds: Int) = launchPref { preferencesRepository.setTrackingInterval(seconds) }
 
-    fun setLayers(layers: MapLayers) = launchPref { preferencesRepository.setLayers(layers) }
+    fun setLayers(layers: MapLayers) = launchPref {
+        preferencesRepository.setLayers(FeatureAvailability.visibleLayers(layers))
+    }
 
     fun clearCache() {
         viewModelScope.launch {

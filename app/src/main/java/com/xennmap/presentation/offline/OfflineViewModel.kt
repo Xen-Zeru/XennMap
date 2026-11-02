@@ -8,6 +8,7 @@ import com.xennmap.domain.model.OfflineRegion
 import com.xennmap.domain.model.RegionPreset
 import com.xennmap.domain.repository.OfflineRegionRepository
 import com.xennmap.domain.repository.PreferencesRepository
+import com.xennmap.presentation.common.FeatureAvailability
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
@@ -84,6 +85,10 @@ class OfflineViewModel @Inject constructor(
     }
 
     fun download(preset: RegionPreset) {
+        if (!FeatureAvailability.offlineDownloadsEnabled) {
+            message.value = FeatureAvailability.unavailableMessage
+            return
+        }
         presetsSheetVisible.value = false
         message.value = "Downloading \"${preset.name}\"…"
         viewModelScope.launch {
@@ -97,6 +102,10 @@ class OfflineViewModel @Inject constructor(
     }
 
     fun retry(region: OfflineRegion) {
+        if (!FeatureAvailability.offlineDownloadsEnabled) {
+            message.value = FeatureAvailability.unavailableMessage
+            return
+        }
         val preset = offlineRegionRepository.presets().firstOrNull {
             it.name == region.name
         } ?: RegionPreset(
@@ -133,16 +142,24 @@ class OfflineViewModel @Inject constructor(
     }
 
     fun setPresetsSheet(visible: Boolean) {
-        presetsSheetVisible.value = visible
+        presetsSheetVisible.value = visible && FeatureAvailability.offlineDownloadsEnabled
     }
 
     /** Draws the preset outline on the map and flies to it. */
     fun showPresetArea(preset: RegionPreset) {
+        if (!FeatureAvailability.offlineDownloadsEnabled) {
+            message.value = FeatureAvailability.unavailableMessage
+            return
+        }
         commandBus.send(com.xennmap.presentation.common.MapCommand.ShowPresetArea(preset))
     }
 
     /** Opens the map in custom-area framing mode. */
     fun startCustomPicker() {
+        if (!FeatureAvailability.offlineDownloadsEnabled) {
+            message.value = FeatureAvailability.unavailableMessage
+            return
+        }
         areaPickerSession.start(
             initialBounds = null,
             regionName = "Custom area",
@@ -151,6 +168,10 @@ class OfflineViewModel @Inject constructor(
 
     /** Opens the map to re-frame an already downloaded area. */
     fun beginAdjust(region: OfflineRegion) {
+        if (!FeatureAvailability.offlineDownloadsEnabled) {
+            message.value = FeatureAvailability.unavailableMessage
+            return
+        }
         areaPickerSession.start(
             initialBounds = com.xennmap.presentation.common.DownloadBounds(
                 region.south, region.west, region.north, region.east,

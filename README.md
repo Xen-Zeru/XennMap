@@ -1,214 +1,260 @@
 # XennMap
 
-**Your Offline Sea Map Companion**
+GPS position, saved fishing spots and straight-line destination guidance for
+Philippine coastal travel. Save docks, ports, places and waypoints, then record
+trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap is an Android offline-first marine/coastal mapping application designed for
-Filipino fishermen, boat operators, coastal travelers, and sea travelers who need
-useful map and marine information even when internet or cellular connectivity is
-unavailable.
+XennMap v1.0.3 targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+or later**. See [release notes](RELEASE_NOTES.md) and
+[local release preparation status](docs/RELEASE_PREPARATION.md).
 
-[![Platform](https://img.shields.io/badge/platform-Android-green)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/language-Kotlin-orange)](https://kotlinlang.org/)
-[![Release](https://img.shields.io/badge/release-v1.0.1-blue)](../../releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+## Current features
 
----
+- GPS position, accuracy, speed and heading, with a Play Services provider and
+  an Android LocationManager fallback.
+- Saved places: Fishing spot, Home port, Dock, Danger, Waypoint, Favorite and
+  Other; search, editing, favorites and dashboard notify list.
+- Distance, bearing and compass direction to a selected destination.
+- Trip recording with breadcrumbs, distance and duration; pause/resume/stop.
+- OpenFreeMap/OpenStreetMap maps rendered with MapLibre, Light/Dark/System theme,
+  adjustable units and independent saved-place visibility.
 
-## Download
+**Temporarily unavailable:** Bathymetry and dependent depth labels are forced OFF,
+including when older saved preferences are ON. Their controls remain disabled
+and labeled “Temporarily unavailable”; legends and charted-depth sections are
+hidden. GEBCO assets, offline depth-query code and automatic asset provisioning
+are retained for future use. GPS does not measure depth; this app is not sonar.
 
-**[Download the latest XennMap APK](../../releases/latest)** -- grab `app-release.apk`
-from the release page, install it, and you're ready to sail.
+Offline Maps and download controls are absent. Old offline destinations return
+to Map. Previously stored maps/files/records are retained.
 
-> Android may ask for permission to install apps from your browser or file manager
-> the first time. Allow it once and install as usual.
+## Install or upgrade
 
-## What is XennMap?
+Open the repository's
+[GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
+**XennMap-v1.0.3.apk**. Use the release's SHA-256 checksum to verify the download.
+Open the APK on Android and allow installation from your browser/file manager
+if prompted. Enable device location and grant the location permission requested
+by XennMap; precise location is recommended for useful guidance.
 
-Fishermen head out before dawn, far from cell towers. Maps that need data are
-useless at sea -- and knowing the water depth where you drop anchor matters.
+This is a **fresh-start public release**, signed with a new dedicated production
+identity. Compatibility with the old v1.0.2 certificate is intentionally not
+required. From this release onward, retain the production signing identity for
+all updates.
 
-XennMap is an **offline-first marine companion**: the chart, depth data, saved spots
-and navigation assistance keep working with **zero signal**. It works two ways:
+For future in-place upgrades that preserve app data, both the application ID
+(`com.xennmap`) and signing certificate must match the installed app, and the
+version code must permit the upgrade. A developer/debug build can have a
+*different certificate* from a public build. If Android reports a signature
+conflict, stop: do not uninstall or clear data to force installation. Keep a
+copy of the previous APK and protect the production signing key. Historical
+prototype/debug builds can have incompatible signatures; do not uninstall them
+or clear their data to force this APK onto an existing test device.
 
-* **"Where am I?"** -- live GPS position, charted depth under the boat, breadcrumb trails.
-* **"Where do I want to go?"** -- pan the map, tap any point, save it, and navigate there tomorrow.
+Version metadata: `versionName=1.0.3`, `versionCode=5`. The APK and checksum
+are attached to the GitHub release. The production certificate fingerprint and
+signing-backup instructions are documented below.
 
-## Features
+## GPS, maps and guidance limitations
 
-* **Offline-first marine maps** -- MapLibre-based chart with OpenStreetMap tiles; Philippine coastline and depth data bundled in the app
-* **GPS location** -- position, accuracy, speed and heading, with or without Play Services
-* **Real GEBCO bathymetry** -- charted depth visualization and depth queries based on GEBCO 2024 data (clearly labeled as charted depth, never live sonar)
-* **Save any location** -- from your GPS position or by tapping anywhere on the map; fishing spots, home ports, docks, dangers, waypoints, favorites
-* **Navigation assistance** -- distance, bearing, compass direction and estimated charted depth at your destination
-* **Track recording** -- breadcrumb trails with distance and duration
-* **Notify list** -- pin planned destinations to the Dashboard
-* **Dark & Light modes** -- dark ocean theme and light paper-chart theme, plus system default
-* **Private by design** -- everything stays on your device; nothing is uploaded, ever
-* **Units** -- km/nautical miles, meters/feet/fathoms, km/h/knots
+GPS positioning can work without internet, subject to hardware, permission,
+location settings and satellite reception. Detailed base maps require online
+tiles or data already cached/stored for that area and zoom. Fonts and sprites
+also need networking or an existing cache. Bundled Light/Dark style JSON and
+GEBCO grids do **not** provide offline base-map coverage. There is no nationwide
+offline map included and no download flow in this version. In emulator testing,
+cached Cebu streets remained usable with networking disabled; detailed streets
+around Basco and Dapa were missing.
 
-## GEBCO Bathymetry
+Destination guidance follows a **straight line**. It does not calculate safe
+paths around land, reefs or hazards, and there is no routing engine or automatic
+dock-discovery service. Use official nautical charts and appropriate marine
+navigation equipment; do not rely on this app for safety at sea.
 
-XennMap uses **GEBCO 2024 bathymetry-derived data** for charted depth visualization
-and depth queries. The data is based on real GEBCO measurements and models -- it is
-**not** synthetic, random, or placeholder data.
+Location access is requested at runtime (coarse/fine). Recording uses an
+application-scope coroutine, not a foreground location service, and no background
+location permission is requested. It can continue across app tabs while the
+process is alive. Reliable screen-off/background recording and automatic
+recording resumption after process death are **not implemented or guaranteed**.
+Keep the app visible while recording; Android may stop or restrict it otherwise.
 
-**Important:**
+## Storage, network and Android backup
 
-* The bathymetry is based on real GEBCO data. It is not a live measurement.
-* **GPS does not measure sea depth.** Your phone's GPS shows your position, not water depth.
-* **GEBCO chart data is not live sonar data.** It is a pre-computed dataset from
-  the GEBCO 2024 Grid (15 arc-second resolution).
-* **Charted depth is not exact depth.** Real-world depth varies due to tides, sediment,
-  seasonal changes, and other factors not captured in the GEBCO model.
-* Always use the term **"Charted Depth"** when referring to depth data from XennMap.
-* GEBCO data must **not** be described as exact, live, or measured depth.
+Room stores saved places, trips/points, offline-region records and position
+history in the app's private `xennmap.db`. Position history can be written roughly
+once per minute while GPS consumers are active, independently of explicit trip
+recording. DataStore stores settings and camera/layer preferences in
+`files/datastore/xenn_settings.preferences_pb`. Bundled GEBCO data is provisioned
+to `files/bathymetry/bundled/`; MapLibre maintains its own map cache/offline data.
+No account, analytics or application cloud-sync service is implemented.
 
-The GEBCO 2024 dataset covers the entire Philippine archipelago (4N-21N, 116E-127E)
-and is automatically provisioned when you first open the app -- no manual download
-is required.
+Online maps contact OpenFreeMap for vector tiles, sprites and fonts; those
+requests reveal ordinary network information such as IP address and requested
+map areas to the provider. Internet and network-state permissions are declared.
+Dependencies also merge Wi-Fi-state, wake-lock, boot and foreground-service
+permissions for their infrastructure; no foreground location tracking service is
+implemented. The default map URLs use HTTPS; there is no custom trust override or cleartext
+network exemption. Google Play Services may provide fused location on devices
+where it is available. “Nothing ever leaves the device” is not an accurate
+privacy claim.
 
-**GEBCO Attribution:**
+**Android backup is enabled.** Existing cloud-backup and device-transfer rules
+only exclude a shared-preferences filename; they do not exclude the Room database
+or the actual DataStore file-domain path. Places, tracks, location history and
+settings may therefore be included in Android backup/transfer, subject to Android,
+user settings, size limits and device behavior. This release preparation does
+not change backup or retention policy. Room has a v1→v2 migration but retains a
+destructive fallback for unsupported schema transitions; no schema change is
+introduced in v1.0.3. Review those policies before expanding distribution.
 
-> GEBCO Compilation Group (2024) GEBCO 2024 Grid
-> (doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f)
->
-> GEBCO data is released under the
-> [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).
-> See [GEBCO Conditions of Use](https://www.gebco.net/about_us/gridded_bathymetry_data/)
-> for details.
+## Developer setup
 
-## Offline Architecture
+The project uses Kotlin 2.0.21, Android Gradle Plugin 8.7.3, Gradle wrapper 8.9,
+Compose, Hilt, Room, DataStore, WorkManager and MapLibre Native 11.5.1.
+Dependencies and architecture are unchanged by release preparation.
 
-XennMap is designed to work fully offline after initial setup:
+Install **JDK 17**, Android SDK Platform 35 and compatible Android build tools.
+Set `ANDROID_HOME` or the ignored `local.properties` SDK path. Keep JDK selection
+scoped to your shell/project; do not change system Java defaults. For example:
 
-* **Map tiles** -- downloaded via MapLibre offline packs (OpenStreetMap-based)
-* **Charted depth data** -- GEBCO 2024 binary grid tiles are bundled in the app
-  and automatically provisioned to internal storage on first launch
-* **Depth visualization** -- MBTiles-based raster overlay rendered by MapLibre
-
-The GEBCO bathymetry data is provisioned internally by the application. Users do not
-need to manually download bathymetry packages.
-
-Works fully offline:
-
-* Map rendering, GPS position, charted depth, saved places, navigation assistance, and track recording
-
-Needs internet once:
-
-* Downloading map tile areas (OpenStreetMap-based tiles)
-
-## Navigation & Safety
-
-XennMap is **navigation assistance only**. It does **not** replace:
-
-* official nautical charts
-* professional marine navigation systems
-* safety equipment
-* local maritime regulations
-* weather information
-* your own judgment at sea
-
-The bathymetry shows charted depth data -- never a live sonar measurement from your
-phone. Charted depth is for informational purposes and should not be treated as
-live navigation-grade depth measurement. Always prioritize safety at sea and consult
-official maritime sources for navigation decisions.
-
-## Privacy
-
-Saved fishing spots, waypoints, favorites, tracks and settings are **stored locally on
-your device**. XennMap has no accounts, no analytics and no cloud sync -- your secret
-spots stay yours.
-
-## Technology
-
-| | |
-|---|---|
-| Language | Kotlin 2.0 |
-| UI | Jetpack Compose + Material 3 |
-| Map | MapLibre Native (no Google Maps dependency) |
-| Architecture | MVVM + Clean Architecture (data / domain / presentation) |
-| Async | Kotlin Coroutines & Flow |
-| DI | Hilt |
-| Storage | Room + DataStore |
-| Background | WorkManager |
-| Location | Play Services FusedLocation + AOSP LocationManager fallback |
-
-## Architecture
-
+```sh
+export JAVA_HOME=/path/to/your/jdk17
+export PATH="$JAVA_HOME/bin:$PATH"
+./gradlew --version
 ```
+
+### Required assets for a fresh clone
+
+The original datasets, compressed packages and 198 binary grids remain in Git.
+The generated large `.mbtiles` file is intentionally ignored but **required for
+the APK**, even while bathymetry UI is unavailable. From the repository root:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r gebco-pipeline/requirements-assets.txt
+.venv/bin/python gebco-pipeline/prepare_android_assets.py
+.venv/bin/python -m unittest discover -s gebco-pipeline/tests -v
+```
+
+Python 3.12+ is required. Preparation verifies existing source-package/NetCDF
+checksums, reconstructs raster colors and TMS row keys from that source, and
+writes `app/src/main/assets/bathymetry/mbtiles/gebco2024_ph_whole.mbtiles` plus
+`bundled_manifest.json`. No replacement dataset download or synthetic values are
+used. Gradle verifies all 199 manifest entries before building. Preserve the
+manifest alongside the grids/pipeline changes in the commit. See the
+[pipeline guide](gebco-pipeline/README.md) for source consistency and recovery
+checks. Library versions/platforms can affect generated PNG/SQLite bytes; the
+manifest must describe the locally prepared assets.
+
+### Build and checks
+
+```sh
+./gradlew :app:assembleDebug :app:assembleRelease :app:lintDebug \
+  :app:testDebugUnitTest :app:assembleDebugAndroidTest
+```
+
+Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
+Without local release credentials, Release produces
+`app/build/outputs/apk/release/app-release-unsigned.apk`, which is **not
+installable or ready for public distribution**. The JVM test task currently has
+no test sources; this is not a passing executed test suite. The pipeline guide
+describes the seven Android instrumented asset/provisioning regressions. Map
+checks are also available through that platform-only runner's `stage` argument;
+run UI tests only on an authorized isolated emulator with test saved places.
+
+### Release signing
+
+The fresh-start v1.0.3 release uses a dedicated production PKCS12 identity with
+alias `xennmap-production` (RSA 3072, SHA256withRSA). The private keystore and
+credentials are stored **outside the repository** under
+`$HOME/.local/share/xennmap-signing/production/`. The repository's ignored
+`keystore.properties` is a symlink to that directory's private properties file;
+passwords are not stored in tracked source or passed as command-line values.
+The directory is owner-only (`0700`), with private files `0600`.
+
+On another build computer, securely restore that directory, update `storeFile`
+in its private properties file to the restored keystore path, and link it from
+the clone (adjust the path if restored elsewhere):
+
+```sh
+ln -s "$HOME/.local/share/xennmap-signing/production/keystore.properties" keystore.properties
+./gradlew :app:verifyReleaseSigning :app:assembleRelease :app:lintRelease
+```
+
+The required property keys are `storeFile`, `storePassword`, `keyAlias` and
+`keyPassword`; `keystore.properties.example` contains placeholders only. No
+password entry is needed on the configured computer. Never display credentials
+in logs, paste them into issues/chat, or commit signing material. There is no
+debug-key fallback; missing credentials produce an unsigned validation build.
+
+Verify with Android SDK `apksigner verify --verbose --print-certs` and
+`aapt dump badging`, then copy only the verified release-signed APK to ignored
+`dist/XennMap-v1.0.3.apk` and generate its SHA-256. The production certificate
+SHA-256 fingerprint is:
+
+```text
+B2:EF:03:AB:8B:72:55:F9:46:FA:FA:50:F8:4C:34:DF:07:B2:6D:AD:88:71:5D:7A:22:9D:BB:9E:01:AA:F2:56
+```
+
+### Back up the production signing identity
+
+Retain `xennmap-production.p12`, alias `xennmap-production`, and the store/key
+credentials **permanently for future updates**. The generated PKCS12 uses the
+same strong secret for the store and private-key entry; the secret is in the
+private properties file, not in this README. Use a trusted local password
+manager to import/store it without sharing it in conversation or logs.
+
+Keep two encrypted backups on separate media, at least one off this computer.
+Store the credential in a password manager separately from the keystore backup
+where practical. Do not place private keys or plaintext properties in public
+GitHub assets or an unencrypted sync folder. Back up the exported public
+certificate/fingerprint as a verification reference; it cannot replace the
+private key. Test a restore on a trusted computer by checking the fingerprint
+and signing/verifying a local build before relying on the backup. A backup guide
+also lives beside the private key. No off-machine backup has been performed by
+this preparation. Losing this identity/password prevents normal APK updates to
+installs made with it; generating a new key is not a recovery method.
+
+### Restore bathymetry later
+
+Set `bathymetryControlsEnabled = true` in
+`app/src/main/java/com/xennmap/presentation/common/FeatureAvailability.kt`, rebuild,
+and enable the desired layers in the app if their saved values are OFF. Existing
+raw ON values may apply again after that flag is enabled. Do not clear data.
+Download UI was removed and requires a separate explicit product change;
+`offlineDownloadsEnabled = true` alone does not restore it.
+
+## Source layout
+
+```text
 app/src/main/java/com/xennmap/
-  data/           Room, DataStore, location, offline maps, bathymetry, tracking
-  domain/         models, repository interfaces, use cases
-  presentation/   Compose screens, ViewModels, theme-driven shell
-  ui/             theme + shared components
-  di/             Hilt modules
-  utils/          geodesy, formatting, GeoJSON
+  data/          Room, DataStore, GPS, map storage, GEBCO and tracking
+  domain/        Models, repository interfaces and use cases
+  presentation/  Compose screens, ViewModels and navigation
+  ui/            Theme and shared components
+  di/            Dependency injection
+  utils/         Geography, formatting and GeoJSON helpers
+app/src/main/assets/  GEBCO grids, retained coastline and base styles
+gebco-pipeline/       Source packages, asset preparation and consistency tests
 ```
 
-## Development
+## Attribution and licenses
 
-### Prerequisites
+XennMap source code is [MIT licensed](LICENSE). Third-party data/assets retain
+their own terms; the MIT license does not replace them.
 
-* JDK 17+
-* Android Studio (latest stable recommended)
-* Android SDK with platform 35
-
-### Clone and Build
-
-```bash
-git clone https://github.com/Xen-Zeru/XennMap.git
-cd XennMap
-./gradlew assembleDebug
-```
-
-### Install Debug APK
-
-```bash
-adb install app/build/outputs/apk/debug/app-debug.apk
-```
-
-### Run Tests
-
-```bash
-./gradlew test
-```
-
-No API keys are needed -- the map uses MapLibre with OpenStreetMap-based tiles from
-[OpenFreeMap](https://openfreemap.org/) (respect their usage policy and the OSM
-ODbL license).
-
-Release builds read `keystore.properties` (gitignored) for signing. See
-`app/build.gradle.kts` for the expected file format.
-
-## Repository Structure
-
-```
-XennMap/
-  app/                          Android application module
-  gebco-pipeline/               Python preprocessing pipeline for GEBCO 2024 data
-  gradle/                       Gradle wrapper + version catalog
-  screenshots/                  App screenshots for documentation
-  LICENSE                       MIT License (XennMap source code)
-  README.md                     This file
-  RELEASE_NOTES.md              Release notes
-```
-
-## License
-
-**XennMap source code:** [MIT](LICENSE)
-
-**Third-party data and assets:**
-
-| Data | License |
-|---|---|
-| OpenStreetMap tiles | [ODbL](https://www.openstreetmap.org/copyright) (via OpenFreeMap) |
-| GEBCO 2024 bathymetry | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Philippine coastline | geoBoundaries (CC BY 4.0) |
-
-The MIT license applies to XennMap source code only. Third-party datasets and assets
-are subject to their own licenses as listed above.
-
----
-
-*XennMap is a navigation-assistance app and does not replace official nautical charts
-or professional marine navigation equipment. Always prioritize safety at sea.*
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+  ODbL, delivered through [OpenFreeMap](https://openfreemap.org/).
+- [MapLibre Native](https://github.com/maplibre/maplibre-native) renderer, BSD
+  2-Clause. Bundled Liberty/Dark styles derive from MapTiler/OpenMapTiles and
+  CartoDB contributors; original code/design notices are included in
+  [map_styles](app/src/main/assets/map_styles/README.md), including BSD 3-Clause,
+  CC BY 4.0 and the Dark style's CartoDB CC BY 3.0 lineage.
+- Retained GEBCO data: GEBCO Compilation Group (2024), GEBCO 2024 Grid,
+  [doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f](https://doi.org/10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f).
+  GEBCO places the grid in the public domain under its
+  [conditions of use](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2024-grid),
+  including acknowledgment and no implied endorsement. It is not live sonar and
+  must not be used for navigation or safety at sea.
+- Retained simplified coastline asset: geoBoundaries gbOpen PHL ADM0, CC BY 4.0,
+  as recorded in the asset. This custom fill is no longer drawn over the base map.

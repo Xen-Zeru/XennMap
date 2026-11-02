@@ -1,9 +1,9 @@
 package com.xennmap.presentation.map
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.ui.graphics.toArgb
-import com.xennmap.data.maps.bathymetry.source.BathymetryMbtilesProvider
+import com.xennmap.data.maps.bathymetry.source.BundledBathymetryAssets
+import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.MapLayers
 import com.xennmap.domain.model.PlaceCategory
@@ -55,23 +55,17 @@ data class MapRenderState(
 )
 
 /**
- * Installs and updates all runtime style layers of the XennMap ocean style:
- * land, bathymetry raster overlay, saved places, track, navigation line
- * and the heading-aware location marker. All data flows through GeoJSON string
- * updates so nothing needs an internet connection after startup.
+ * Installs saved places, tracks, guidance and GPS above the vector base style.
+ * These GeoJSON updates are local; base-map resources still need online or
+ * previously cached data. Retained bathymetry rendering follows availability.
  */
 class MapRenderer(private val context: Context) {
 
     private var style: org.maplibre.android.maps.Style? = null
-    private var dark: Boolean = true
     private var latest: MapRenderState? = null
-
-    /** Fired once when the depth grid first reaches the renderer. */
-    var onBathymetryFirstApplied: (() -> Unit)? = null
 
     fun onStyleLoaded(style: org.maplibre.android.maps.Style, dark: Boolean) {
         this.style = style
-        this.dark = dark
         install(style, dark)
         latest?.let { apply(it) }
     }
@@ -86,7 +80,7 @@ class MapRenderer(private val context: Context) {
         val style = style ?: return
 
         // Add real bathymetry RasterSource if region is available
-        if (state.bathymetryRegionId != null) {
+        if (FeatureAvailability.bathymetryControlsEnabled && state.bathymetryRegionId != null) {
             addRealBathymetrySource(style, state.bathymetryRegionId!!)
         }
 
@@ -114,7 +108,7 @@ class MapRenderer(private val context: Context) {
 
     private fun emptySources(style: org.maplibre.android.maps.Style) {
         listOf(
-            SRC_LAND, SRC_PLACES, SRC_PLACE_SELECTED, SRC_TRACK, SRC_TRACK_POINTS,
+            SRC_PLACES, SRC_PLACE_SELECTED, SRC_TRACK, SRC_TRACK_POINTS,
             SRC_NAV, SRC_ACCURACY, SRC_LOCATION, SRC_SELECTED, SRC_PRESET,
         ).forEach { id ->
             runCatching { style.addSource(GeoJsonSource(id, EMPTY_COLLECTION)) }
@@ -127,15 +121,8 @@ class MapRenderer(private val context: Context) {
         val warning = Warning.toArgb()
         val white = android.graphics.Color.WHITE
 
-        // Land layer (coastline from GeoJSON)
-        style.addLayer(
-            FillLayer(L_LAND, SRC_LAND).apply {
-                setProperties(
-                    PropertyFactory.fillColor(if (dark) 0xFF0A1D2E.toInt() else 0xFFE8F4FD.toInt()),
-                    PropertyFactory.fillOpacity(1f),
-                )
-            }
-        )
+        // The vector base style owns coastlines and land. A simplified opaque
+        // GeoJSON fill here would cover its islands, roads and place labels.
 
         // Download-area preview outline (amber, high visibility over any theme).
         style.addLayer(
@@ -253,21 +240,21 @@ class MapRenderer(private val context: Context) {
 
     /** Add real bathymetry RasterSource from downloaded MBTiles. */
     private fun addRealBathymetrySource(style: org.maplibre.android.maps.Style, regionId: String) {
-        val path = File(context.filesDir, "bathymetry/mbtiles/$regionId.mbtiles")
+        val bundledPath = BundledBathymetryAssets.installedFile(context, "bathymetry/mbtiles/$regionId.mbtiles")
+        val path = bundledPath.takeIf { it.isFile }
+            ?: File(context.filesDir, "bathymetry/mbtiles/$regionId.mbtiles")
         if (!path.exists()) {
-            android.util.Log.w("XennMap", "GEBCO MBTiles not found at: ${path.absolutePath}")
+            android.util.Log.w("XennMap", "GEBCO MBTiles unavailable")
             return
         }
 
         // Check if source already exists and is valid
         val existingSource = style.getSource(SRC_BATHY_RASTER)
         if (existingSource != null) {
-            android.util.Log.i("XennMap", "GEBCO RasterSource already exists, skipping")
             return
         }
 
         val uri = "mbtiles://${path.absolutePath}"
-        android.util.Log.i("XennMap", "Adding GEBCO RasterSource: $uri")
         val rasterSource = RasterSource(SRC_BATHY_RASTER, uri, 256)
         style.addSource(rasterSource)
 
@@ -280,15 +267,15 @@ class MapRenderer(private val context: Context) {
                 minZoom = 0f
                 maxZoom = 13f
             }
-            style.addLayer(rasterLayer)
-            android.util.Log.i("XennMap", "GEBCO RasterLayer added successfully")
+            // Keep future enabled bathymetry below roads and labels, above base water.
+            if (style.getLayer("water") != null) style.addLayerAbove(rasterLayer, "water")
+            else style.addLayerBelow(rasterLayer, style.layers.first().id)
         }
     }
 
     // ----------------------------------------------------------------- update
 
     private fun updateSources(style: org.maplibre.android.maps.Style, state: MapRenderState) {
-        setGeoJson(style, SRC_LAND, state.coastlineJson)
         setGeoJson(style, SRC_PLACES, placesCollection(state.places))
         // The ringed indicator sits on the tap-selected place, or on the active
         // navigation destination when a steering session is running.
@@ -341,18 +328,17 @@ class MapRenderer(private val context: Context) {
     private fun updateVisibility(style: org.maplibre.android.maps.Style, state: MapRenderState) {
         // Bathymetry raster visibility
         val hasRealBathy = state.bathymetryRegionId != null
-        val bathyEnabled = state.layers.bathymetryEnabled
+        val bathyEnabled = FeatureAvailability.visibleLayers(state.layers).bathymetryEnabled
 
         setVisible(style, L_BATHY_RASTER, bathyEnabled && hasRealBathy)
-        setVisible(style, L_LAND, true)
         setVisible(style, L_PLACES, state.layers.savedPlacesVisible)
         setVisible(style, L_PLACE_SELECTED, state.selectedPlaceId != null || state.navActive)
         setVisible(style, L_TRACK, state.trackPoints.isNotEmpty())
         setVisible(style, L_TRACK_POINTS, state.trackPoints.size > 1)
         setVisible(style, L_NAV, state.navActive && state.navDestination != null)
         setVisible(style, L_SELECTED, state.selectedPoint != null)
-        setVisible(style, L_PRESET_FILL, state.presetOutline != null)
-        setVisible(style, L_PRESET_LINE, state.presetOutline != null)
+        setVisible(style, L_PRESET_FILL, FeatureAvailability.offlineDownloadsEnabled && state.presetOutline != null)
+        setVisible(style, L_PRESET_LINE, FeatureAvailability.offlineDownloadsEnabled && state.presetOutline != null)
     }
 
     private fun setGeoJson(style: org.maplibre.android.maps.Style, sourceId: String, json: String?) {

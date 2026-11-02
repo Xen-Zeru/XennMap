@@ -12,6 +12,7 @@ import sys
 import sqlite3
 from pathlib import Path
 import numpy as np
+from functools import lru_cache
 from netCDF4 import Dataset
 from PIL import Image
 import io
@@ -111,25 +112,41 @@ def generate_tile_image(elev, ds, x, y, zoom):
     py_indices = np.arange(TILE_SIZE) + 0.5
     px_indices = np.arange(TILE_SIZE) + 0.5
     
-    lats = lat_north - py_indices / TILE_SIZE * (lat_north - lat_south)  # (256,)
+    # Raster rows are spaced in Web Mercator, not linearly in latitude.
+    lats = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + py_indices / TILE_SIZE) / 2**zoom))))
     lons = lon_west + px_indices / TILE_SIZE * (lon_east - lon_west)   # (256,)
     
     # Geographic bounds mask: only pixels inside source data bounds are valid
-    lat_in_bounds = (lats >= lat_array.min()) & (lats <= lat_array.max())
-    lon_in_bounds = (lons >= lon_array.min()) & (lons <= lon_array.max())
+    lat_in_bounds = (lats >= PH_SOUTH) & (lats < PH_NORTH)
+    lon_in_bounds = (lons >= PH_WEST) & (lons < PH_EAST)
+    lat_in_bounds &= (lats >= lat_array.min() - 1/480) & (lats < lat_array.max() + 1/480)
+    lon_in_bounds &= (lons >= lon_array.min() - 1/480) & (lons < lon_array.max() + 1/480)
     in_bounds_2d = lat_in_bounds[:, None] & lon_in_bounds[None, :]
+    if not in_bounds_2d.any():
+        return solid_png((0, 0, 0, 0))
     
     # Find nearest indices in coordinate arrays for each lat/lon
-    lat_idx_1d = np.abs(lat_array[:, None] - lats[None, :]).argmin(axis=0)  # (256,)
-    lon_idx_1d = np.abs(lon_array[:, None] - lons[None, :]).argmin(axis=0)  # (256,)
+    lat_idx_1d = nearest_indices(lat_array, lats)
+    lon_idx_1d = nearest_indices(lon_array, lons)
     
     # Check bounds
     lat_idx_1d = np.clip(lat_idx_1d, 0, elev.shape[0] - 1)
     lon_idx_1d = np.clip(lon_idx_1d, 0, elev.shape[1] - 1)
     
+    # At high zoom many pixels repeat one source cell/band. Reuse uniform PNGs
+    # instead of compressing the same solid image thousands of times.
+    if in_bounds_2d.all():
+        source_cells = elev[np.ix_(np.unique(lat_idx_1d), np.unique(lon_idx_1d))]
+        low, high = int(source_cells.min()), int(source_cells.max())
+        if low >= 0 or low == high == NO_DATA:
+            return solid_png((0, 0, 0, 0))
+        if NO_DATA < low <= high < 0:
+            bands = np.searchsorted(BAND_BREAKS_POSITIVE, [-high, -low], side='right').clip(0, 6)
+            if bands[0] == bands[1]:
+                return solid_png(tuple(int(c) for c in BATHY_RAMP[bands[0]]))
+
     # Sample elevation using meshgrid (vectorized)
-    lat_idx_grid, lon_idx_grid = np.meshgrid(lat_idx_1d, lon_idx_1d, indexing='ij')
-    tile_data = elev[lat_idx_grid, lon_idx_grid]
+    tile_data = elev[np.ix_(lat_idx_1d, lon_idx_1d)]
     
     # Create RGBA output (initialized to transparent)
     rgba = np.zeros((TILE_SIZE, TILE_SIZE, 4), dtype=np.uint8)
@@ -169,6 +186,23 @@ def generate_tile_image(elev, ds, x, y, zoom):
     return buf.getvalue()
 
 
+def nearest_indices(coordinates, values):
+    """Nearest source cell without a full coordinate-by-pixel distance matrix."""
+    ascending = coordinates[0] < coordinates[-1]
+    ordered = coordinates if ascending else coordinates[::-1]
+    upper = np.searchsorted(ordered, values).clip(0, len(ordered) - 1)
+    lower = (upper - 1).clip(0, len(ordered) - 1)
+    result = np.where(abs(ordered[upper] - values) < abs(ordered[lower] - values), upper, lower)
+    return result if ascending else len(ordered) - 1 - result
+
+
+@lru_cache(maxsize=8)
+def solid_png(color):
+    buf = io.BytesIO()
+    Image.new('RGBA', (TILE_SIZE, TILE_SIZE), color).save(buf, format='PNG', optimize=True)
+    return buf.getvalue()
+
+
 def init_mbtiles(mbtiles_path):
     """Initialize MBTiles database."""
     conn = sqlite3.connect(mbtiles_path)
@@ -199,7 +233,7 @@ def init_mbtiles(mbtiles_path):
 
 def tile_exists(cursor, zoom, x, y):
     """Check if tile already exists."""
-    cursor.execute("SELECT 1 FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?", (zoom, x, y))
+    cursor.execute("SELECT 1 FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?", (zoom, x, (1 << zoom) - 1 - y))
     return cursor.fetchone() is not None
 
 
@@ -207,7 +241,7 @@ def insert_tile(cursor, zoom, x, y, tile_data):
     """Insert tile into MBTiles."""
     cursor.execute(
         "INSERT OR REPLACE INTO tiles (zoom_level, tile_column, tile_row, tile_data) VALUES (?, ?, ?, ?)",
-        (zoom, x, y, tile_data)
+        (zoom, x, (1 << zoom) - 1 - y, tile_data)
     )
 
 
@@ -234,6 +268,11 @@ def main():
     # Initialize MBTiles
     conn = init_mbtiles(args.output)
     cursor = conn.cursor()
+    if args.resume and cursor.execute('SELECT count(*) FROM tiles').fetchone()[0]:
+        scheme = cursor.execute("SELECT value FROM metadata WHERE name='scheme'").fetchone()
+        if scheme != ('tms',):
+            conn.close()
+            raise ValueError('Cannot resume a legacy XYZ raster. Use a new output file; preserve the original.')
     
     # Insert metadata
     metadata = [
@@ -242,6 +281,7 @@ def main():
         ("version", "202407"),
         ("format", "png"),
         ("type", "overlay"),
+        ("scheme", "tms"),
         ("minzoom", str(args.min_zoom)),
         ("maxzoom", str(args.max_zoom)),
         ("bounds", f"{west},{south},{east},{north}"),

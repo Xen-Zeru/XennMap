@@ -4,7 +4,6 @@ import com.xennmap.data.local.entity.OfflineRegionEntity
 import com.xennmap.data.local.entity.SavedPlaceEntity
 import com.xennmap.data.local.entity.TrackEntity
 import com.xennmap.data.local.entity.TrackPointEntity
-import com.xennmap.data.local.entity.UserLocationEntity
 import com.xennmap.domain.model.OfflineRegion
 import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.domain.model.RegionStatus

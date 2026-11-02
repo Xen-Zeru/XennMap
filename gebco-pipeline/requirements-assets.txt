@@ -1,0 +1,7 @@
+# Asset-preparation environment verified for v1.0.3 (Python 3.12+).
+# Keep this separate from Android app dependencies.
+numpy==2.5.4
+Pillow==13.0.0
+netCDF4==1.7.5.1.post1
+cftime==1.6.6.1
+certifi==2026.10.23

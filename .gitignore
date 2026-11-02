@@ -11,9 +11,19 @@ local.properties
 *.apk
 *.aab
 *.keystore
-!debug.keystore
 keystore.properties
 *.jks
+*.p12
+*.pfx
+*.pem
+.env
+.env.*
+!*.example
+/dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
 # GEBCO MBTiles (large generated files, not tracked in repo)
 # These are needed locally for APK builds but must not be committed.

@@ -42,8 +42,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Alignment
@@ -54,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xennmap.domain.model.OfflineRegion
 import com.xennmap.domain.model.RegionPreset
 import com.xennmap.domain.model.RegionStatus
+import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.ui.components.ConfirmDialog
 import com.xennmap.ui.components.EmptyState
 import com.xennmap.ui.components.StatusChip
@@ -65,7 +64,27 @@ import com.xennmap.utils.FormatUtils
 fun OfflineMapsScreen(
     onClose: () -> Unit,
     onOpenMap: () -> Unit,
-    vm: OfflineViewModel = hiltViewModel(),
+    vm: OfflineViewModel? = null,
+) {
+    if (!FeatureAvailability.offlineDownloadsEnabled) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Offline Maps", style = MaterialTheme.typography.headlineMedium)
+            Text(FeatureAvailability.unavailableMessage)
+            OutlinedButton(onClick = onClose) { Text("Back") }
+        }
+        return
+    }
+    OfflineMapsContent(onClose, onOpenMap, vm ?: hiltViewModel())
+}
+
+@Composable
+private fun OfflineMapsContent(
+    onClose: () -> Unit,
+    onOpenMap: () -> Unit,
+    vm: OfflineViewModel,
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }

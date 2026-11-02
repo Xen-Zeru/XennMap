@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -9,8 +10,8 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Release signing reads keystore.properties (gitignored). Without it the
-// release build falls back to the debug key so CI can still produce an APK.
+// Release signing reads keystore.properties (gitignored). Without credentials,
+// Gradle produces an explicitly unsigned APK; never fall back to the debug key.
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) FileInputStream(f).use { load(it) }
@@ -24,10 +25,10 @@ android {
         applicationId = "com.xennmap"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.0.3"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.xennmap.bathymetry.BathymetryRegressionInstrumentation"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -52,10 +53,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (keystoreProperties.isNotEmpty()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            if (keystoreProperties.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
@@ -73,6 +72,19 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+// Run before producing a public artifact. Unsigned assembly remains available
+// for build validation when the maintainer's private signing material is absent.
+tasks.register("verifyReleaseSigning") {
+    doLast {
+        check(listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
+            !keystoreProperties.getProperty(it).isNullOrBlank()
+        }) { "Release signing unavailable: configure the production identity in local keystore.properties. Do not publish an unsigned or debug-signed APK." }
+        check(rootProject.file(keystoreProperties.getProperty("storeFile")).isFile) {
+            "Release keystore file is missing. Restore the production identity retained for future updates."
         }
     }
 }
@@ -121,3 +133,39 @@ dependencies {
     // Map (offline-capable, OpenStreetMap-based; no Google Maps tiles dependency)
     implementation(libs.maplibre.sdk)
 }
+
+// Large MBTiles remain ignored. Fail clearly on a fresh clone until the existing package is prepared.
+val verifyBathymetryAssets by tasks.registering {
+    val assetRoot = layout.projectDirectory.dir("src/main/assets")
+    val manifest = assetRoot.file("bathymetry/bundled_manifest.json").asFile
+    inputs.file(manifest)
+    inputs.dir(assetRoot.dir("bathymetry"))
+    doLast {
+        val preparation = "Run: python3 gebco-pipeline/prepare_android_assets.py from the repository root."
+        check(manifest.isFile) { "Missing GEBCO asset manifest. $preparation" }
+        val parsed = groovy.json.JsonSlurper().parse(manifest) as Map<*, *>
+        val entries = parsed["files"] as List<*>
+        check(entries.size == 199) { "Incomplete GEBCO manifest. $preparation" }
+        entries.forEach { raw ->
+            val entry = raw as Map<*, *>
+            val path = entry["path"] as String
+            val asset = assetRoot.file(path).asFile
+            check(asset.isFile && asset.length() == (entry["bytes"] as Number).toLong()) {
+                "Missing or incomplete GEBCO asset: $path. $preparation"
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            asset.inputStream().use { input ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            check(digest.digest().joinToString("") { "%02x".format(it) } == entry["sha256"]) {
+                "GEBCO asset checksum mismatch: $path. $preparation"
+            }
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyBathymetryAssets) }

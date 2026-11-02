@@ -6,7 +6,7 @@ import json
 import hashlib
 from pathlib import Path
 
-BASE_DIR = Path("/home/xenn-jan/XennMap/gebco-pipeline")
+BASE_DIR = Path(__file__).resolve().parent
 
 regions = {
     "ph_whole": {

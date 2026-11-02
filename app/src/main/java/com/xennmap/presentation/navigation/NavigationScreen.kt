@@ -1,5 +1,6 @@
 package com.xennmap.presentation.navigation
 
+import com.xennmap.presentation.common.FeatureAvailability
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -207,13 +208,15 @@ private fun DestinationCard(
                         color = XennThemeExtended.colors.textSecondary,
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = depthMeters?.let { "Charted Depth: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
-                        ?: "Charted Depth: unavailable (no chart data)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (depthMeters != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
-                )
+                if (FeatureAvailability.bathymetryControlsEnabled) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = depthMeters?.let { "Charted Depth: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
+                            ?: "Charted Depth: unavailable (no chart data)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (depthMeters != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1.4f)) {
@@ -275,12 +278,14 @@ private fun ActiveSessionCard(
                 )
             }
             Spacer(Modifier.height(6.dp))
-Text(
-                text = destinationDepth?.let { "Charted Depth at destination: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
-                    ?: "Charted Depth at destination: unavailable (no chart data)",
-            style = MaterialTheme.typography.bodySmall,
-            color = if (destinationDepth != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
-        )
+            if (FeatureAvailability.bathymetryControlsEnabled) {
+                Text(
+                    text = destinationDepth?.let { "Charted Depth at destination: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
+                        ?: "Charted Depth at destination: unavailable (no chart data)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (destinationDepth != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
+                )
+            }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = { if (session.isActive) viewModel.pause() else viewModel.resume() }, modifier = Modifier.weight(1f)) {

@@ -10,7 +10,6 @@ import com.xennmap.di.ApplicationScope
 import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.GpsSignalState
 import com.xennmap.domain.model.GpsState
-import com.xennmap.domain.model.LocationAccuracyMode
 import com.xennmap.domain.repository.LocationRepository
 import com.xennmap.domain.repository.PreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext

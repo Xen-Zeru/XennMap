@@ -7,8 +7,6 @@ import com.xennmap.domain.model.TerrainType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.RandomAccessFile
 import javax.inject.Inject
 
 /**
@@ -31,6 +29,7 @@ class BathymetryBinaryGridReader @Inject constructor(
 ) {
 
     private val tileCache = BathymetryTileCache()
+    private val bundled = BundledBathymetryAssets(context)
 
     companion object {
         const val TILE_SIZE_DEG = 1
@@ -86,7 +85,7 @@ class BathymetryBinaryGridReader @Inject constructor(
 
     private fun inPhilippinesCoverage(lat: Double, lon: Double): Boolean {
         // GEBCO Philippines subset bounding box
-        return lat in 4.0..21.5 && lon in 116.0..127.0
+        return lat >= 4.0 && lat < 21.5 && lon >= 116.0 && lon < 127.0
     }
 
     private fun tileKeyFor(lat: Double, lon: Double): String {
@@ -103,36 +102,23 @@ class BathymetryBinaryGridReader @Inject constructor(
         val lonFrac = lon - kotlin.math.floor(lon)
         val cellX = (lonFrac * CELLS_PER_DEG).toInt().coerceIn(0, CELLS_PER_DEG - 1)
         // Flip Y because GEBCO is north-up but array index 0 = north edge
-        val cellY = ((1.0 - latFrac) * CELLS_PER_DEG).toInt().coerceIn(0, CELLS_PER_DEG - 1)
+        val cellY = CELLS_PER_DEG - 1 - (latFrac * CELLS_PER_DEG).toInt().coerceIn(0, CELLS_PER_DEG - 1)
         return cellX to cellY
     }
 
     private fun loadTile(tileKey: String): BathymetryTile? {
-        val file = File(context.filesDir, "$GRID_DIR/$tileKey.bin")
-        if (!file.exists()) {
-            // Try assets as fallback (for bundled tiles)
-            return try {
-                val assetFile = "bathymetry/tiles/$tileKey.bin"
-                context.assets.open(assetFile).use { input ->
-                    val buffer = ByteArray(TILE_BYTES)
-                    if (input.read(buffer) == TILE_BYTES) {
-                        BathymetryTile(tileKey, buffer)
-                    } else null
-                }
-            } catch (e: Exception) {
-                null
+        val path = "$GRID_DIR/$tileKey.bin"
+        return runCatching {
+            val entry = bundled.entries.firstOrNull { it.path == path } ?: return null
+            val file = BundledBathymetryAssets.installedFile(context, path)
+            val internal = runCatching {
+                if (file.isFile && file.length() == TILE_BYTES.toLong()) file.readBytes() else null
+            }.getOrNull()
+            val data = if (internal != null && entry.matches(internal)) internal else {
+                // Queries work during provisioning and recover from missing/corrupt internal grids.
+                context.assets.open(path).use { it.readBytes() }.takeIf { entry.matches(it) }
             }
-        }
-
-        return try {
-            val buffer = ByteArray(TILE_BYTES)
-            RandomAccessFile(file, "r").use { raf ->
-                if (raf.read(buffer) == TILE_BYTES) {
-                    BathymetryTile(tileKey, buffer)
-                } else null
-            }
-        } catch (e: Exception) {
-            null
-        }
+            data?.let { BathymetryTile.create(tileKey, it) }
+        }.getOrNull()
     }
 }

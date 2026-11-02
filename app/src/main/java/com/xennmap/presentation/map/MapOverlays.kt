@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.xennmap.domain.model.BathymetryData
@@ -72,6 +71,7 @@ import com.xennmap.domain.model.NavigationPlan
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.model.SpeedUnit
 import com.xennmap.domain.model.TerrainType
+import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.ui.components.GlassPanel
 import com.xennmap.ui.components.StatusChip
 import com.xennmap.ui.components.StatusTone
@@ -79,8 +79,6 @@ import com.xennmap.ui.components.categoryColor
 import com.xennmap.ui.theme.XennThemeExtended
 import com.xennmap.utils.FormatUtils
 import com.xennmap.utils.GeoUtils
-import java.util.Locale
-import kotlin.math.roundToInt
 import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------- top bar
@@ -91,7 +89,6 @@ fun MapTopBar(
     gps: GpsState,
     onSearch: () -> Unit,
     onOpenDashboard: () -> Unit,
-    onOpenOffline: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -134,10 +131,6 @@ fun MapTopBar(
                     DropdownMenuItem(
                         text = { Text("Dashboard") },
                         onClick = { menuOpen = false; onOpenDashboard() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Offline maps") },
-                        onClick = { menuOpen = false; onOpenOffline() },
                     )
                     DropdownMenuItem(
                         text = { Text("Settings") },
@@ -304,30 +297,32 @@ fun LocationCard(
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    // Live depth under the vessel — sampled from the depth dataset
-                    // at the current position as the boat moves. Chart data, not sonar.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.Water,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            depthMeters?.let { FormatUtils.depth(it, depthUnit) } ?: "—",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text("Depth", style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                if (depthDownloaded) "GEBCO chart data" else "Chart data",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = XennThemeExtended.colors.textSecondary,
+                    if (FeatureAvailability.bathymetryControlsEnabled) {
+                        Spacer(Modifier.height(12.dp))
+                        // Live depth under the vessel — sampled from the depth dataset
+                        // at the current position as the boat moves. Chart data, not sonar.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.Water,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(20.dp),
                             )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                depthMeters?.let { FormatUtils.depth(it, depthUnit) } ?: "—",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column {
+                                Text("Depth", style = MaterialTheme.typography.labelMedium)
+                                Text(
+                                    if (depthDownloaded) "GEBCO chart data" else "Chart data",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = XennThemeExtended.colors.textSecondary,
+                                )
+                            }
                         }
                     }
                 } else {
@@ -336,7 +331,7 @@ fun LocationCard(
                             "${GeoUtils.formatLatitude(fix.latitude)}   ${GeoUtils.formatLongitude(fix.longitude)}",
                             style = MaterialTheme.typography.bodyLarge,
                         )
-                        depthMeters?.let { depth ->
+                        depthMeters?.takeIf { FeatureAvailability.bathymetryControlsEnabled }?.let { depth ->
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "· ${FormatUtils.depth(depth, depthUnit)} (chart)",
@@ -392,48 +387,50 @@ fun SelectedPointSheet(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            when (point.terrain) {
-                TerrainType.SEA -> StatusChip(label = "Sea", tone = StatusTone.INFO)
-                TerrainType.COASTAL -> StatusChip(label = "Coastal waters", tone = StatusTone.SAFE)
-                TerrainType.LAND -> StatusChip(label = "Land", tone = StatusTone.WARNING)
-                TerrainType.OUTSIDE -> StatusChip(label = "Outside chart coverage", tone = StatusTone.NEUTRAL)
-                null -> StatusChip(label = "Checking chart…", tone = StatusTone.NEUTRAL)
-            }
-            when {
-                point.terrain == TerrainType.LAND || point.terrain == TerrainType.OUTSIDE -> {
-                    Text(
-                        "Depth unavailable",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = XennThemeExtended.colors.textSecondary,
-                    )
+            if (FeatureAvailability.bathymetryControlsEnabled) {
+                when (point.terrain) {
+                    TerrainType.SEA -> StatusChip(label = "Sea", tone = StatusTone.INFO)
+                    TerrainType.COASTAL -> StatusChip(label = "Coastal waters", tone = StatusTone.SAFE)
+                    TerrainType.LAND -> StatusChip(label = "Land", tone = StatusTone.WARNING)
+                    TerrainType.OUTSIDE -> StatusChip(label = "Outside chart coverage", tone = StatusTone.NEUTRAL)
+                    null -> StatusChip(label = "Checking chart…", tone = StatusTone.NEUTRAL)
                 }
-                point.depthMeters != null -> {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Water,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(20.dp),
-                        )
+                when {
+                    point.terrain == TerrainType.LAND || point.terrain == TerrainType.OUTSIDE -> {
                         Text(
-                            "Charted Depth: ${FormatUtils.depth(point.depthMeters, depthUnit)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.secondary,
+                            "Depth unavailable",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = XennThemeExtended.colors.textSecondary,
                         )
                     }
-                    Text(
-                        if (point.inDownloaded) "GEBCO chart data — not a live measurement"
-                        else "Charted depth — not a live measurement",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = XennThemeExtended.colors.textSecondary,
-                    )
-                }
-                else -> {
-                    Text(
-                        "Sampling chart depth…",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = XennThemeExtended.colors.textSecondary,
-                    )
+                    point.depthMeters != null -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(
+                                imageVector = Icons.Rounded.Water,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Text(
+                                "Charted Depth: ${FormatUtils.depth(point.depthMeters, depthUnit)}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                        Text(
+                            if (point.inDownloaded) "GEBCO chart data — not a live measurement"
+                            else "Charted depth — not a live measurement",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = XennThemeExtended.colors.textSecondary,
+                        )
+                    }
+                    else -> {
+                        Text(
+                            "Sampling chart depth…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = XennThemeExtended.colors.textSecondary,
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -531,13 +528,18 @@ fun AreaPickerOverlay(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "Downloading uses mobile data or Wi-Fi. Depth inside the frame will be marked as downloaded.",
+                if (FeatureAvailability.offlineDownloadsEnabled) "Downloading uses mobile data or Wi-Fi. Depth inside the frame will be marked as downloaded."
+                else FeatureAvailability.unavailableMessage,
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { onDownload(bounds) }, modifier = Modifier.weight(1.4f)) {
+                Button(
+                    onClick = { if (FeatureAvailability.offlineDownloadsEnabled) onDownload(bounds) },
+                    enabled = FeatureAvailability.offlineDownloadsEnabled,
+                    modifier = Modifier.weight(1.4f),
+                ) {
                     Text("Download area", maxLines = 1)
                 }
                 OutlinedButton(onClick = onCancel, modifier = Modifier.weight(0.8f)) {
@@ -628,30 +630,32 @@ fun NavigationCard(
                         )
                         Text("Direction", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                     }
-                    Column {
-                        Text(
-                            destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        Text(
-                            if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = XennThemeExtended.colors.textSecondary,
-                        )
-                    }
-                    if (liveDepth != null) {
+                    if (FeatureAvailability.bathymetryControlsEnabled) {
                         Column {
                             Text(
-                                FormatUtils.depth(liveDepth.meters, depthUnit),
+                                destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.secondary,
                             )
                             Text(
-                                if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
+                                if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = XennThemeExtended.colors.textSecondary,
                             )
+                        }
+                        if (liveDepth != null) {
+                            Column {
+                                Text(
+                                    FormatUtils.depth(liveDepth.meters, depthUnit),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
+                                Text(
+                                    if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = XennThemeExtended.colors.textSecondary,
+                                )
+                            }
                         }
                     }
                 }
@@ -725,35 +729,51 @@ fun LayersSheet(
         ) {
             Text("Map layers", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
-            LayerToggle("Bathymetry", "Depth zones from available chart data", layers.bathymetryEnabled, onToggleBathymetry)
-            LayerToggle("Depth labels", "Small depth markers on the water", layers.depthLabelsEnabled && layers.bathymetryEnabled, onToggleDepthLabels, enabled = layers.bathymetryEnabled)
+            LayerToggle(
+                "Bathymetry",
+                if (FeatureAvailability.bathymetryControlsEnabled) "Depth zones from available chart data"
+                else FeatureAvailability.unavailableMessage,
+                FeatureAvailability.visibleLayers(layers).bathymetryEnabled,
+                onToggleBathymetry,
+                enabled = FeatureAvailability.bathymetryControlsEnabled,
+            )
+            LayerToggle(
+                "Depth labels",
+                if (FeatureAvailability.bathymetryControlsEnabled) "Small depth markers on the water"
+                else FeatureAvailability.unavailableMessage,
+                FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
+                onToggleDepthLabels,
+                enabled = FeatureAvailability.bathymetryControlsEnabled && layers.bathymetryEnabled,
+            )
             LayerToggle("Saved places", "Your pins, docks and fishing spots", layers.savedPlacesVisible, onTogglePlaces)
 
-            Spacer(Modifier.height(8.dp))
-            Text("DEPTH", style = MaterialTheme.typography.labelLarge, color = XennThemeExtended.colors.textSecondary)
-            DepthLegend(bathymetry = bathymetry, dark = dark)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = bathymetry?.dataset?.let {
-                    "Source: ${it.source}\nLicense: ${it.license}\nCoverage: ${it.coverageNote}"
-                } ?: "Depth data loads shortly after opening the map.",
-                style = MaterialTheme.typography.bodySmall,
-                color = XennThemeExtended.colors.textSecondary,
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = XennThemeExtended.colors.warning,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(Modifier.width(6.dp))
+            if (FeatureAvailability.bathymetryControlsEnabled) {
+                Spacer(Modifier.height(8.dp))
+                Text("DEPTH", style = MaterialTheme.typography.labelLarge, color = XennThemeExtended.colors.textSecondary)
+                DepthLegend(bathymetry = bathymetry, dark = dark)
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Depth layer shows chart data, not live measurements from your phone.",
+                    text = bathymetry?.dataset?.let {
+                        "Source: ${it.source}\nLicense: ${it.license}\nCoverage: ${it.coverageNote}"
+                    } ?: "Depth data loads shortly after opening the map.",
                     style = MaterialTheme.typography.bodySmall,
                     color = XennThemeExtended.colors.textSecondary,
                 )
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.Warning,
+                        contentDescription = null,
+                        tint = XennThemeExtended.colors.warning,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Depth layer shows chart data, not live measurements from your phone.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = XennThemeExtended.colors.textSecondary,
+                    )
+                }
             }
         }
     }

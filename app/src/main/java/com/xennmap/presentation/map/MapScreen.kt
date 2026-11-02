@@ -9,7 +9,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,13 +28,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import kotlin.math.cos
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -47,10 +46,7 @@ import com.xennmap.presentation.common.MapCommand
 import com.xennmap.ui.components.ConfirmDialog
 import com.xennmap.ui.components.GlassPanel
 import com.xennmap.ui.components.PlaceEditorSheet
-import com.xennmap.ui.theme.XennTheme
 import com.xennmap.ui.theme.XennThemeExtended
-import com.xennmap.utils.GeoUtils
-import com.xennmap.utils.FormatUtils
 import kotlin.math.hypot
 import kotlinx.coroutines.launch
 
@@ -58,7 +54,6 @@ import kotlinx.coroutines.launch
 fun MapScreen(
     onOpenLocations: () -> Unit,
     onOpenDashboard: () -> Unit,
-    onOpenOffline: () -> Unit,
     onOpenProfile: () -> Unit,
     vm: MapViewModel = hiltViewModel(),
 ) {
@@ -118,9 +113,12 @@ fun MapScreen(
     // ----------------------------------------------------------------- engine
     LaunchedEffect(darkMap) { engine.setDark(darkMap) }
 
-    LaunchedEffect(Unit) {
-        val camera = vm.initialCamera()
-        if (camera.latitude != 0.0 || camera.longitude != 0.0) {
+    // Preferences may arrive after the first composition; apply the initial camera once.
+    var initialCameraApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.camera) {
+        val camera = ui.camera
+        if (!initialCameraApplied && (camera.latitude != 0.0 || camera.longitude != 0.0)) {
+            initialCameraApplied = true
             engine.flyTo(camera.latitude, camera.longitude, camera.zoom)
         }
     }
@@ -211,7 +209,6 @@ fun MapScreen(
             gps = ui.gps,
             onSearch = onOpenLocations,
             onOpenDashboard = onOpenDashboard,
-            onOpenOffline = onOpenOffline,
             onOpenSettings = onOpenProfile,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -371,7 +368,7 @@ private fun PermissionCard(
             Text("Location permission needed", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "XennMap uses GPS to show your position on the water. Location is only used on this device — it is never uploaded.",
+                text = "XennMap uses location for your position, destination guidance and trip recording. Location history is stored locally and may be included in Android backup or device transfer. Online maps contact the map provider.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )

@@ -2,6 +2,7 @@ package com.xennmap.presentation.map
 
 import android.content.Context
 import android.graphics.PointF
+import com.xennmap.domain.model.AppSettings
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -25,7 +26,7 @@ data class MapCamera(
  * Owns the lifecycle-dependent pieces and delegates rendering updates to [MapRenderer].
  */
 class MapEngine(
-    context: Context,
+    private val context: Context,
     private val onCameraChanged: (MapCamera) -> Unit,
     private val styleUrl: String,
 ) {
@@ -36,7 +37,7 @@ class MapEngine(
     private var mapLibre: MapLibreMap? = null
     private var currentDark: Boolean? = null
     private var pendingCamera: MapCamera? = null
-    private var bathyStyleRefreshed = false
+    private var styleGeneration = 0
 
     /** Set by the screen: resolves a tap at screen coordinates to a place id (or null). */
     var placeTapResolver: ((x: Float, y: Float) -> Long?)? = null
@@ -50,14 +51,6 @@ class MapEngine(
         mapView.getMapAsync { map ->
             mapLibre = map
             map.uiSettings.isLogoEnabled = false
-            // When the depth grid finishes generating (it arrives after the style
-            // loaded), reload the style once so every zoom level tiles with data.
-            renderer.onBathymetryFirstApplied = {
-                if (!bathyStyleRefreshed) {
-                    bathyStyleRefreshed = true
-                    loadStyle(currentDark ?: true)
-                }
-            }
             // Jump straight to the saved camera before the style loads so the
             // map never shows a world-view flash on open.
             pendingCamera?.let { camera ->
@@ -100,7 +93,7 @@ class MapEngine(
             // Load with the theme resolved so far; setDark() drives any reload
             // afterwards. Exactly ONE load starts here — a second racing this
             // one invalidates it mid-flight and breaks rendering.
-            loadStyle(currentDark ?: true)
+            loadStyle(currentDark ?: false)
         }
     }
 
@@ -112,13 +105,22 @@ class MapEngine(
     }
 
     private fun loadStyle(dark: Boolean) {
+        val map = mapLibre ?: return // setDark can arrive before getMapAsync.
+        val generation = ++styleGeneration
+        val builder = if (styleUrl == AppSettings.DEFAULT_STYLE_URL) {
+            // Only the style JSON is bundled: vector tiles, glyphs and sprites
+            // still come from the same OpenFreeMap source/cache. This is not an offline map pack.
+            val asset = if (dark) "map_styles/dark.json" else "map_styles/light.json"
+            Style.Builder().fromJson(context.assets.open(asset).bufferedReader().use { it.readText() })
+        } else Style.Builder().fromUrl(styleUrl)
         // The currently loaded style becomes invalid as soon as a newer load
         // starts — drop it so pending render updates never touch it.
         renderer.invalidateStyle()
-        mapLibre?.setStyle(
-            Style.Builder().fromUrl(styleUrl),
+        map.setStyle(
+            builder,
             object : Style.OnStyleLoaded {
                 override fun onStyleLoaded(style: Style) {
+                    if (generation != styleGeneration) return
                     renderer.onStyleLoaded(style, dark)
                 }
             },
