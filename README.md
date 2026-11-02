@@ -4,9 +4,9 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.3 targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+XennMap v1.0.4 (code 6) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
 or later**. See [release notes](RELEASE_NOTES.md) and
-[local release preparation status](docs/RELEASE_PREPARATION.md).
+[v1.0.4 verification](docs/PATCH_1.0.4_VERIFICATION.md).
 
 ## Current features
 
@@ -16,6 +16,11 @@ or later**. See [release notes](RELEASE_NOTES.md) and
   Other; search, editing, favorites and dashboard notify list.
 - Distance, bearing and compass direction to a selected destination.
 - Trip recording with breadcrumbs, distance and duration; pause/resume/stop.
+  Deleting a track requires confirmation and removes only that track and its points.
+- Fresh installations start with no saved places; save your own fishing spots,
+  docks and waypoints from the empty-state action or map. Samples are not inserted
+  on startup or recreated after deleting your places. Existing/restored records
+  are preserved; unmarked legacy samples are not automatically removed.
 - OpenFreeMap/OpenStreetMap maps rendered with MapLibre, Light/Dark/System theme,
   adjustable units and independent saved-place visibility.
 
@@ -32,15 +37,15 @@ to Map. Previously stored maps/files/records are retained.
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.3.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.0.4.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
 
-This is a **fresh-start public release**, signed with a new dedicated production
-identity. Compatibility with the old v1.0.2 certificate is intentionally not
-required. From this release onward, retain the production signing identity for
-all updates.
+This release uses the **same production signing identity as v1.0.3**. Normal
+in-place upgrades preserve existing saved places and app data. Historical
+prototype/debug builds may have a different certificate; do not uninstall them
+or clear their data to force an installation.
 
 For future in-place upgrades that preserve app data, both the application ID
 (`com.xennmap`) and signing certificate must match the installed app, and the
@@ -51,9 +56,10 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Version metadata: `versionName=1.0.3`, `versionCode=5`. The APK and checksum
-are attached to the GitHub release. The production certificate fingerprint and
-signing-backup instructions are documented below.
+Version metadata: `versionName=1.0.4`, `versionCode=6`. The signed APK and fresh
+checksum are attached to the GitHub release. The production certificate
+fingerprint and signing-backup instructions are documented below. Published
+v1.0.3 remains unchanged.
 
 ## GPS, maps and guidance limitations
 
@@ -105,7 +111,7 @@ settings may therefore be included in Android backup/transfer, subject to Androi
 user settings, size limits and device behavior. This release preparation does
 not change backup or retention policy. Room has a v1→v2 migration but retains a
 destructive fallback for unsupported schema transitions; no schema change is
-introduced in v1.0.3. Review those policies before expanding distribution.
+introduced in v1.0.4. Review those policies before expanding distribution.
 
 ## Developer setup
 
@@ -189,7 +195,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.3.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.0.4.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text

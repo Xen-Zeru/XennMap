@@ -24,6 +24,10 @@ class BathymetryRegressionInstrumentation : Instrumentation() {
     }
 
     override fun onStart() {
+        if (mapStage == "patch104") {
+            com.xennmap.map.Patch104RegressionChecks(this).run()
+            return
+        }
         mapStage?.let { com.xennmap.map.MapRenderingChecks(this).run(it); return }
         // Instrumentation runs under the target UID, so use its cache, not the test APK's UID.
         val root = File(targetContext.cacheDir, "gebco-test-${System.nanoTime()}").apply {

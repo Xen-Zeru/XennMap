@@ -8,7 +8,6 @@ import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.repository.SavedPlaceRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,52 +48,6 @@ class SavedPlaceRepositoryImpl @Inject constructor(
     override suspend fun setNotify(id: Long, notify: Boolean) {
         val current = dao.byId(id) ?: return
         if (current.isNotify != notify) dao.setNotify(id, notify, System.currentTimeMillis())
-    }
-
-    override suspend fun seedDemoPlaces() {
-        val existing = dao.observeAll().first()
-        if (existing.isNotEmpty()) return
-        val now = System.currentTimeMillis()
-        listOf(
-            SavedPlace(
-                name = "My Fishing Spot",
-                latitude = 11.1875,
-                longitude = 123.9532,
-                category = PlaceCategory.FISHING_SPOT,
-                note = "Good fishing area",
-                isFavorite = true,
-                createdAt = now,
-                updatedAt = now,
-            ),
-            SavedPlace(
-                name = "Port of Bantayan",
-                latitude = 11.1684,
-                longitude = 123.7142,
-                category = PlaceCategory.DOCK,
-                note = "Public pier, fuel station nearby",
-                createdAt = now,
-                updatedAt = now,
-            ),
-            SavedPlace(
-                name = "Home Dock",
-                latitude = 11.2011,
-                longitude = 123.9672,
-                category = PlaceCategory.HOME_PORT,
-                note = "",
-                isFavorite = true,
-                createdAt = now,
-                updatedAt = now,
-            ),
-            SavedPlace(
-                name = "Shallow Reef (caution)",
-                latitude = 11.3150,
-                longitude = 123.7480,
-                category = PlaceCategory.DANGER,
-                note = "Barely covered at low tide",
-                createdAt = now,
-                updatedAt = now,
-            ),
-        ).forEach { dao.upsert(it.toEntity()) }
     }
 
     override fun filter(places: List<SavedPlace>, query: String, filter: LocationFilter): List<SavedPlace> {

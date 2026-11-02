@@ -9,7 +9,6 @@ import androidx.work.WorkManager
 import com.xennmap.data.maps.bathymetry.source.BathymetryAssetProvisioner
 import com.xennmap.data.work.MaintenanceWorker
 import com.xennmap.di.ApplicationScope
-import com.xennmap.domain.repository.SavedPlaceRepository
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
@@ -25,7 +24,6 @@ import javax.inject.Inject
 class XennMapApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var savedPlaceRepository: SavedPlaceRepository
 
     @ApplicationScope
     @Inject lateinit var appScope: CoroutineScope
@@ -34,8 +32,6 @@ class XennMapApplication : Application(), Configuration.Provider {
         super.onCreate()
         // MapLibre must be initialised before any MapView is inflated.
         MapLibre.getInstance(this)
-
-        appScope.launch { runCatching { savedPlaceRepository.seedDemoPlaces() } }
 
         // Provision GEBCO bathymetry assets on first launch (asynchronous)
         appScope.launch(Dispatchers.IO) {

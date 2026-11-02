@@ -51,5 +51,5 @@ class TrackRepositoryImpl @Inject constructor(
     override suspend fun finishTrack(trackId: Long, endedAt: Long, distanceMeters: Double, pointCount: Int) =
         dao.finishTrack(trackId, endedAt, distanceMeters, pointCount)
 
-    override suspend fun deleteTrack(trackId: Long) = dao.deleteTrack(trackId)
+    override suspend fun deleteTrack(trackId: Long): Boolean = dao.deleteTrack(trackId) > 0
 }

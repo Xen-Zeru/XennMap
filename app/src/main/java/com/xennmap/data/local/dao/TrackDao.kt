@@ -44,5 +44,5 @@ interface TrackDao {
     suspend fun finishTrack(id: Long, endedAt: Long, distance: Double, pointCount: Int)
 
     @Query("DELETE FROM tracks WHERE id = :id")
-    suspend fun deleteTrack(id: Long)
+    suspend fun deleteTrack(id: Long): Int
 }

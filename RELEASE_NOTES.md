@@ -1,3 +1,61 @@
+# XennMap v1.0.4
+
+VersionName `1.0.4`, versionCode `6`, application ID `com.xennmap`. This release
+uses the same production signing certificate as v1.0.3. Existing saved places
+are preserved on upgrade; fresh installations start empty. Published v1.0.3 is
+unchanged.
+
+## Fixes
+
+- New installations start with **zero saved places**. Removed automatic sample
+  insertion, including the startup path that recreated samples after the list
+  was emptied. The empty state offers “Save your first place” and explains
+  marking GPS positions or long-pressing the map.
+- Track deletion now opens **“Delete track?”**, names the selected track and
+  explains permanent deletion of its points. Cancel, Back and outside dismissal
+  close an unconfirmed request without deleting data. Confirmation disables
+  repeat submissions; failures stay visible and retryable without a success
+  message. Current recordings, including paused ones, cannot be deleted.
+
+## Data and limitations
+
+Existing saved places, tracks and points are preserved on upgrade. Legacy sample
+rows have no reliable provenance marker and cannot be distinguished safely from
+user-created records; this patch does not automatically remove them. It never
+deletes places based on names or coordinates. Users can delete unwanted legacy
+samples themselves; they will not be recreated at the next launch. Android backup
+or device transfer may restore existing data, so “first installation is empty”
+means a fresh app database without restored records.
+
+Map styling, saved-place categories, GPS, straight-line guidance and recording
+are retained. Bathymetry/depth controls remain OFF and unavailable; depth UI and
+download controls remain hidden. Detailed offline maps still depend on cached or
+stored resources, and background/screen-off recording is not guaranteed. No
+routing engine, automatic dock discovery or sonar is provided.
+
+Download **XennMap-v1.0.4.apk** and **XennMap-v1.0.4.apk.sha256** from this
+release and verify the APK against the checksum before installing. It
+requires Android 8.0/API 26 or later and uses the v1.0.3 production certificate.
+Use normal in-place installation only when certificate/package identity match;
+do not uninstall or clear data to work around conflicts.
+
+## Verification
+
+**11/11 Android regression checks passed**, including real Room point cascades,
+other-row preservation, duplicate submissions, failures and actual dialog
+Cancel/Back/outside/confirmation interactions. Debug/Release builds and lint
+passed (0 errors; 80 Debug / 60 Release warnings). Signed-release fresh-install,
+restart/empty-list and user-place persistence checks passed. A signed v1.0.3→1.0.4
+upgrade retained a user-created Home Dock sharing a legacy name, plus all four
+unmarked old rows.
+
+See [v1.0.4 verification](https://github.com/Xen-Zeru/XennMap/blob/v1.0.4/docs/PATCH_1.0.4_VERIFICATION.md) for exact scope,
+evidence, and the emulator's intermittent GPS-fix limitation. Physical-device
+testing remains pending. There are no JVM unit-test sources; NO-SOURCE is not
+an executed passing suite.
+
+---
+
 # XennMap v1.0.3
 
 A fresh-start release for GPS position, saved fishing spots, docks/ports,

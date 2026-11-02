@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,21 +34,34 @@ class TracksViewModel @Inject constructor(
         val tracking: TrackingController.State = TrackingController.State.Idle,
         val distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
         val message: String? = null,
+        val deleteCandidate: Track? = null,
+        val isDeleting: Boolean = false,
+        val deleteError: String? = null,
     )
 
     private val message = MutableStateFlow<String?>(null)
+    private data class Deletion(
+        val candidate: Track? = null,
+        val inProgress: Boolean = false,
+        val error: String? = null,
+    )
+    private val deletion = MutableStateFlow(Deletion())
 
     val uiState: StateFlow<UiState> = combine(
         trackRepository.observeTracks(),
         trackingController.state,
         preferencesRepository.settings,
         message,
-    ) { tracks, tracking, settings, msg ->
+        deletion,
+    ) { tracks, tracking, settings, msg, deleting ->
         UiState(
             tracks = tracks,
             tracking = tracking,
             distanceUnit = settings.distanceUnit,
             message = msg,
+            deleteCandidate = deleting.candidate,
+            isDeleting = deleting.inProgress,
+            deleteError = deleting.error,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
@@ -76,10 +90,48 @@ class TracksViewModel @Inject constructor(
         commandBus.send(MapCommand.ShowTrack(null))
     }
 
-    fun deleteTrack(track: Track) {
+    private fun isActiveTrack(id: Long): Boolean =
+        (trackingController.state.value as? TrackingController.State.Recording)?.trackId == id
+
+    fun requestDelete(track: Track) {
+        if (deletion.value.candidate != null) return
+        if (isActiveTrack(track.id)) {
+            message.value = "Stop recording before deleting this track."
+            return
+        }
+        deletion.value = Deletion(candidate = track)
+    }
+
+    fun dismissDelete() {
+        if (!deletion.value.inProgress) deletion.value = Deletion()
+    }
+
+    fun confirmDelete() {
+        val pending = deletion.value
+        val track = pending.candidate ?: return
+        if (pending.inProgress) return
+        // Recheck the live controller, including paused recordings, at confirmation.
+        if (isActiveTrack(track.id)) {
+            deletion.value = Deletion()
+            message.value = "Stop recording before deleting this track."
+            return
+        }
+        // Claim the operation before launching, so repeated taps cannot queue deletes.
+        if (!deletion.compareAndSet(pending, pending.copy(inProgress = true, error = null))) return
         viewModelScope.launch {
-            trackRepository.deleteTrack(track.id)
-            message.value = "\"${track.name}\" deleted"
+            try {
+                if (trackRepository.deleteTrack(track.id)) {
+                    deletion.value = Deletion()
+                    message.value = "\"${track.name}\" deleted"
+                } else {
+                    deletion.value = pending.copy(error = "This track could not be found. It may already have been deleted.")
+                }
+            } catch (cancelled: CancellationException) {
+                deletion.value = pending
+                throw cancelled
+            } catch (_: Exception) {
+                deletion.value = pending.copy(error = "Could not delete this track. Please try again.")
+            }
         }
     }
 

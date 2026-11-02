@@ -57,7 +57,7 @@ data class AppSettings(
          */
         const val DEFAULT_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
 
-        // Cebu / Bantayan area: where the demo bathymetry and seeded places live.
+        // Initial camera over the Cebu / Bantayan coastal area.
         const val DEFAULT_CAMERA_LAT = 11.19
         const val DEFAULT_CAMERA_LNG = 123.86
         const val DEFAULT_CAMERA_ZOOM = 9.3

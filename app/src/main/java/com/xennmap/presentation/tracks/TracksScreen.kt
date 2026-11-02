@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xennmap.data.tracking.TrackingController
 import com.xennmap.domain.model.Track
 import com.xennmap.ui.components.EmptyState
+import com.xennmap.ui.components.ConfirmDialog
 import com.xennmap.ui.components.StatusChip
 import com.xennmap.ui.components.StatusTone
 import com.xennmap.ui.theme.XennThemeExtended
@@ -107,7 +108,9 @@ fun TracksScreen(
                             vm.viewOnMap(track)
                             onGoToMap()
                         },
-                        onDelete = { vm.deleteTrack(track) },
+                        canDelete = !ui.isDeleting &&
+                            (ui.tracking as? TrackingController.State.Recording)?.trackId != track.id,
+                        onDelete = { vm.requestDelete(track) },
                     )
                 }
             }
@@ -115,6 +118,19 @@ fun TracksScreen(
     }
 
     SnackbarHost(hostState = snackbar)
+
+    ui.deleteCandidate?.let { track ->
+        ConfirmDialog(
+            title = "Delete track?",
+            message = "\"${track.name}\" and its recorded points will be permanently deleted. This cannot be undone.",
+            confirmLabel = "Delete",
+            onConfirm = vm::confirmDelete,
+            onDismiss = vm::dismissDelete,
+            isBusy = ui.isDeleting,
+            errorMessage = ui.deleteError,
+            dismissOnConfirm = false,
+        )
+    }
 }
 
 @Composable
@@ -197,6 +213,7 @@ private fun TrackCard(
     track: Track,
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
     onViewOnMap: () -> Unit,
+    canDelete: Boolean,
     onDelete: () -> Unit,
 ) {
     Card(
@@ -214,7 +231,7 @@ private fun TrackCard(
                         color = XennThemeExtended.colors.textSecondary,
                     )
                 }
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, enabled = canDelete) {
                     Icon(
                         Icons.Rounded.Delete,
                         contentDescription = "Delete ${track.name}",

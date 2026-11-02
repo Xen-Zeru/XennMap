@@ -93,7 +93,7 @@ fun LocationsScreen(
                 Spacer(Modifier.height(12.dp))
                 Text("Locations", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "${ui.places.size} saved on this device",
+                    "${ui.totalPlaceCount} saved on this device",
                     style = MaterialTheme.typography.bodyMedium,
                     color = XennThemeExtended.colors.textSecondary,
                 )
@@ -124,9 +124,17 @@ fun LocationsScreen(
             if (ui.places.isEmpty()) {
                 EmptyState(
                     icon = Icons.Rounded.Place,
-                    title = "No places here yet",
-                    message = "Mark your fishing spots, docks and hazards — they are stored offline on this phone.",
+                    title = if (ui.totalPlaceCount == 0) "No saved places yet" else "No matching places",
+                    message = if (ui.totalPlaceCount == 0)
+                        "Save a fishing spot, dock or waypoint. Open the map to mark your GPS position or long-press a place."
+                    else "Try another search or category.",
                 )
+                if (ui.totalPlaceCount == 0) {
+                    OutlinedButton(
+                        onClick = onGoToMap,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) { Text("Save your first place") }
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),

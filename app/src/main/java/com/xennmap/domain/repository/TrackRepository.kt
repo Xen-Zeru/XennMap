@@ -25,5 +25,6 @@ interface TrackRepository {
 
     suspend fun finishTrack(trackId: Long, endedAt: Long, distanceMeters: Double, pointCount: Int)
 
-    suspend fun deleteTrack(trackId: Long)
+    /** Deletes one track and its cascading points; false if the track no longer exists. */
+    suspend fun deleteTrack(trackId: Long): Boolean
 }
