@@ -1,5 +1,9 @@
 package com.xennmap.presentation.map
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.TextButton
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -14,8 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +35,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +48,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xennmap.data.maps.basemap.BasemapStatus
+import com.xennmap.domain.model.AppSettings
 import com.xennmap.domain.model.ChartDepth
 import com.xennmap.domain.model.ThemeMode
 import com.xennmap.presentation.common.MapCommand
@@ -57,8 +67,42 @@ fun MapScreen(
     onOpenProfile: () -> Unit,
     vm: MapViewModel = hiltViewModel(),
 ) {
+    var readerGeneration by remember { mutableStateOf(0) }
+    var recreateReader by remember { mutableStateOf(false) }
+    val mapStatus by vm.basemapStatus.collectAsStateWithLifecycle()
+    LaunchedEffect(mapStatus, recreateReader) {
+        if (recreateReader && mapStatus is BasemapStatus.Ready) {
+            recreateReader = false
+            readerGeneration++
+        }
+    }
+    androidx.compose.runtime.key(readerGeneration) {
+        // A new NativeMap must not reacquire the shared file source until the
+        // old native readers have closed and replacement is complete.
+        MapScreenContent(onOpenLocations, onOpenDashboard, onOpenProfile, vm) { recreateReader = true }
+    }
+}
+
+@Composable
+private fun MapScreenContent(
+    onOpenLocations: () -> Unit,
+    onOpenDashboard: () -> Unit,
+    onOpenProfile: () -> Unit,
+    vm: MapViewModel,
+    onNativeReaderReleased: () -> Unit,
+) {
+    val measurement by vm.measurement.collectAsStateWithLifecycle()
+    BackHandler(enabled=measurement.active) { vm.closeMeasurement() }
     val ui by vm.uiState.collectAsStateWithLifecycle()
+    val basemapStatus by vm.basemapStatus.collectAsStateWithLifecycle()
     val trackPoints by vm.trackPoints.collectAsStateWithLifecycle()
+    val fix = ui.gps.fix?.takeIf { ui.gps.hasFix && ui.gps.isStarted }
+    val gpsDepthReading = if (fix == null) {
+        ChartedDepthState()
+    } else {
+        ui.gpsChartedDepth.takeIf { it.latitude == fix.latitude && it.longitude == fix.longitude }
+            ?: ChartedDepthState(status = "Loading charted depth…")
+    }
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -70,7 +114,17 @@ fun MapScreen(
         ThemeMode.LIGHT -> false
     }
 
-    val engine = remember { MapEngine(context, { camera -> vm.onCameraChanged(camera) }, ui.settings.tileStyleUrl) }
+    val engine = remember {
+        MapEngine(
+            context,
+            { camera -> vm.onCameraChanged(camera) },
+            ui.settings.tileStyleUrl,
+            vm.basemapStatus,
+            vm::basemapFileForRendering,
+            vm.basemapReaders,
+            onNativeReaderReleased,
+        )
+    }
 
     // ------------------------------------------------------------- lifecycle
     DisposableEffect(lifecycleOwner) {
@@ -94,20 +148,23 @@ fun MapScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        if (grants.values.any { it }) vm.onPermissionGranted()
+        vm.onPermissionChanged(grants.values.any { it })
     }
     LaunchedEffect(Unit) {
         if (hasLocationPermission(context)) {
-            vm.onPermissionGranted()
+            vm.onPermissionChanged(true)
         } else {
             permissionLauncher.launch(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             )
         }
     }
-    DisposableEffect(ui.hasLocationPermission) {
-        if (ui.hasLocationPermission) vm.onScreenStart()
-        onDispose { vm.onScreenStop() }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) vm.onPermissionChanged(hasLocationPermission(context))
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     // ----------------------------------------------------------------- engine
@@ -123,7 +180,8 @@ fun MapScreen(
         }
     }
 
-    val places by rememberUpdatedState(ui.places)
+    // Hidden markers must not intercept taps intended for coordinate inspection.
+    val places by rememberUpdatedState(ui.places.takeIf { ui.settings.layers.savedPlacesVisible }.orEmpty())
     LaunchedEffect(Unit) {
         engine.placeTapResolver = { x, y ->
             var best: Long? = null
@@ -161,6 +219,9 @@ fun MapScreen(
         }
     }
 
+    LaunchedEffect(ui.settings.layers.depthLabelsEnabled, ui.settings.depthUnit) {
+        engine.setDepthLabels(ui.settings.layers.depthLabelsEnabled, ui.settings.depthUnit)
+    }
     LaunchedEffect(ui, trackPoints, darkMap) {
         engine.renderer.apply(
             MapRenderState(
@@ -180,6 +241,14 @@ fun MapScreen(
         )
     }
 
+    LaunchedEffect(ui.gps.fix?.latitude, ui.gps.fix?.longitude, ui.places, ui.navState.destination, ui.settings.layers.savedPlacesVisible) {
+        engine.refreshLabelObstacles()
+    }
+    LaunchedEffect(measurement) { engine.setMeasurement(measurement) }
+    LaunchedEffect(Unit) {
+        engine.onMeasurementPlace=vm::placeMeasurement
+        engine.onMeasurementMove=vm::moveMeasurement
+    }
     LaunchedEffect(ui.message) {
         ui.message?.let {
             snackbar.showSnackbar(it)
@@ -190,6 +259,16 @@ fun MapScreen(
     // ------------------------------------------------------------------ layout
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(factory = { engine.mapView }, modifier = Modifier.fillMaxSize())
+
+        if (ui.settings.tileStyleUrl == AppSettings.DEFAULT_STYLE_URL) {
+            BasemapStatusCard(
+                status = basemapStatus,
+                onRetry = vm::retryBasemap,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 24.dp),
+            )
+        }
 
         if (!ui.hasLocationPermission) {
             PermissionCard(
@@ -219,6 +298,8 @@ fun MapScreen(
 
         MapControls(
             bearing = ui.camera.bearing,
+            measuring = measurement.active,
+            onMeasure = { if(!measurement.active) vm.startMeasurement() },
             onLayers = { vm.setLayersSheetVisible(true) },
             onMyLocation = {
                 val fix = ui.gps.fix
@@ -229,24 +310,34 @@ fun MapScreen(
                 }
             },
             onCompass = { engine.resetNorth() },
-            onZoomIn = { engine.zoomIn() },
-            onZoomOut = { engine.zoomOut() },
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 12.dp, bottom = 240.dp),
+            modifier = (if(measurement.active) Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=124.dp,end=12.dp)
+                else Modifier.align(Alignment.CenterEnd).padding(end=12.dp,bottom=200.dp))
+                .onGloballyPositioned { engine.setLabelTop(if(measurement.active) it.positionInWindow().y+it.size.height else null) },
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
+                .then(if(measurement.active) Modifier.imePadding() else Modifier)
                 .padding(horizontal = 12.dp)
-                .padding(bottom = 10.dp),
+                .padding(bottom = 10.dp)
+                .onGloballyPositioned { engine.setLabelBottom(it.positionInWindow().y) },
         ) {
-            if (ui.navState.isRunning) {
+            if(measurement.active) {
+                MeasurementCard(measurement,ui.settings.distanceUnit,vm::measurementSpeed,vm::swapMeasurement,vm::resetMeasurement,vm::closeMeasurement,vm::moveMeasurement)
+            }
+            if(measurement.active && ui.navState.isRunning) {
+                GlassPanel { Row(Modifier.fillMaxWidth().padding(8.dp)) {
+                    Text("${ui.navPlan?.destination?.name ?: "Guidance"} · ${ui.navPlan?.bearingDeg?.let { com.xennmap.utils.GeoUtils.formatBearing(it) } ?: "—"}",modifier=Modifier.weight(1f),style=MaterialTheme.typography.labelSmall)
+                    TextButton(onClick={if(ui.navState.isActive) vm.pauseNavigation() else vm.resumeNavigation()}) { Text(if(ui.navState.isActive) "Pause" else "Resume") }
+                    TextButton(onClick=vm::endNavigation) { Text("End") }
+                } }
+            } else if (ui.navState.isRunning) {
                 NavigationCard(
                     plan = ui.navPlan,
                     phase = ui.navState.phase,
+                    interrupted = ui.navState.interrupted,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,
                     depthUnit = ui.settings.depthUnit,
@@ -257,13 +348,12 @@ fun MapScreen(
                     },
                     onEnd = { vm.endNavigation() },
                 )
-            } else {
+            } else if(!measurement.active) {
                 LocationCard(
                     gps = ui.gps,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,
-                    depthMeters = ui.depthMeters,
-                    depthDownloaded = ui.depthDownloaded,
+                    reading = gpsDepthReading,
                     depthUnit = ui.settings.depthUnit,
                     collapsed = ui.cardCollapsed,
                     onToggleCollapse = { vm.setCardCollapsed(!ui.cardCollapsed) },
@@ -285,6 +375,7 @@ fun MapScreen(
     if (ui.layersSheetVisible) {
         LayersSheet(
             layers = ui.settings.layers,
+            depthUnit = ui.settings.depthUnit,
             bathymetry = ui.bathymetry,
             dark = darkMap,
             onToggleBathymetry = { vm.setLayers(ui.settings.layers.copy(bathymetryEnabled = it)) },
@@ -313,6 +404,7 @@ fun MapScreen(
     ui.selectedPoint?.let { point ->
         SelectedPointSheet(
             point = point,
+            reading = ui.inspectedChartedDepth,
             depthUnit = ui.settings.depthUnit,
             onSave = { vm.saveSelectedPoint() },
             onNavigate = { vm.navigateToPoint() },
@@ -355,6 +447,40 @@ fun MapScreen(
             onConfirm = { vm.confirmDelete() },
             onDismiss = { vm.dismissDelete() },
         )
+    }
+}
+
+@Composable
+private fun BasemapStatusCard(
+    status: BasemapStatus,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (status is BasemapStatus.Ready) return
+    GlassPanel(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (status is BasemapStatus.Failed) {
+                Text("Offline map unavailable", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    status.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = XennThemeExtended.colors.textSecondary,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onRetry) { Text("Retry preparation") }
+            } else {
+                CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                Spacer(Modifier.height(10.dp))
+                Text("Preparing offline map…", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "First launch copies the bundled Philippines base map into private storage. This happens once and needs no network.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = XennThemeExtended.colors.textSecondary,
+                )
+            }
+        }
     }
 }
 

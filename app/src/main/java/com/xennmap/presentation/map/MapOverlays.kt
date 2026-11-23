@@ -14,8 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Anchor
 import androidx.compose.material.icons.rounded.Delete
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -70,7 +70,6 @@ import com.xennmap.domain.model.NavPhase
 import com.xennmap.domain.model.NavigationPlan
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.model.SpeedUnit
-import com.xennmap.domain.model.TerrainType
 import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.ui.components.GlassPanel
 import com.xennmap.ui.components.StatusChip
@@ -169,17 +168,15 @@ private fun gpsTone(gps: GpsState): StatusTone = when {
 @Composable
 fun MapControls(
     bearing: Double,
+    measuring: Boolean = false,
+    onMeasure: () -> Unit,
     onLayers: () -> Unit,
     onMyLocation: () -> Unit,
     onCompass: () -> Unit,
-    onZoomIn: () -> Unit,
-    onZoomOut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    val buttons: @Composable () -> Unit = {
+        if(!measuring) RoundControlButton(icon = Icons.Rounded.Straighten, description = "Measure distance", onClick = onMeasure)
         RoundControlButton(icon = Icons.Rounded.Layers, description = "Map layers", onClick = onLayers)
         RoundControlButton(icon = Icons.Rounded.MyLocation, description = "Center on me", onClick = onMyLocation)
         RoundControlButton(
@@ -188,9 +185,10 @@ fun MapControls(
             onClick = onCompass,
             badge = if (bearing % 360.0 == 0.0) null else "${bearing.roundToInt().mod(360)}°",
         )
-        RoundControlButton(icon = Icons.Rounded.Add, description = "Zoom in", onClick = onZoomIn)
-        RoundControlButton(icon = Icons.Rounded.Remove, description = "Zoom out", onClick = onZoomOut)
     }
+    if(measuring) Row(modifier,horizontalArrangement=Arrangement.spacedBy(8.dp)) { buttons() }
+    else Column(modifier,verticalArrangement=Arrangement.spacedBy(10.dp)) { buttons() }
+
 }
 
 @Composable
@@ -226,8 +224,7 @@ fun LocationCard(
     gps: GpsState,
     distanceUnit: DistanceUnit,
     speedUnit: SpeedUnit,
-    depthMeters: Double?,
-    depthDownloaded: Boolean,
+    reading: ChartedDepthState,
     depthUnit: DepthUnit,
     collapsed: Boolean,
     onToggleCollapse: () -> Unit,
@@ -258,6 +255,10 @@ fun LocationCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = XennThemeExtended.colors.textSecondary,
                 )
+                if (!collapsed && FeatureAvailability.numericDepthEnabled) {
+                    Spacer(Modifier.height(12.dp))
+                    CompactDepthRow(reading, depthUnit)
+                }
             } else {
                 if (!collapsed) {
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -297,33 +298,9 @@ fun LocationCard(
                             }
                         }
                     }
-                    if (FeatureAvailability.bathymetryControlsEnabled) {
+                    if (FeatureAvailability.numericDepthEnabled) {
                         Spacer(Modifier.height(12.dp))
-                        // Live depth under the vessel — sampled from the depth dataset
-                        // at the current position as the boat moves. Chart data, not sonar.
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Rounded.Water,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                depthMeters?.let { FormatUtils.depth(it, depthUnit) } ?: "—",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Column {
-                                Text("Depth", style = MaterialTheme.typography.labelMedium)
-                                Text(
-                                    if (depthDownloaded) "GEBCO chart data" else "Chart data",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = XennThemeExtended.colors.textSecondary,
-                                )
-                            }
-                        }
+                        CompactDepthRow(reading, depthUnit)
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,14 +308,7 @@ fun LocationCard(
                             "${GeoUtils.formatLatitude(fix.latitude)}   ${GeoUtils.formatLongitude(fix.longitude)}",
                             style = MaterialTheme.typography.bodyLarge,
                         )
-                        depthMeters?.takeIf { FeatureAvailability.bathymetryControlsEnabled }?.let { depth ->
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "· ${FormatUtils.depth(depth, depthUnit)} (chart)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = XennThemeExtended.colors.textSecondary,
-                            )
-                        }
+
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -354,11 +324,29 @@ fun LocationCard(
     }
 }
 
+/** Presentation only: the caller supplies the existing coordinate-validated query state. */
+@Composable
+private fun CompactDepthRow(reading: ChartedDepthState, unit: DepthUnit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(Icons.Rounded.Water, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+        if (reading.meters != null) {
+            Text(FormatUtils.depth(reading.meters, unit), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
+        }
+        Column(Modifier.weight(1f)) {
+            Text("Depth", style = MaterialTheme.typography.labelMedium)
+            if (reading.meters == null) Text(reading.status, style = MaterialTheme.typography.bodyMedium)
+            Text("GEBCO chart data", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
+        }
+    }
+
+}
+
 // ------------------------------------------------------- selected point
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectedPointSheet(
+    reading: ChartedDepthState = ChartedDepthState(),
     point: MapViewModel.SelectedPoint,
     depthUnit: DepthUnit,
     onSave: () -> Unit,
@@ -387,51 +375,10 @@ fun SelectedPointSheet(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            if (FeatureAvailability.bathymetryControlsEnabled) {
-                when (point.terrain) {
-                    TerrainType.SEA -> StatusChip(label = "Sea", tone = StatusTone.INFO)
-                    TerrainType.COASTAL -> StatusChip(label = "Coastal waters", tone = StatusTone.SAFE)
-                    TerrainType.LAND -> StatusChip(label = "Land", tone = StatusTone.WARNING)
-                    TerrainType.OUTSIDE -> StatusChip(label = "Outside chart coverage", tone = StatusTone.NEUTRAL)
-                    null -> StatusChip(label = "Checking chart…", tone = StatusTone.NEUTRAL)
-                }
-                when {
-                    point.terrain == TerrainType.LAND || point.terrain == TerrainType.OUTSIDE -> {
-                        Text(
-                            "Depth unavailable",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = XennThemeExtended.colors.textSecondary,
-                        )
-                    }
-                    point.depthMeters != null -> {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(
-                                imageVector = Icons.Rounded.Water,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                "Charted Depth: ${FormatUtils.depth(point.depthMeters, depthUnit)}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                        Text(
-                            if (point.inDownloaded) "GEBCO chart data — not a live measurement"
-                            else "Charted depth — not a live measurement",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = XennThemeExtended.colors.textSecondary,
-                        )
-                    }
-                    else -> {
-                        Text(
-                            "Sampling chart depth…",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = XennThemeExtended.colors.textSecondary,
-                        )
-                    }
-                }
+            if (FeatureAvailability.numericDepthEnabled) {
+                val current = reading.takeIf { it.latitude == point.latitude && it.longitude == point.longitude }
+                    ?: ChartedDepthState(status = "Loading charted depth…")
+                CompactDepthRow(current, depthUnit)
             }
             Spacer(Modifier.height(4.dp))
             Row(
@@ -458,7 +405,7 @@ fun SelectedPointSheet(
                 }
             }
             Text(
-                text = "You can save places anywhere — even far from your boat. Saved locations stay private on this device.",
+                text = "You can save places anywhere — even far from your boat. Saved locations are stored locally.",
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
@@ -556,6 +503,7 @@ fun AreaPickerOverlay(
 fun NavigationCard(
     plan: NavigationPlan?,
     phase: NavPhase,
+    interrupted: Boolean = false,
     distanceUnit: DistanceUnit,
     speedUnit: SpeedUnit,
     depthUnit: DepthUnit,
@@ -584,7 +532,7 @@ fun NavigationCard(
                 StatusChip(
                     label = when (phase) {
                         NavPhase.ACTIVE -> "Navigating"
-                        NavPhase.PAUSED -> "Paused"
+                        NavPhase.PAUSED -> if (interrupted) "Interrupted" else "Paused"
                         NavPhase.IDLE -> "Ready"
                     },
                     tone = if (phase == NavPhase.ACTIVE) StatusTone.SAFE else StatusTone.WARNING,
@@ -593,7 +541,7 @@ fun NavigationCard(
             Spacer(Modifier.height(10.dp))
             if (plan == null) {
                 Text(
-                    text = "Waiting for GPS fix…",
+                    text = if (interrupted) "Guidance interrupted. Resume when ready." else if (phase == NavPhase.PAUSED) "Guidance paused" else "Waiting for GPS fix…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = XennThemeExtended.colors.textSecondary,
                 )
@@ -711,6 +659,7 @@ private fun directionArrow(label: String): String = when (label) {
 @Composable
 fun LayersSheet(
     layers: MapLayers,
+    depthUnit: DepthUnit,
     bathymetry: BathymetryData?,
     dark: Boolean,
     onToggleBathymetry: (Boolean) -> Unit,
@@ -739,11 +688,10 @@ fun LayersSheet(
             )
             LayerToggle(
                 "Depth labels",
-                if (FeatureAvailability.bathymetryControlsEnabled) "Small depth markers on the water"
-                else FeatureAvailability.unavailableMessage,
+                "GEBCO estimated depths · PAR ∩ bundled grids · ${depthUnit.label} (change in Profile)",
                 FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
                 onToggleDepthLabels,
-                enabled = FeatureAvailability.bathymetryControlsEnabled && layers.bathymetryEnabled,
+                enabled = FeatureAvailability.depthLabelsEnabled,
             )
             LayerToggle("Saved places", "Your pins, docks and fishing spots", layers.savedPlacesVisible, onTogglePlaces)
 

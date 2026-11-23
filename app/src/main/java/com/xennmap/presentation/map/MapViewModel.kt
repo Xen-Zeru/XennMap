@@ -3,6 +3,8 @@ package com.xennmap.presentation.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.xennmap.data.connectivity.ConnectivityObserver
+import com.xennmap.data.maps.basemap.BasemapAssetProvisioner
+import com.xennmap.data.maps.basemap.BasemapStatus
 import com.xennmap.data.maps.bathymetry.source.BathymetryAssetProvisioner
 import com.xennmap.data.navigation.NavigationSession
 import com.xennmap.data.tracking.TrackingController
@@ -25,13 +27,13 @@ import com.xennmap.domain.repository.PreferencesRepository
 import com.xennmap.domain.repository.SavedPlaceRepository
 import com.xennmap.domain.repository.TrackRepository
 import com.xennmap.domain.usecase.GetDepthAtPositionUseCase
-import com.xennmap.domain.usecase.PlanNavigationUseCase
 import com.xennmap.presentation.common.AreaPickerSession
 import com.xennmap.presentation.common.AreaPickerState
 import com.xennmap.presentation.common.FeatureAvailability
 import com.xennmap.presentation.common.MapCommand
 import com.xennmap.presentation.common.MapCommandBus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -49,6 +51,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.xennmap.utils.GeoUtils
+import java.io.File
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,16 +63,41 @@ class MapViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val bathymetryRepository: BathymetryRepository,
     private val bathymetryAssetProvisioner: BathymetryAssetProvisioner,
+    private val basemapAssetProvisioner: BasemapAssetProvisioner,
     private val connectivityObserver: ConnectivityObserver,
     private val navigationSession: NavigationSession,
     private val trackingController: TrackingController,
     val commandBus: MapCommandBus,
-    private val planNavigation: PlanNavigationUseCase,
     private val getDepthAtPosition: GetDepthAtPositionUseCase,
 ) : ViewModel() {
 
+    private val _measurement = MutableStateFlow(Measurement())
+    val measurement = _measurement.asStateFlow()
+
+    val basemapStatus: StateFlow<BasemapStatus> = basemapAssetProvisioner.status
+
+    val basemapReaders get() = basemapAssetProvisioner.readers
+
+    fun retryBasemap() {
+        viewModelScope.launch(Dispatchers.IO) { basemapAssetProvisioner.provision() }
+    }
+
+    /** A file is handed to MapLibre only while the validated/ready state holds. */
+    fun basemapFileForRendering(): File? =
+        basemapAssetProvisioner.installedFile.takeIf { basemapStatus.value is BasemapStatus.Ready }
+    fun startMeasurement() { dismissSelectedPoint(); dismissPlaceSheet(); _measurement.value=Measurement(active=true) }
+    fun closeMeasurement() { _measurement.value=Measurement() }
+    fun resetMeasurement() { _measurement.value=Measurement(active=true) }
+    fun placeMeasurement(p: MeasurePoint) { _measurement.update { it.place(p) } }
+    fun moveMeasurement(index: Int,p: MeasurePoint) { _measurement.update { it.move(index,p) } }
+    fun swapMeasurement() { _measurement.update { it.swap() } }
+    fun measurementSpeed(text: String) { _measurement.update { it.copy(speed=text) } }
+
     /** Framing session for the custom download area (drives the map overlay). */
     val areaPickerState: StateFlow<AreaPickerState?> = AreaPickerSession().state
+
+    private val gpsDepth = ChartedDepthQuery(viewModelScope, bathymetryRepository::depthResultAt)
+    private val inspectedDepth = ChartedDepthQuery(viewModelScope, bathymetryRepository::depthResultAt)
 
     data class MarkTarget(val latitude: Double, val longitude: Double)
 
@@ -104,6 +132,8 @@ class MapViewModel @Inject constructor(
         val coastline: String? = null,
         /** Chart-model depth (meters) at the vessel's current position, live while sailing. */
         val depthMeters: Double? = null,
+        val gpsChartedDepth: ChartedDepthState = ChartedDepthState(),
+        val inspectedChartedDepth: ChartedDepthState = ChartedDepthState(),
         /** Point picked by tapping/long-pressing the map, with sampled terrain + depth. */
         val selectedPoint: SelectedPoint? = null,
         /** Chart depth under the open mark-location editor (current or picked point). */
@@ -192,31 +222,24 @@ class MapViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            combine(locationRepository.gpsState, navigationSession.state) { gps, nav -> gps to nav }
-                .collect { (gps, nav) ->
-                    val plan = if (nav.isActive && nav.destination != null) {
-                        planNavigation(gps.fix, nav.destination)
-                    } else null
-                    val destination = nav.destination
-                    val destDepth = destination?.let {
-                        chartDepthAt(it.latitude, it.longitude)
-                    }
-                    _uiState.update { it.copy(navPlan = plan, navDestinationDepth = destDepth) }
-                }
-        }
-        // Live depth under the vessel: re-sample the chart model as the boat moves.
-        viewModelScope.launch {
-            var lastSampleAt = 0L
-            locationRepository.gpsState.collect { gps ->
-                val now = System.currentTimeMillis()
-                if (gps.fix != null && now - lastSampleAt >= DEPTH_SAMPLE_INTERVAL_MS) {
-                    lastSampleAt = now
-                    val depth = runCatching { getDepthAtPosition(gps.fix) }.getOrNull()
-                    // depthDownloaded now reflects actual asset availability, not GPS location
-                    _uiState.update { it.copy(depthMeters = depth) }
-                }
+            navigationSession.plan.collect { plan ->
+                _uiState.update { it.copy(navPlan = plan) }
             }
         }
+        viewModelScope.launch {
+            navigationSession.state.map { it.destination }.distinctUntilChanged().collect { destination ->
+                val depth = destination?.let { chartDepthAt(it.latitude, it.longitude) }
+                _uiState.update { it.copy(navDestinationDepth = depth) }
+            }
+        }
+        viewModelScope.launch {
+            locationRepository.gpsState.collect { gps ->
+                val fix = gps.fix?.takeIf { gps.hasFix && gps.isStarted && FeatureAvailability.numericDepthEnabled }
+                gpsDepth.submit(fix?.latitude, fix?.longitude)
+            }
+        }
+        viewModelScope.launch { gpsDepth.state.collect { value -> _uiState.update { it.copy(gpsChartedDepth = value) } } }
+        viewModelScope.launch { inspectedDepth.state.collect { value -> _uiState.update { it.copy(inspectedChartedDepth = value) } } }
         // Chart depth for the point being edited (current GPS or picked point).
         viewModelScope.launch {
             _uiState.map { it.markTarget }.distinctUntilChanged().collect { target ->
@@ -243,17 +266,10 @@ class MapViewModel @Inject constructor(
 
     // ------------------------------------------------------------ lifecycle
 
-    fun onScreenStart() {
-        if (_uiState.value.hasLocationPermission) locationRepository.start()
-    }
-
-    fun onScreenStop() {
-        locationRepository.stop()
-    }
-
-    fun onPermissionGranted() {
-        _uiState.update { it.copy(hasLocationPermission = true) }
-        locationRepository.start()
+    fun onPermissionChanged(granted: Boolean) {
+        _uiState.update { it.copy(hasLocationPermission = granted) }
+        navigationSession.refreshPermissions()
+        locationRepository.refresh()
     }
 
     // --------------------------------------------------------------- camera
@@ -385,61 +401,18 @@ class MapViewModel @Inject constructor(
                 selectedPlace = null,
             )
         }
-        viewModelScope.launch {
-            val depthResult = runCatching { bathymetryRepository.depthResultAt(latitude, longitude) }
-                .getOrElse { DepthResult.Error(it.message ?: "Unknown error") }
-
-            val terrain: TerrainType
-            val depth: Double?
-            val metadata: BathymetryMetadata?
-            when (depthResult) {
-                is DepthResult.Success -> {
-                    terrain = depthResult.terrain
-                    depth = depthResult.meters
-                    metadata = depthResult.metadata
-                }
-                is DepthResult.Land -> {
-                    terrain = TerrainType.LAND
-                    depth = null
-                    metadata = null
-                }
-                is DepthResult.NoCoverage, is DepthResult.NoData -> {
-                    terrain = TerrainType.OUTSIDE
-                    depth = null
-                    metadata = null
-                }
-                is DepthResult.Error -> {
-                    terrain = TerrainType.OUTSIDE
-                    depth = null
-                    metadata = null
-                }
-            }
-
-            // Use actual asset availability instead of GPS location
-            val downloaded = _uiState.value.depthDownloaded
-            _uiState.update { state ->
-                val point = state.selectedPoint
-                if (point != null && point.latitude == latitude && point.longitude == longitude) {
-                    state.copy(
-                        selectedPoint = point.copy(
-                            terrain = terrain,
-                            depthMeters = depth,
-                            depthMetadata = metadata,
-                            inDownloaded = downloaded,
-                        )
-                    )
-                } else state
-            }
-        }
+        inspectedDepth.submit(latitude, longitude)
     }
 
     fun dismissSelectedPoint() {
+        inspectedDepth.submit(null, null)
         _uiState.update { it.copy(selectedPoint = null) }
     }
 
     /** Opens the save form for the currently selected map point. */
     fun saveSelectedPoint() {
         val point = _uiState.value.selectedPoint ?: return
+        inspectedDepth.submit(null, null)
         _uiState.update {
             it.copy(markTarget = MarkTarget(point.latitude, point.longitude), selectedPoint = null)
         }
@@ -448,6 +421,7 @@ class MapViewModel @Inject constructor(
     /** Starts steering assistance toward the selected point without saving it first. */
     fun navigateToPoint() {
         val point = _uiState.value.selectedPoint ?: return
+        inspectedDepth.submit(null, null)
         val now = System.currentTimeMillis()
         startNavigation(
             SavedPlace(
@@ -492,7 +466,9 @@ class MapViewModel @Inject constructor(
 
     fun setLayers(layers: MapLayers) {
         viewModelScope.launch {
-            preferencesRepository.setLayers(FeatureAvailability.visibleLayers(layers))
+            val current = preferencesRepository.settingsState.value.layers
+            if (layers.depthLabelsEnabled != current.depthLabelsEnabled) preferencesRepository.setDepthLabels(layers.depthLabelsEnabled)
+            if (layers.savedPlacesVisible != current.savedPlacesVisible) preferencesRepository.setSavedPlacesVisible(layers.savedPlacesVisible)
         }
     }
 
@@ -545,9 +521,6 @@ class MapViewModel @Inject constructor(
     )
 
     companion object {
-        /** Re-sample the depth model every 2 s while a fix is available. */
-        private const val DEPTH_SAMPLE_INTERVAL_MS = 2_000L
-
         /** Two saved places closer than this count as duplicates (informational). */
         private const val DUPLICATE_RADIUS_METERS = 10.0
     }

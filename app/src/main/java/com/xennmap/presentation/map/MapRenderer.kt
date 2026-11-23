@@ -62,11 +62,64 @@ data class MapRenderState(
 class MapRenderer(private val context: Context) {
 
     private var style: org.maplibre.android.maps.Style? = null
+    private var depthSamples: List<DepthLabelSample> = emptyList()
+    private var depthUnit = com.xennmap.domain.model.DepthUnit.METERS
+    private var depthDark = false
+    private var depthImageIds: Set<String> = emptySet()
+    fun labelObstacles(): List<Pair<Double,Double>> = latest?.let { state ->
+        listOfNotNull(state.fix?.let { it.latitude to it.longitude }, state.navDestination?.takeIf { state.navActive }?.let { it.latitude to it.longitude }, state.selectedPoint) +
+            (if(state.layers.savedPlacesVisible) state.places.take(509).map { it.latitude to it.longitude } else emptyList())
+    } ?: emptyList()
+
+    fun applyDepthLabels(samples: List<DepthLabelSample>, unit: com.xennmap.domain.model.DepthUnit) {
+        depthSamples = samples; depthUnit = unit
+        val features = org.json.JSONArray()
+        samples.forEach { sample -> features.put(org.json.JSONObject().put("type","Feature").put("id",sample.id)
+            .put("geometry",org.json.JSONObject().put("type","Point").put("coordinates",org.json.JSONArray().put(sample.longitude).put(sample.latitude)))
+            .put("properties",org.json.JSONObject().put("elevation",sample.elevation).put("label",com.xennmap.utils.FormatUtils.depth(-sample.elevation,unit)))) }
+        style?.let { active ->
+            // Only visible, unique formatted values occupy the style's image atlas.
+            // A unit change reformats cached source samples without another grid read.
+            val desired = samples.map { com.xennmap.utils.FormatUtils.depth(-it.elevation, unit) }.toSet()
+            (desired - depthImageIds).forEach { label ->
+                val bitmap = MapTextBitmapFactory.depth(context, label, depthDark)
+                try { active.addImage(depthImageId(label), bitmap) } finally { bitmap.recycle() }
+            }
+            setGeoJson(active,"xenn-depth-labels",org.json.JSONObject().put("type","FeatureCollection").put("features",features).toString())
+            (depthImageIds - desired).forEach { active.removeImage(depthImageId(it)) }
+            depthImageIds = desired
+        }
+    }
+
+    private fun depthImageId(label: String) = "xenn-depth-text:$label"
+
+    private var measurement=Measurement()
+    fun applyMeasurement(value: Measurement) {
+        measurement=value
+        val features=org.json.JSONArray()
+        if(value.active) listOf("A — Start" to value.a,"B — End" to value.b).forEach { (name,p) ->
+            if(p!=null) features.put(org.json.JSONObject().put("type","Feature").put("geometry",org.json.JSONObject().put("type","Point").put("coordinates",org.json.JSONArray().put(p.longitude).put(p.latitude))).put("properties",org.json.JSONObject().put("name",name)))
+        }
+        val lines=org.json.JSONArray()
+        if(value.active && value.a!=null && value.b!=null) measurementSegments(value.a,value.b).forEach { segment ->
+            val coords=org.json.JSONArray();segment.forEach { coords.put(org.json.JSONArray().put(it.longitude).put(it.latitude)) }
+            lines.put(org.json.JSONObject().put("type","Feature").put("geometry",org.json.JSONObject().put("type","LineString").put("coordinates",coords)))
+        }
+        style?.let {
+            setGeoJson(it,"xenn-measure-points",org.json.JSONObject().put("type","FeatureCollection").put("features",features).toString())
+            setGeoJson(it,"xenn-measure-line",org.json.JSONObject().put("type","FeatureCollection").put("features",lines).toString())
+        }
+    }
+
     private var latest: MapRenderState? = null
 
     fun onStyleLoaded(style: org.maplibre.android.maps.Style, dark: Boolean) {
         this.style = style
+        depthDark = dark
+        depthImageIds = emptySet()
         install(style, dark)
+        applyDepthLabels(depthSamples, depthUnit)
+        applyMeasurement(measurement)
         latest?.let { apply(it) }
     }
 
@@ -96,9 +149,39 @@ class MapRenderer(private val context: Context) {
         addImages(style, dark)
         emptySources(style)
         addLayers(style, dark)
+        style.addSource(GeoJsonSource("xenn-depth-labels", EMPTY_COLLECTION))
+        val labels = SymbolLayer("xenn-depth-labels", "xenn-depth-labels").withProperties(
+            PropertyFactory.iconImage(Expression.concat(Expression.literal("xenn-depth-text:"), Expression.get("label"))),
+            PropertyFactory.iconPadding(12f),
+            PropertyFactory.iconAllowOverlap(false), PropertyFactory.iconIgnorePlacement(false)
+        ).apply { minZoom = 9f }
+        style.addSource(GeoJsonSource("xenn-measure-points", EMPTY_COLLECTION))
+        style.addSource(GeoJsonSource("xenn-measure-line", EMPTY_COLLECTION))
+        style.addLayer(LineLayer("xenn-measure-line","xenn-measure-line").withProperties(PropertyFactory.lineColor(if(dark) "#ffd166" else "#8a4b00"),PropertyFactory.lineWidth(3f)))
+        style.addLayer(SymbolLayer("xenn-measure-points","xenn-measure-points").withProperties(PropertyFactory.iconImage(Expression.match(Expression.get("name"),Expression.literal("xenn-measure-B"),Expression.stop("A — Start","xenn-measure-A"))),PropertyFactory.iconAllowOverlap(true),PropertyFactory.iconIgnorePlacement(false)))
+        style.addLayer(SymbolLayer("xenn-measure-names","xenn-measure-points").withProperties(
+            PropertyFactory.iconImage(Expression.match(Expression.get("name"),Expression.literal("xenn-measure-name-B"),Expression.stop("A — Start","xenn-measure-name-A"))),
+            PropertyFactory.iconOffset(arrayOf(0f,-22f)),PropertyFactory.iconAllowOverlap(true)
+        ))
+        val firstSymbol = style.layers.firstOrNull { it is SymbolLayer }
+        if(firstSymbol != null) style.addLayerBelow(labels,firstSymbol.id) else style.addLayer(labels)
     }
 
     private fun addImages(style: org.maplibre.android.maps.Style, dark: Boolean) {
+        for(letter in listOf("A","B")) {
+            val size=(28*context.resources.displayMetrics.density).toInt()
+            val bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas=android.graphics.Canvas(bitmap)
+            val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.color=android.graphics.Color.WHITE;canvas.drawCircle(size/2f,size/2f,size/2f,paint)
+            paint.color=android.graphics.Color.parseColor(if(letter=="A") "#087e79" else "#965200");canvas.drawCircle(size/2f,size/2f,size*.43f,paint)
+            paint.color=android.graphics.Color.WHITE;paint.textSize=size*.52f;paint.textAlign=android.graphics.Paint.Align.CENTER;paint.typeface=android.graphics.Typeface.DEFAULT_BOLD
+            canvas.drawText(letter,size/2f,size/2f-(paint.ascent()+paint.descent())/2,paint)
+            style.addImage("xenn-measure-$letter",bitmap)
+            val name = MapTextBitmapFactory.measurement(context, if (letter == "A") "A — Start" else "B — End", dark)
+            try { style.addImage("xenn-measure-name-$letter", name) } finally { name.recycle() }
+        }
+
         style.addImage(ICON_ARROW, MarkerBitmapFactory.headingArrow(context))
         style.addImage(ICON_CROSSHAIR, MarkerBitmapFactory.crosshair(context))
         PlaceCategory.entries.forEach { category ->
@@ -374,19 +457,21 @@ class MapRenderer(private val context: Context) {
             }
         )
 
-    private fun trackLine(points: List<TrackPoint>): String =
-        if (points.size < 2) {
-            EMPTY_COLLECTION
-        } else {
-            GeoJsonBuilder.collection(
-                listOf(
-                    GeoJsonBuilder.lineString(
-                        points.map { it.longitude to it.latitude },
-                        GeoJsonBuilder.props(),
-                    )
-                )
-            )
+    private fun trackLine(points: List<TrackPoint>): String {
+        val segments = mutableListOf<MutableList<TrackPoint>>()
+        points.forEach { point ->
+            if (segments.lastOrNull()?.lastOrNull()?.segmentId != point.segmentId) {
+                segments.add(mutableListOf())
+            }
+            segments.last().add(point)
         }
+        return GeoJsonBuilder.collection(segments.filter { it.size >= 2 }.map { segment ->
+            GeoJsonBuilder.lineString(
+                segment.map { it.longitude to it.latitude },
+                GeoJsonBuilder.props(),
+            )
+        })
+    }
 
     private fun trackPoints(points: List<TrackPoint>): String =
         GeoJsonBuilder.collection(

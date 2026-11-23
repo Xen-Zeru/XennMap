@@ -6,6 +6,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.WorkManager
+import com.xennmap.data.maps.basemap.BasemapAssetProvisioner
 import com.xennmap.data.maps.bathymetry.source.BathymetryAssetProvisioner
 import com.xennmap.data.work.MaintenanceWorker
 import com.xennmap.di.ApplicationScope
@@ -44,6 +45,18 @@ class XennMapApplication : Application(), Configuration.Provider {
             Log.i("XennMap", "GEBCO asset provisioning: $provisioned")
         }
 
+        // Provision the bundled Philippines base map independently so a slow
+        // copy cannot delay GEBCO depth availability or vice versa.
+        appScope.launch(Dispatchers.IO) {
+            Log.i("XennMap", "Starting offline base-map provisioning...")
+            val provisioner = EntryPointAccessors.fromApplication(
+                this@XennMapApplication,
+                ProvisionerEntryPoint::class.java
+            ).basemapProvisioner()
+            val provisioned = provisioner.provision()
+            Log.i("XennMap", "Offline base-map provisioning: $provisioned")
+        }
+
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             MaintenanceWorker.UNIQUE_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -60,5 +73,6 @@ class XennMapApplication : Application(), Configuration.Provider {
     @InstallIn(SingletonComponent::class)
     interface ProvisionerEntryPoint {
         fun provisioner(): BathymetryAssetProvisioner
+        fun basemapProvisioner(): BasemapAssetProvisioner
     }
 }

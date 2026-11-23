@@ -4,9 +4,10 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.4 (code 6) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+XennMap v1.0.5 (code 7) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
 or later**. See [release notes](RELEASE_NOTES.md) and
-[v1.0.4 verification](docs/PATCH_1.0.4_VERIFICATION.md).
+[v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md). Local release gates and source-hygiene checks are in
+[release preparation](docs/RELEASE_PREPARATION_1.0.5.md).
 
 ## Current features
 
@@ -17,27 +18,113 @@ or later**. See [release notes](RELEASE_NOTES.md) and
 - Distance, bearing and compass direction to a selected destination.
 - Trip recording with breadcrumbs, distance and duration; pause/resume/stop.
   Deleting a track requires confirmation and removes only that track and its points.
+- Foreground-service guidance and recording through app switches and screen lock,
+  with independent notification controls and explicit interrupted-session recovery.
 - Fresh installations start with no saved places; save your own fishing spots,
   docks and waypoints from the empty-state action or map. Samples are not inserted
   on startup or recreated after deleting your places. Existing/restored records
   are preserved; unmarked legacy samples are not automatically removed.
-- OpenFreeMap/OpenStreetMap maps rendered with MapLibre, Light/Dark/System theme,
-  adjustable units and independent saved-place visibility.
+- Dated, whole-Philippines offline base map (OpenStreetMap 2026-11-07, z0–14)
+  rendered with MapLibre, Light/Dark/System theme, adjustable units and independent
+  saved-place visibility. Custom online style URLs remain supported.
 
-**Temporarily unavailable:** Bathymetry and dependent depth labels are forced OFF,
-including when older saved preferences are ON. Their controls remain disabled
-and labeled “Temporarily unavailable”; legends and charted-depth sections are
-hidden. GEBCO assets, offline depth-query code and automatic asset provisioning
-are retained for future use. GPS does not measure depth; this app is not sonar.
+The bundled styles omit administrative-relation labels (country/province names)
+and dashed maritime administrative outlines that cluttered the surrounding sea.
+Philippine city/town and local place names, islands, roads and ports remain
+available at their style zooms; map features and source data are retained.
 
-Offline Maps and download controls are absent. Old offline destinations return
-to Map. Previously stored maps/files/records are retained.
+The bundled map stops zooming out at approximately **3.6257**, the Philippine
+overview scale. Pinch zoom into places and normal panning remain available;
+existing valid camera positions are retained. The surrounding background matches
+the ocean in Light/Dark mode. Blue beyond the map's coverage is visual context,
+not additional mapped coverage. Source detail still stops at zoom 14.
+
+**Numeric charted depth:** The expanded Current Location card shows estimated depth
+at the current GPS position below Accuracy/Speed/Heading and above Mark Location. Collapse the card to
+hide its depth details. An inspected point (tap/long-press the map) has its own
+compact depth row in Selected Location. Measuring and guidance have no floating
+GPS-depth banner. Read **Profile → About → About charted depth** for the source
+resolution and limitations. GEBCO 2024 signed grid elevations
+below zero are displayed as positive water-depth magnitudes in metres, feet or
+fathoms. Change units in Profile. Land/zero elevation, outside coverage, NoData,
+loading, unavailable GPS and failed queries have explicit states. Grid reads run
+in the background; obsolete results cannot replace a newer point's reading.
+
+The bundled 15-arc-second grid (roughly 450 m) covers 4°–21.5°N and 116°–127°E
+(upper bounds excluded). Numeric depth works without networking after installation,
+including during automatic asset provisioning. It is **estimated charted depth,
+not a live measurement**, does not account for current tides and does not measure
+clearance beneath a boat. Source consistency tests do not establish real-world
+accuracy or suitability for navigation.
+
+**Map depth labels (optional, default OFF):** Enable Depth labels in Map layers
+or Profile. Scattered numbers show **GEBCO estimated depths**, with the same
+metre/feet/fathom preference as the numeric cards. Samples are fixed to real grid
+cell centres; changing units reformats cached elevations rather than reading grids
+again. Labels are hidden below zoom 9 and use sparse, collision-aware placement.
+
+Labels are restricted to the intersection of PAGASA's **Philippine Area of
+Responsibility (PAR)** and valid underwater cells in the existing bundled grids.
+PAR is a meteorological responsibility region, **not Philippine territorial waters**.
+The grids do not cover all PAR: there is no bundled depth east of 127°E or north
+of 21.5°N, and PAR's southern/diagonal boundaries also exclude some bundled cells.
+GPS and selected-point readings retain their original coverage independently.
+The land/water classification is coarse GEBCO classification, not a precise
+coastline; nearby hazards, shoals and real shorelines may differ substantially.
+Depth numbers and measurement A/B labels use locally drawn text images in
+MapLibre symbol layers, so they do not require a previous online font download.
+Base-map city/street labels, glyphs and sprites are bundled with the offline base
+map; GEBCO grids do not supply those resources.
+
+PAR coordinates and rhumb-line boundaries are attributed to
+[DOST-PAGASA](https://www.pagasa.dost.gov.ph/learning-tools/philippine-area-of-responsibility)
+and its [tropical-cyclone report](https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/tamss/weather/tcsummary/ARTC2019_web.pdf).
+No additional depth data is downloaded or extrapolated to fill gaps.
+
+**Temporarily unavailable:** Bathymetry raster remains forced OFF, including
+with older ON preferences. Its control remains OFF, disabled and labeled
+“Temporarily unavailable.” Contour lines and raster legends remain absent.
+GEBCO assets, provisioning and numeric queries are retained. GPS does not measure
+depth; this app is not sonar. Displayed numbers are estimated depths, not surveyed
+nautical-chart soundings or clearance beneath your boat.
+
+Offline Maps and download controls remain absent. The nationwide base map is
+bundled and provisioned on first launch; there is no in-app map downloader. Old
+offline destinations return to Map. Previously stored maps/files/records are retained.
+
+## Known recording limitation
+
+**Known issue in v1.0.5:** The physical Samsung stationary test
+accumulated 885 m over about 28 minutes from GPS drift. The retained 4 m movement
+filter can count position changes smaller than the reported GPS uncertainty.
+Trip-distance accuracy needs further work; this stable release retains the known defect. See the
+[release preparation report](docs/RELEASE_PREPARATION_1.0.5.md); existing trips are
+preserved. Background continuity tests do not prove distance accuracy.
+
+## Measure distance
+
+Use the ruler-shaped **Measure distance** map control. Tap A — Start and B — End,
+then drag either marker; drag elsewhere to pan. **A Start/B End** open compact
+coordinate dialogs. Distance follows your kilometre/nautical-mile preference.
+Initial true bearing is rounded into 0–359° with a compass direction; coincident
+and antipodal bearings are unavailable. Enter a positive finite speed in **km/h**
+for duration—there is no assumed speed and GPS speed is not substituted.
+Duration is distance metres / (speed km/h / 3.6): 10 km at 20 km/h is 30 minutes.
+Updating from the unpublished knots prototype clears its temporary measurement.
+
+Swap exchanges endpoints; Reset clears both points and speed; Close/Back exits.
+State survives theme/style reloads and Profile visits within the running process,
+but is not saved to the database and is cleared on process death. Measurement
+works without networking or GPS; A/B letters use local marker images. Detailed
+base maps use the bundled Philippine package; custom online styles still depend on their resources. This is a spherical geographic
+estimate, not surveyed distance or obstacle-aware routing:
+**Straight-line estimate; does not account for obstacles, currents, or stops.**
 
 ## Install or upgrade
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.4.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.0.5.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
@@ -56,62 +143,96 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Version metadata: `versionName=1.0.4`, `versionCode=6`. The signed APK and fresh
-checksum are attached to the GitHub release. The production certificate
+Local v1.0.5 metadata: `versionName=1.0.5`, `versionCode=7`. The prepared signed APK
+and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
 v1.0.3 remains unchanged.
 
 ## GPS, maps and guidance limitations
 
 GPS positioning can work without internet, subject to hardware, permission,
-location settings and satellite reception. Detailed base maps require online
-tiles or data already cached/stored for that area and zoom. Fonts and sprites
-also need networking or an existing cache. Bundled Light/Dark style JSON and
-GEBCO grids do **not** provide offline base-map coverage. There is no nationwide
-offline map included and no download flow in this version. In emulator testing,
-cached Cebu streets remained usable with networking disabled; detailed streets
-around Basco and Dapa were missing.
+location settings and satellite reception. The bundled v1.0.5 base map includes
+whole-Philippines OpenStreetMap-derived tiles at zoom 0–14, with styles, glyphs,
+sprites and notices stored in the APK. First launch copies the 563,662,848-byte
+map database into private storage; after that no network is required for the
+bundled style. Fresh API 37 airplane-mode cold starts rendered all seven tested
+regions in both themes. There is still no in-app map downloader or guarantee of
+detail beyond zoom 14. Custom online style URLs and provider metadata/fonts remain
+network dependencies, and ordinary MapLibre cache is evictable. See the
+[final verification](docs/PATCH_1.0.5_VERIFICATION.md) for coverage, storage,
+upgrade/recovery evidence and native-reader recovery limitations.
+The older [offline-readiness audit](docs/OFFLINE_READINESS_1.0.5.md) documents the
+superseded cache-only build and is retained as historical evidence.
 
 Destination guidance follows a **straight line**. It does not calculate safe
 paths around land, reefs or hazards, and there is no routing engine or automatic
 dock-discovery service. Use official nautical charts and appropriate marine
 navigation equipment; do not rely on this app for safety at sea.
 
-Location access is requested at runtime (coarse/fine). Recording uses an
-application-scope coroutine, not a foreground location service, and no background
-location permission is requested. It can continue across app tabs while the
-process is alive. Reliable screen-off/background recording and automatic
-recording resumption after process death are **not implemented or guaranteed**.
-Keep the app visible while recording; Android may stop or restrict it otherwise.
+Location access is requested at runtime (coarse/fine). Start guidance or recording
+while XennMap is visible. A single location foreground service maintains either
+or both sessions across app switches and screen locking. Its ongoing notification
+opens the app and provides independent stop and pause/resume controls. Pausing
+recording does not pause guidance. Screen-off does not mean a powered-off phone.
+
+Android 13+ notification permission is requested contextually; denial permits a
+session with an in-app warning, but drawer actions may be hidden. Background
+location permission is not requested: the foreground service starts from a
+visible user action. Approximate location is supported with reduced precision.
+Disabled GPS, denied permission and stale/provider failures are displayed; no
+stale fixes are written as new track points.
+
+Reopening reconnects to a running service without duplication. Swiping the task
+away does not intentionally stop sessions. Process termination, Android Task
+Manager Stop, force-stop and reboot can interrupt work; the next launch offers
+explicit Resume/End, rather than automatically restarting. Recording Resume uses
+the same trip and a new segment. No points or distance are invented across known
+gaps, Pause/Resume or recovery. Recording retains the existing interval and 4 m
+movement policy: fresh stationary fixes update location/guidance, but only the
+first point of a segment is saved until the movement threshold is met.
+
+Android or manufacturer restrictions can still interrupt execution. Samsung
+was tested for 15 minutes locked while USB charging, with service continuity and
+persisted points verified; stationary distance accumulation failed. Unplugged
+Doze and broader Samsung battery restrictions remain unverified. No
+battery-optimization exemption is requested by default.
 
 ## Storage, network and Android backup
 
-Room stores saved places, trips/points, offline-region records and position
+Room v3 stores durable session state, segmented trips/points, saved places, offline-region records and position
 history in the app's private `xennmap.db`. Position history can be written roughly
 once per minute while GPS consumers are active, independently of explicit trip
-recording. DataStore stores settings and camera/layer preferences in
+recording. The existing maintenance worker trims passive position history older
+than seven days; it does not apply that retention rule to saved places or trips.
+DataStore stores settings and camera/layer preferences in
 `files/datastore/xenn_settings.preferences_pb`. Bundled GEBCO data is provisioned
-to `files/bathymetry/bundled/`; MapLibre maintains its own map cache/offline data.
+to `files/bathymetry/bundled/`; the bundled base map is verified into
+`files/basemap/bundled/`. MapLibre maintains its own map cache/offline data.
 No account, analytics or application cloud-sync service is implemented.
 
-Online maps contact OpenFreeMap for vector tiles, sprites and fonts; those
-requests reveal ordinary network information such as IP address and requested
-map areas to the provider. Internet and network-state permissions are declared.
+The default bundled map makes no network requests for tiles, sprites or fonts.
+Custom online style URLs (or legacy remote styles) contact OpenFreeMap and reveal
+ordinary network information such as IP address and requested map areas to the
+provider. Internet and network-state permissions are declared.
 Dependencies also merge Wi-Fi-state, wake-lock, boot and foreground-service
-permissions for their infrastructure; no foreground location tracking service is
-implemented. The default map URLs use HTTPS; there is no custom trust override or cleartext
+permissions for their infrastructure. XennMap explicitly declares foreground-service/location
+permissions and POST_NOTIFICATIONS for active sessions. Custom map-provider URLs use HTTPS; there is no custom trust override or cleartext
 network exemption. Google Play Services may provide fused location on devices
 where it is available. “Nothing ever leaves the device” is not an accurate
 privacy claim.
+
+Durable session snapshots include the active destination and recording identifier.
+They stay in the same backup-eligible Room database; restored unfinished work
+appears Interrupted and never automatically restarts location collection.
 
 **Android backup is enabled.** Existing cloud-backup and device-transfer rules
 only exclude a shared-preferences filename; they do not exclude the Room database
 or the actual DataStore file-domain path. Places, tracks, location history and
 settings may therefore be included in Android backup/transfer, subject to Android,
 user settings, size limits and device behavior. This release preparation does
-not change backup or retention policy. Room has a v1→v2 migration but retains a
-destructive fallback for unsupported schema transitions; no schema change is
-introduced in v1.0.4. Review those policies before expanding distribution.
+not change backup or retention policy. Room v3 uses additive v1→v2→v3 and v2→v3
+migrations. Unsupported migration paths fail without deleting the database;
+there is no destructive fallback. Review backup policy before expanding distribution.
 
 ## Developer setup
 
@@ -152,6 +273,30 @@ manifest alongside the grids/pipeline changes in the commit. See the
 checks. Library versions/platforms can affect generated PNG/SQLite bytes; the
 manifest must describe the locally prepared assets.
 
+### Bundled Philippine base map
+
+The large national MBTiles is also ignored and required. Follow
+[base-map preparation](tools/basemap/README.md) for the pinned input hashes,
+coastline derivation, Shortbread schema, fonts and complete preparation commands.
+Keep a verified prepared package for routine builds; regeneration is unnecessary.
+The package covers 110–130°E, 3–23°N with Philippine OSM detail at source zooms
+0–14. Context sea is not a claim of mapped features throughout that rectangle.
+
+At each process start, the installed base map is SHA-256 checked and SQLite/MBTiles
+validated before MapLibre receives its path. Recovery verifies a staging copy,
+then atomically replaces the invalid bundled copy; it does not remove saved places,
+tracks, preferences or unrelated downloaded files. Preparation requires at least
+563,662,848 bytes of additional free space while keeping the previous copy.
+A failed attempt is retryable after freeing storage; a partial staging copy is
+replaced on the next attempt.
+
+MapLibre 11.5.1 can retain a database connection for the lifetime of the process.
+If damage is discovered while such a reader is already open, XennMap stops that
+map view and refuses replacement until all descriptors close. Save/stop active
+sessions, then force-stop and reopen the app to repair it; **do not clear app data**.
+Ordinary Activity reopening alone may not release this native cache. This is a
+safe recovery limitation, not a promise of hot replacement of an in-use database.
+
 ### Build and checks
 
 ```sh
@@ -167,6 +312,25 @@ no test sources; this is not a passing executed test suite. The pipeline guide
 describes the seven Android instrumented asset/provisioning regressions. Map
 checks are also available through that platform-only runner's `stage` argument;
 run UI tests only on an authorized isolated emulator with test saved places.
+Background stages include `background-run`, `background-notifications-denied`,
+`background-permission-denied`, `background-fix-policy`, `background-stale-actions`, `background-task-dismiss`,
+`background-storage-failure`, `background-interrupt-live`, `background-recover`
+and `background-persisted`. `migration-session` checks both supported migration
+paths and transaction rollback; `background-locked` checks secure screen locking.
+Provide varying emulator geo fixes every 1–2 seconds
+for live movement checks; hold one coordinate for fix-policy state fixtures.
+The secure-lock check requires a temporary PIN on an isolated AVD, restored afterward.
+`background-interrupt-live` intentionally waits for a host kill/reboot; its runner
+aborts as expected, then `background-recover` validates explicit recovery.
+See the verification report for the executed API coverage and controlled upgrade audit.
+`pinch-isolated` compares slow/faster multi-touch on a standalone MapLibre surface;
+`refine` checks normal/measurement pinch, endpoint invariance and Map controls.
+`overview` checks the bundled minimum zoom, real pinch/pan and endpoint dragging,
+theme reloads and restoring a legacy camera below the minimum on an isolated AVD.
+`recording-live` requires host-sent emulator geo fixes (about four seconds apart)
+and retains a clearly named test trip. Run `recording-persisted` after restarting
+the process to verify its exact saved points. See the v1.0.5 report for executed
+values and local evidence.
 
 ### Release signing
 
@@ -195,7 +359,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.4.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.0.5.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text
@@ -221,12 +385,18 @@ also lives beside the private key. No off-machine backup has been performed by
 this preparation. Losing this identity/password prevents normal APK updates to
 installs made with it; generating a new key is not a recovery method.
 
-### Restore bathymetry later
+### Numeric depth and restoring bathymetry later
 
-Set `bathymetryControlsEnabled = true` in
+`numericDepthEnabled = true` enables the Map readings and unit selector.
+`depthLabelsEnabled = true` independently makes the opt-in map-label controls available;
+the saved label preference defaults OFF.
+It does not enable any rendered depth layer. To restore raster controls later,
+set `bathymetryControlsEnabled = true` in
 `app/src/main/java/com/xennmap/presentation/common/FeatureAvailability.kt`, rebuild,
 and enable the desired layers in the app if their saved values are OFF. Existing
-raw ON values may apply again after that flag is enabled. Do not clear data.
+raw ON values may apply again after that flag is enabled. Review dormant legacy
+raster-dependent information panels before restoring them; v1.0.5 verifies the
+new numeric Map path with rendering disabled. Do not clear data.
 Download UI was removed and requires a separate explicit product change;
 `offlineDownloadsEnabled = true` alone does not restore it.
 
@@ -240,7 +410,7 @@ app/src/main/java/com/xennmap/
   ui/            Theme and shared components
   di/            Dependency injection
   utils/         Geography, formatting and GeoJSON helpers
-app/src/main/assets/  GEBCO grids, retained coastline and base styles
+app/src/main/assets/  GEBCO grids, bundled offline basemap and legacy base styles
 gebco-pipeline/       Source packages, asset preparation and consistency tests
 ```
 
@@ -249,13 +419,15 @@ gebco-pipeline/       Source packages, asset preparation and consistency tests
 XennMap source code is [MIT licensed](LICENSE). Third-party data/assets retain
 their own terms; the MIT license does not replace them.
 
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
-  ODbL, delivered through [OpenFreeMap](https://openfreemap.org/).
+- Offline base-map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+  ODbL (2026-11-07 extract). Tiles generated with Planetiler and the Shortbread
+  schema; water polygons derived from the same OSM extract. Noto Sans fonts are
+  bundled under the SIL Open Font License 1.1. Custom online style URLs use
+  [OpenFreeMap](https://openfreemap.org/).
 - [MapLibre Native](https://github.com/maplibre/maplibre-native) renderer, BSD
-  2-Clause. Bundled Liberty/Dark styles derive from MapTiler/OpenMapTiles and
-  CartoDB contributors; original code/design notices are included in
-  [map_styles](app/src/main/assets/map_styles/README.md), including BSD 3-Clause,
-  CC BY 4.0 and the Dark style's CartoDB CC BY 3.0 lineage.
+  2-Clause. Legacy Liberty/Dark style assets remain under
+  [map_styles](app/src/main/assets/map_styles/README.md) for custom-style reference,
+  with their original BSD 3-Clause, CC BY 4.0 and CartoDB CC BY 3.0 notices.
 - Retained GEBCO data: GEBCO Compilation Group (2024), GEBCO 2024 Grid,
   [doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f](https://doi.org/10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f).
   GEBCO places the grid in the public domain under its
@@ -264,3 +436,14 @@ their own terms; the MIT license does not replace them.
   must not be used for navigation or safety at sea.
 - Retained simplified coastline asset: geoBoundaries gbOpen PHL ADM0, CC BY 4.0,
   as recorded in the asset. This custom fill is no longer drawn over the base map.
+- The bundled offline database is not tracked in git (`*.mbtiles`); regenerate it
+  with `tools/basemap/generate_assets.py` from the pinned PBF and coastline
+  provenance. See the current verification report for the rebuilt APK size and checksum.
+
+Floating +/− controls and the depth-label text banner are absent. Pinch gestures
+zoom the map. API 37 emulator pinch-in/out checks passed in normal and measurement
+modes after correcting a test gesture that was below MapLibre’s minimum speed.
+API 26 normal-mode pinch passed, but its measurement-drag regression remains
+unresolved; full minimum-API interaction acceptance is not established.
+Physical-device gesture testing remains pending. Map layers shows depth-label units, adjustable in Profile. Required
+map-provider attribution remains available.

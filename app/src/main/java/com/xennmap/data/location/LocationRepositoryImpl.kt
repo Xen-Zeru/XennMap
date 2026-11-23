@@ -3,7 +3,10 @@ package com.xennmap.data.location
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.xennmap.data.local.dao.UserLocationDao
 import com.xennmap.data.local.entity.UserLocationEntity
 import com.xennmap.di.ApplicationScope
@@ -11,145 +14,152 @@ import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.GpsSignalState
 import com.xennmap.domain.model.GpsState
 import com.xennmap.domain.repository.LocationRepository
-import com.xennmap.domain.repository.PreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Exactly one provider subscription, regardless of the number of UI/service owners. */
 @Singleton
 class LocationRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fusedLocationDataSource: FusedLocationDataSource,
     private val aospLocationDataSource: AospLocationDataSource,
     private val compassDataSource: CompassDataSource,
-    private val preferencesRepository: PreferencesRepository,
     private val userLocationDao: UserLocationDao,
     @ApplicationScope private val scope: CoroutineScope,
 ) : LocationRepository {
-
-    private val _gpsState = MutableStateFlow(GpsState())
-    override val gpsState: StateFlow<GpsState> = _gpsState.asStateFlow()
-
-    private val consumers = AtomicInteger(0)
+    private val mutableGps = MutableStateFlow(GpsState())
+    override val gpsState: StateFlow<GpsState> = mutableGps.asStateFlow()
+    private val owners = mutableSetOf<String>()
+    private var legacyConsumers = 0
+    private val engineMutex = Mutex()
     private var collectJob: Job? = null
+    private var monitorJob: Job? = null
     private var lastHistoryWrite = 0L
+    private var lastFixNanos = 0L
+    private var lastFixTimestamp = 0L
 
-    override fun start() {
-        consumers.incrementAndGet()
+    override fun acquire(owner: String) { synchronized(owners) { owners.add(owner) }; refresh() }
+    override fun release(owner: String) { synchronized(owners) { owners.remove(owner) }; refresh() }
+    override fun start() { synchronized(owners) { legacyConsumers++ }; refresh() }
+    override fun stop() { synchronized(owners) { legacyConsumers = (legacyConsumers - 1).coerceAtLeast(0) }; refresh() }
+    private fun wanted() = synchronized(owners) { owners.isNotEmpty() || legacyConsumers > 0 }
 
-        // PHYSICAL-DEVICE SAFETY: Dashboard/Tracks/etc. start GPS before the
-        // permission dialog is answered. Without this check the fused/AOSP
-        // requestLocationUpdates call throws SecurityException and crashes.
-        if (!hasLocationPermission()) {
-            collectJob?.cancel()
-            collectJob = null
-            _gpsState.update {
-                it.copy(isStarted = false, signal = GpsSignalState.NO_FIX, permissionDenied = true)
-            }
-            return
-        }
-
-        // Launch whenever there is no active job — also covers the case where
-        // permission was granted after earlier starts were denied.
-        if (collectJob?.isActive == true) return
-
-        _gpsState.update {
-            it.copy(isStarted = true, signal = GpsSignalState.ACQUIRING, permissionDenied = false)
-        }
-        val source = if (playServicesAvailable(context)) fusedLocationDataSource else aospLocationDataSource
-
-        collectJob = scope.launch {
-            launch {
-                source.fixes().collect { raw -> onRawFix(raw) }
-            }
-            launch {
-                compassDataSource.headings().collect { heading ->
-                    _gpsState.update { state ->
-                        val fix = state.fix ?: return@update state
-                        val useCompass = fix.speedMps < STATIONARY_SPEED_MPS
-                        if (!useCompass) return@update state
-                        state.copy(fix = fix.copy(bearingDeg = heading))
+    override fun refresh() {
+        scope.launch {
+            engineMutex.withLock {
+                if (!wanted()) {
+                    monitorJob?.cancel(); monitorJob = null
+                    collectJob?.cancelAndJoin(); collectJob = null
+                    invalidateFix { GpsState(permissionDenied = !hasPermission()) }
+                    return@withLock
+                }
+                if (monitorJob?.isActive != true) monitorJob = scope.launch {
+                    while (true) {
+                        delay(1_000)
+                        invalidateFix { state ->
+                            if (state.fix?.isFresh() == false) state.copy(fix = null, signal = GpsSignalState.ACQUIRING)
+                            else state
+                        }
+                        refresh()
+                    }
+                }
+                val permitted = hasPermission()
+                val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                val fusedAvailable = playServicesAvailable(context)
+                val enabled = LocationManagerCompat.isLocationEnabled(manager) && (fusedAvailable ||
+                    runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false))
+                if (!permitted || !enabled) {
+                    collectJob?.cancelAndJoin(); collectJob = null
+                    invalidateFix { GpsState(permissionDenied = !permitted, providerDisabled = !enabled,
+                        error = if (!permitted) "Location permission is required" else "Enable device location") }
+                    return@withLock
+                }
+                if (collectJob?.isActive == true) return@withLock
+                mutableGps.update { it.copy(isStarted = true, permissionDenied = false, providerDisabled = false,
+                    error = null, signal = GpsSignalState.ACQUIRING) }
+                val source = if (fusedAvailable) fusedLocationDataSource else aospLocationDataSource
+                collectJob = scope.launch {
+                    try {
+                        supervisorScope {
+                            val compass = launch {
+                                try {
+                                    compassDataSource.headings().collect { heading ->
+                                        mutableGps.update { state ->
+                                            val fix = state.fix ?: return@update state
+                                            if (fix.speedMps >= 0.6f) state else state.copy(fix = fix.copy(bearingDeg = heading))
+                                        }
+                                    }
+                                } catch (error: CancellationException) { throw error } catch (_: Exception) { /* GPS still works. */ }
+                            }
+                            try { source.fixes().collect { onRawFix(it) } } finally { compass.cancel() }
+                        }
+                        invalidateFix { it.copy(fix = null, signal = GpsSignalState.NO_FIX,
+                            isStarted = false, error = "Location provider stopped; retrying") }
+                    } catch (error: CancellationException) { throw error
+                    } catch (error: Exception) {
+                        invalidateFix { it.copy(fix = null, signal = GpsSignalState.NO_FIX,
+                            isStarted = false, permissionDenied = !hasPermission(), error = "Location unavailable; retrying") }
                     }
                 }
             }
         }
     }
 
-    override fun stop() {
-        if (consumers.decrementAndGet() > 0) return
-        collectJob?.cancel()
-        collectJob = null
-        _gpsState.update {
-            it.copy(
-                isStarted = false,
-                signal = GpsSignalState.NO_FIX,
-                satelliteCount = null,
-                permissionDenied = !hasLocationPermission(),
-            )
+    /** Increment in the same CAS update that clears the fix; never reset on restart.
+     * Fresh fixes and compass copies retain this generation, even when consumers
+     * conflate away the intermediate unavailable state while a Room write runs.
+     */
+    private inline fun invalidateFix(transform: (GpsState) -> GpsState) {
+        mutableGps.update { before ->
+            val after = transform(before)
+            after.copy(lossGeneration = before.lossGeneration + if (before.fix != null && after.fix == null) 1L else 0L)
         }
     }
 
-    private fun hasLocationPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+    private fun hasPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    private fun onRawFix(raw: RawFix) {
-        val fix = GpsFix(
-            latitude = raw.latitude,
-            longitude = raw.longitude,
-            accuracyMeters = raw.accuracyMeters,
-            speedMps = raw.speedMps,
-            bearingDeg = raw.bearingDeg,
-            timestamp = raw.timestamp,
-        )
-        val signal = when {
-            raw.accuracyMeters <= 0f -> GpsSignalState.ACQUIRING
-            raw.accuracyMeters <= 12f -> GpsSignalState.GOOD
-            raw.accuracyMeters <= 35f -> GpsSignalState.FAIR
-            else -> GpsSignalState.POOR
-        }
-        _gpsState.update {
-            it.copy(
-                fix = fix,
-                signal = signal,
-                satelliteCount = raw.satelliteCount ?: it.satelliteCount,
-                isStarted = true,
-            )
-        }
-        maybeRecordHistory(fix)
-    }
-
-    /** Keeps a small private position history on-device (never synced anywhere). */
-    private fun maybeRecordHistory(fix: GpsFix) {
-        val now = System.currentTimeMillis()
-        if (now - lastHistoryWrite < HISTORY_INTERVAL_MS) return
-        lastHistoryWrite = now
-        scope.launch {
-            runCatching {
-                userLocationDao.insert(
-                    UserLocationEntity(
-                        latitude = fix.latitude,
-                        longitude = fix.longitude,
-                        accuracyMeters = fix.accuracyMeters,
-                        timestamp = now,
-                    )
-                )
-            }
+    private suspend fun onRawFix(raw: RawFix) {
+        if (!raw.latitude.isFinite() || !raw.longitude.isFinite() || raw.latitude !in -90.0..90.0 ||
+            raw.longitude !in -180.0..180.0 || !raw.accuracyMeters.isFinite() || raw.accuracyMeters <= 0) return
+        val fix = GpsFix(raw.latitude, raw.longitude, raw.accuracyMeters, if (raw.speedMps.isFinite()) raw.speedMps.coerceAtLeast(0f) else 0f,
+            raw.bearingDeg?.takeIf { it.isFinite() }, raw.timestamp, raw.elapsedRealtimeNanos)
+        val newer = if (raw.elapsedRealtimeNanos > 0) raw.elapsedRealtimeNanos > lastFixNanos
+            else raw.timestamp > lastFixTimestamp
+        if (!fix.isFresh() || !newer) return
+        lastFixTimestamp = raw.timestamp
+        lastFixNanos = raw.elapsedRealtimeNanos
+        mutableGps.update { it.copy(fix = fix, isStarted = true, permissionDenied = false, error = null,
+            satelliteCount = raw.satelliteCount ?: it.satelliteCount,
+            signal = when { raw.accuracyMeters <= 12 -> GpsSignalState.GOOD
+                raw.accuracyMeters <= 35 -> GpsSignalState.FAIR; else -> GpsSignalState.POOR }) }
+        // Bounded, awaited writes: a slow disk cannot create an unbounded queue of jobs.
+        if (raw.timestamp - lastHistoryWrite >= 60_000) {
+            lastHistoryWrite = raw.timestamp
+            try { userLocationDao.insert(UserLocationEntity(latitude = fix.latitude, longitude = fix.longitude,
+                accuracyMeters = fix.accuracyMeters, timestamp = fix.timestamp))
+            } catch (error: CancellationException) { throw error } catch (_: Exception) { /* History is optional. */ }
         }
     }
 
-    companion object {
-        private const val STATIONARY_SPEED_MPS = 0.6f
-        private const val HISTORY_INTERVAL_MS = 60_000L
+    private fun GpsFix.isFresh(): Boolean {
+        val age = if (elapsedRealtimeNanos > 0) (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000
+            else System.currentTimeMillis() - timestamp
+        return age in 0..15_000
     }
 }

@@ -28,6 +28,9 @@ interface PreferencesRepository {
 
     suspend fun setLayers(layers: com.xennmap.domain.model.MapLayers)
 
+    suspend fun setDepthLabels(enabled: Boolean) = setLayers(settingsState.value.layers.copy(depthLabelsEnabled = enabled))
+    suspend fun setSavedPlacesVisible(enabled: Boolean) = setLayers(settingsState.value.layers.copy(savedPlacesVisible = enabled))
+
     suspend fun saveCamera(lat: Double, lng: Double, zoom: Double)
 }
 

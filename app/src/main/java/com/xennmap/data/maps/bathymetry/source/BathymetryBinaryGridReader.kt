@@ -5,6 +5,8 @@ import com.xennmap.data.maps.bathymetry.model.DepthResult
 import com.xennmap.domain.model.BathymetryMetadata
 import com.xennmap.domain.model.TerrainType
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -53,13 +55,20 @@ class BathymetryBinaryGridReader @Inject constructor(
         }
 
         val tileKey = tileKeyFor(latitude, longitude)
-        val tile = tileCache.getOrLoad(tileKey) { loadTile(tileKey) }
-            ?: return@withContext DepthResult.NoData("Tile not found: $tileKey")
+        val tile = try {
+            tileCache.getOrLoad(tileKey) { loadTile(tileKey) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return@withContext DepthResult.Error("Unable to read the bundled grid")
+        } ?: return@withContext DepthResult.NoData("Tile not found: $tileKey")
 
         val (cellX, cellY) = cellIndicesFor(latitude, longitude)
-        val depthMeters = tile.readDepthMeters(cellX, cellY)
+        return@withContext classifyElevation(tile.readDepthMeters(cellX, cellY))
+    }
 
-        return@withContext when (depthMeters) {
+    /** The source stores signed elevations: zero is not a valid underwater depth. */
+    fun classifyElevation(depthMeters: Int): DepthResult = when (depthMeters) {
             NO_DATA_INT16 -> DepthResult.NoData("GEBCO NoData value at this cell")
             in Int.MIN_VALUE..-1 -> DepthResult.Success(
                 meters = depthMeters.toDouble(), // negative = depth below MSL
@@ -81,7 +90,6 @@ class BathymetryBinaryGridReader @Inject constructor(
             in 0..Int.MAX_VALUE -> DepthResult.Land(elevationMeters = depthMeters.toDouble())
             else -> DepthResult.Error("Unexpected depth value: $depthMeters")
         }
-    }
 
     private fun inPhilippinesCoverage(lat: Double, lon: Double): Boolean {
         // GEBCO Philippines subset bounding box
@@ -108,17 +116,17 @@ class BathymetryBinaryGridReader @Inject constructor(
 
     private fun loadTile(tileKey: String): BathymetryTile? {
         val path = "$GRID_DIR/$tileKey.bin"
-        return runCatching {
-            val entry = bundled.entries.firstOrNull { it.path == path } ?: return null
-            val file = BundledBathymetryAssets.installedFile(context, path)
-            val internal = runCatching {
-                if (file.isFile && file.length() == TILE_BYTES.toLong()) file.readBytes() else null
-            }.getOrNull()
-            val data = if (internal != null && entry.matches(internal)) internal else {
-                // Queries work during provisioning and recover from missing/corrupt internal grids.
-                context.assets.open(path).use { it.readBytes() }.takeIf { entry.matches(it) }
+        val entry = bundled.entries.firstOrNull { it.path == path } ?: return null
+        val file = BundledBathymetryAssets.installedFile(context, path)
+        val internal = try {
+            if (file.isFile && file.length() == TILE_BYTES.toLong()) file.readBytes() else null
+        } catch (_: IOException) { null }
+        val data = if (internal != null && entry.matches(internal)) internal else {
+            // Queries work during provisioning and recover from missing/corrupt internal grids.
+            context.assets.open(path).use { it.readBytes() }.also {
+                if (!entry.matches(it)) throw IOException("Bundled grid failed integrity validation")
             }
-            data?.let { BathymetryTile.create(tileKey, it) }
-        }.getOrNull()
+        }
+        return BathymetryTile.create(tileKey, data)
     }
 }

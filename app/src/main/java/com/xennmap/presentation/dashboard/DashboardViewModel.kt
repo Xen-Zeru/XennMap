@@ -77,15 +77,6 @@ class DashboardViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    init {
-        locationRepository.start()
-    }
-
-    override fun onCleared() {
-        locationRepository.stop()
-        super.onCleared()
-    }
-
     /** Un-pins a place from the notify list (the place itself is kept). */
     fun removeNotify(place: com.xennmap.domain.model.SavedPlace) {
         viewModelScope.launch { runCatching { savedPlaceRepository.setNotify(place.id, false) } }

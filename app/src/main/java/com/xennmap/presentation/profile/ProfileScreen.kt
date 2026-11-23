@@ -101,9 +101,10 @@ fun ProfileScreen(
                     )
                 }
             }
-            if (FeatureAvailability.bathymetryControlsEnabled) {
+            if (FeatureAvailability.numericDepthEnabled) {
                 Spacer(Modifier.height(12.dp))
-                Text("Depth", style = MaterialTheme.typography.titleMedium)
+                Text("Charted depth units", style = MaterialTheme.typography.titleMedium)
+                Text("Numeric GEBCO readings are available on Map. Bathymetry rendering remains unavailable.", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DepthUnit.entries.forEach { unit ->
@@ -144,10 +145,9 @@ fun ProfileScreen(
             }
             ToggleRow(
                 "Depth labels",
-                if (FeatureAvailability.bathymetryControlsEnabled) "Small depth markers on the water"
-                else FeatureAvailability.unavailableMessage,
+                "GEBCO estimated depths · PAR ∩ bundled grids · units in Profile",
                 FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
-                enabled = FeatureAvailability.bathymetryControlsEnabled,
+                enabled = FeatureAvailability.depthLabelsEnabled,
             ) {
                 vm.setLayers(layers.copy(depthLabelsEnabled = it))
             }
@@ -213,7 +213,7 @@ fun ProfileScreen(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "GPS can work without internet. Background and screen-off recording are not guaranteed; keep XennMap visible while recording.",
+                    "GPS can work without internet. Start guidance or recording while XennMap is visible; an ongoing foreground-service notification keeps session controls available while switching apps or locking the screen. After process termination or reboot, reopen XennMap and explicitly Resume. Samsung battery-management behavior has not been physically tested.",
                     style = MaterialTheme.typography.bodySmall,
                     color = XennThemeExtended.colors.textSecondary,
                 )
@@ -249,6 +249,13 @@ fun ProfileScreen(
             Text("Data sources", style = MaterialTheme.typography.titleMedium)
             Text(
                 context.getString(R.string.map_attribution),
+                style = MaterialTheme.typography.bodySmall,
+                color = XennThemeExtended.colors.textSecondary,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text("About charted depth", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Depth readings use the bundled GEBCO 2024 grid at 15 arc seconds (approximately 450 m resolution). Values are estimated charted depths, not live measurements or surveyed soundings. They do not account for current tides or measure clearance beneath your boat.",
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )

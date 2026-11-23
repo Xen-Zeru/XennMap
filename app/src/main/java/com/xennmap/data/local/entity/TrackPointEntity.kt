@@ -1,5 +1,6 @@
 package com.xennmap.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -26,4 +27,5 @@ data class TrackPointEntity(
     val bearingDeg: Float,
     val accuracyMeters: Float,
     val timestamp: Long,
+    @ColumnInfo(defaultValue = "0") val segmentId: Int = 0,
 )

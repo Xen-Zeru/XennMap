@@ -25,8 +25,8 @@ android {
         applicationId = "com.xennmap"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.0.4"
+        versionCode = 7
+        versionName = "1.0.5"
 
         testInstrumentationRunner = "com.xennmap.bathymetry.BathymetryRegressionInstrumentation"
         vectorDrawables {
@@ -169,3 +169,44 @@ val verifyBathymetryAssets by tasks.registering {
     }
 }
 tasks.named("preBuild") { dependsOn(verifyBathymetryAssets) }
+
+// The offline basemap is a release input: every manifest entry must exist and match.
+val verifyBasemapAssets by tasks.registering {
+    val assetRoot = layout.projectDirectory.dir("src/main/assets")
+    val manifest = assetRoot.file("basemap/manifest.json").asFile
+    inputs.file(manifest)
+    inputs.dir(assetRoot.dir("basemap"))
+    doLast {
+        val preparation = "Run: python3 tools/basemap/generate_assets.py ... from the repository root."
+        check(manifest.isFile) { "Missing basemap asset manifest. $preparation" }
+        val parsed = groovy.json.JsonSlurper().parse(manifest) as Map<*, *>
+        check((parsed["version"] as Number).toInt() == 1) { "Unsupported basemap manifest version. $preparation" }
+        val database = parsed["database"] as Map<*, *>
+        val entries = listOf(database) + (parsed["resources"] as List<*>)
+        entries.forEach { raw ->
+            val entry = raw as Map<*, *>
+            val path = entry["asset"] as String
+            check(path.startsWith("basemap/") && ".." !in path) { "Unsafe basemap asset path: $path" }
+            val asset = assetRoot.file(path).asFile
+            check(asset.isFile && asset.length() == (entry["bytes"] as Number).toLong()) {
+                "Missing or incomplete basemap asset: $path. $preparation"
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            asset.inputStream().use { input ->
+                val buffer = ByteArray(1024 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            check(digest.digest().joinToString("") { "%02x".format(it) } == entry["sha256"]) {
+                "Basemap asset checksum mismatch: $path. $preparation"
+            }
+        }
+        check((database["asset"] as String) == "basemap/ph/philippines.mbtiles") {
+            "Unexpected basemap database path. $preparation"
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyBasemapAssets) }

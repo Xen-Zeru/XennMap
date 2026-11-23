@@ -1,0 +1,2030 @@
+{
+  "version": 1,
+  "database": {
+    "asset": "basemap/ph/philippines.mbtiles",
+    "bytes": 563662848,
+    "sha256": "f00666d6bfaa0ff539109c2af34add0cf866d6d126443ae341d373cf56534c11"
+  },
+  "resources": [
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/0-255.pbf",
+      "bytes": 88647,
+      "sha256": "9e4b846e3de6d9011132f16c943c651bbc336c743342dad85b358724598e23b7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/1024-1279.pbf",
+      "bytes": 145463,
+      "sha256": "66bbcda5b3c46fa93711d483ab48ee576725397e6815e89f876e4e53a0ba21b2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/10240-10495.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/10496-10751.pbf",
+      "bytes": 3843,
+      "sha256": "3f2ae8b72ae58d61169b4146a20bd67d5f9218285fe001495d86451e42722279"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/10752-11007.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/11008-11263.pbf",
+      "bytes": 3666,
+      "sha256": "868dddcc14768152eefee46210eb6114d37e86ea11e920e3147ec998e7ae3066"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/11264-11519.pbf",
+      "bytes": 16563,
+      "sha256": "8f1207891bdecdcecdf2f8b0792c78109a33943f48fbff111623a1a60c84583f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/11520-11775.pbf",
+      "bytes": 83448,
+      "sha256": "d013802be32414f153db5d996f850cbbd8da387e6c0bda543655a6a1c29d442f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/11776-12031.pbf",
+      "bytes": 115673,
+      "sha256": "d8b0647193173189d410cfa9653e27fd10d82cad2595c75f92608c68269452d4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/12032-12287.pbf",
+      "bytes": 188963,
+      "sha256": "19745f951e54b6f02f729cd7b29f168427e6094e58668c55099a2c34b14cf374"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/12288-12543.pbf",
+      "bytes": 169710,
+      "sha256": "10f0362fc0a200a3c0d60f00b09bf621aa040c3fb1dac27bf15ef6429dde0281"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/1280-1535.pbf",
+      "bytes": 99353,
+      "sha256": "8eeb142a0b2a27b3dbd2826a111866fba1915e605b962cb92a237ccb12d6d3e4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/1536-1791.pbf",
+      "bytes": 137405,
+      "sha256": "d176afc4632082713b308c54445ff0053b070d323ee8e4128af9c1279f631f7c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/1792-2047.pbf",
+      "bytes": 36467,
+      "sha256": "26c815b9bfe9b9413e4834f311ab8466624c0d9f36b12626529e20f5e87e90d3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/19968-20223.pbf",
+      "bytes": 217804,
+      "sha256": "102c6e1b84f05c43e7c87f1ea32b57b0052a0ad5ee0b9ed2e28bcdda10ad6684"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/20224-20479.pbf",
+      "bytes": 234384,
+      "sha256": "61fd44070be6db1f070ec78602d88ee9185a046951713a03053042b385577f9f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/2048-2303.pbf",
+      "bytes": 60255,
+      "sha256": "41ee282c168f83a5850cd2b30d40e8a1141a3003eb63d0acdc365166eac8f4ee"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/20480-20735.pbf",
+      "bytes": 234894,
+      "sha256": "f2e42f6c5d825b0d0804e414c4251ef465ba30e6b8388390b50b7bf80c48c009"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/20736-20991.pbf",
+      "bytes": 227285,
+      "sha256": "3dcd62e841d842f6fcf13ccf8cf1884adfee92e2829c68008a0f1f9edc515331"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/20992-21247.pbf",
+      "bytes": 225300,
+      "sha256": "341ea85fd11004ffc25cbaffb534768426e27402f09e42882d22febe56c7b512"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/21248-21503.pbf",
+      "bytes": 221229,
+      "sha256": "f1e2c5361ab59f11156acd8169e58927158cabd78565d167b42e0360fc9b90f3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/21504-21759.pbf",
+      "bytes": 222591,
+      "sha256": "9dbfc83fbe3f79f9b3dc5100935cacfad920884987f9edff42622fd5aec6a796"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/21760-22015.pbf",
+      "bytes": 224268,
+      "sha256": "515bf757d41294ec5956682a9db06401dae825c511c4b1f29951e7321cf73cb7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/22016-22271.pbf",
+      "bytes": 222767,
+      "sha256": "c48cad8c123a409a7d2f334cec6ecc3c841c5a695de030c236f97c2aac4bc0bb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/22272-22527.pbf",
+      "bytes": 227986,
+      "sha256": "f1e2b266ccab9254424aaa8e15dd982b8938c7f2f121da6337b111c534472571"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/22528-22783.pbf",
+      "bytes": 230394,
+      "sha256": "05028e20164a069bb57a84d1882d278ae2a6d4b4206ad6dbf51aaaee90026525"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/22784-23039.pbf",
+      "bytes": 232979,
+      "sha256": "28a2c006b469b847325a4afe5e773d54bea4d102b30c4a800c949b1f77725924"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/2304-2559.pbf",
+      "bytes": 114349,
+      "sha256": "28c9cabc0fe916842426cee4d8c91114379cbe8668cfdc62e70d9f8218fda064"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/23040-23295.pbf",
+      "bytes": 234031,
+      "sha256": "7e4a715849d442c1ef31dca03ddb4be9a9a3a08a29938be26f6ce6c8e970bd97"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/23296-23551.pbf",
+      "bytes": 228605,
+      "sha256": "1b260ec2c27c3977c02c08d427d811e68d958358e63e2c26591a7a13a4d4ad26"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/23552-23807.pbf",
+      "bytes": 225603,
+      "sha256": "b86d6f289e55e14b591481ca3124b1f7c4684a8204d987ca9c58b63f8cdc17bc"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/23808-24063.pbf",
+      "bytes": 226022,
+      "sha256": "dee258f6d2a86f8d76158bc1186fe652521654dbeea04f1013f96562f87d0d34"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/24064-24319.pbf",
+      "bytes": 230051,
+      "sha256": "32c978afc68a1dccd8a81a4003a0423e6ba319a8fb5aeff9fe59840faa258d75"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/24320-24575.pbf",
+      "bytes": 230290,
+      "sha256": "4a7bb71feb2664b951ee0ee11d24e2ceebbef628116bac2da142c3bd66056f5c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/24576-24831.pbf",
+      "bytes": 232111,
+      "sha256": "cd150b7a3dc59aeb69546a46434e8fcbe49b6c844be3cc95076fcd50894030ff"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/24832-25087.pbf",
+      "bytes": 232564,
+      "sha256": "8e079a94d4926da9b5e7234d50de7606482288f775d74c3a32e706a3fef3d94f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/25088-25343.pbf",
+      "bytes": 232307,
+      "sha256": "2c964882e28dd9b0286ef0048e36259a7f1f82287ae7af2c05eb69dc9e4a2799"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/25344-25599.pbf",
+      "bytes": 233548,
+      "sha256": "9dd53e28af381d939b893f4ef02ae19f6da4b4c1fd1262e37f6f48cc6d44cd48"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/256-511.pbf",
+      "bytes": 146980,
+      "sha256": "4970f6a0609633e147890d35b994d987baa587d85f9c45840ffcac83413ecd56"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/2560-2815.pbf",
+      "bytes": 83615,
+      "sha256": "3cbe1c1ce5a0bb73d7f90881a277497e25fa4c809dc61b55ce1a7f9315b945bf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/25600-25855.pbf",
+      "bytes": 234384,
+      "sha256": "3df59546db1af520e2f1f9bd45a52b2170303c26934e1218be3edf7535e9667e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/25856-26111.pbf",
+      "bytes": 232151,
+      "sha256": "8d70bd8933f1fe5452717bc1fd876226d0dd1fb27ea8bfd04b632ad4f89b8725"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/26112-26367.pbf",
+      "bytes": 223003,
+      "sha256": "bf622a3bf82009b5d18a4f08d9b7573a9ce2064a01c6fcf9388f4d47535ca65d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/26368-26623.pbf",
+      "bytes": 232990,
+      "sha256": "1542cd79ac447547808aa14000ff0d1dba877cd53b9a45bed5333c3fde1d4d0d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/26624-26879.pbf",
+      "bytes": 234564,
+      "sha256": "5a84a951bbf333cd257b77786ccb64f0b66a09d085cd133415b4895648ddb11a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/26880-27135.pbf",
+      "bytes": 234744,
+      "sha256": "95750eddae3053f648b1eec06887508848e62f878aad58d46f78d608e9f373cb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/27136-27391.pbf",
+      "bytes": 234924,
+      "sha256": "6f371378c0383f634c81f25c9a5fd54a90eb31a622bf0a6babd52681374e0d9b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/27392-27647.pbf",
+      "bytes": 232067,
+      "sha256": "6374cb67f4bdc19ebd4ccec956b4c9e117eced79d6c05419940098874d03a849"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/27648-27903.pbf",
+      "bytes": 231575,
+      "sha256": "701c18fdbec75c37d89486fa6bdbbd0684c9f4a4779dc1896453af43346c5f21"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/27904-28159.pbf",
+      "bytes": 233306,
+      "sha256": "3621cb675ece952e7b10fc30b8b5d4a90929fbea54f6a8c9c97273724c3d88bd"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/2816-3071.pbf",
+      "bytes": 108546,
+      "sha256": "92a6f4cdc4680c654837ae71b2e736095b6e45248bd1a004100ac9e549fa45d8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/28160-28415.pbf",
+      "bytes": 233457,
+      "sha256": "f705bf0deb52c8ad85fdaa57dd049b8b41c26cac810ffa24f5434bf482f9b7ac"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/28416-28671.pbf",
+      "bytes": 233398,
+      "sha256": "c7d9397024ee6864b9c1fa7d259007bb8ac22e123c940c9fc5deb2005f50fa3e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/28672-28927.pbf",
+      "bytes": 233190,
+      "sha256": "ab950b85e6a184b144640e9fc4082f014c95771f60949e28addd84a411433b98"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/28928-29183.pbf",
+      "bytes": 233639,
+      "sha256": "8ec17af70ab41acf32280e460022cad8ea2f20f36b009d57e94f739b5a8bb205"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/29184-29439.pbf",
+      "bytes": 232241,
+      "sha256": "fb5265a3d0b5bbb393c10795f4708cda9e29523e792c4584bd4ca74c1dc6ca3f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/29440-29695.pbf",
+      "bytes": 231352,
+      "sha256": "8cb723b5a64f10df6ccc54c6835a68a027b599a7a41f87407c05a8cdc480102e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/29696-29951.pbf",
+      "bytes": 230995,
+      "sha256": "8cd1c90cf3684b814ff7a7bfa68cd541ba31e4613c03c55055ad18845bff74ca"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/29952-30207.pbf",
+      "bytes": 228925,
+      "sha256": "e99fda2fd6fcd6d2f17e76e9c4c3bbd15fdf72af82ec5d89ae2eb92d512e10ce"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/30208-30463.pbf",
+      "bytes": 229442,
+      "sha256": "9ffb336756eee896799a15335076af267060f23b933a1174300d8c22b86a0184"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/30464-30719.pbf",
+      "bytes": 225341,
+      "sha256": "c0a610bc56d0bfae539e9da1bc284a0c229d877e282c6772017495a16ba1b118"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/3072-3327.pbf",
+      "bytes": 57370,
+      "sha256": "db394a52adecd444d3ca17396777fbc72ceb34848ef5739a8f7bcd6dc84d246c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/30720-30975.pbf",
+      "bytes": 231221,
+      "sha256": "ff564f690d0b82e56f33b923e99b3c64fefcacdeb68da21f27ba48526a42655f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/30976-31231.pbf",
+      "bytes": 231944,
+      "sha256": "c39252335bb822b1b96218b50f90008d08e9e77d385b01c0a1b4727b5cb4f9fa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/31232-31487.pbf",
+      "bytes": 230783,
+      "sha256": "3ad81b2f7376b7be12eae2f4d02b5dcc17081a4be0818036b8a04440af3b346c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/31488-31743.pbf",
+      "bytes": 232748,
+      "sha256": "c07423c325c5331229a16128c6e2892457eac24e5c2a0e59c4baf0a7467ebf19"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/31744-31999.pbf",
+      "bytes": 233556,
+      "sha256": "21df97e8080d525ea76aa1549d1ae6bf734c666bdd5ab0683bfe1f5ec5a9f8b7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/32000-32255.pbf",
+      "bytes": 233639,
+      "sha256": "44b6284abe121c39f904ea010bfb009eaf7d059df9ae2ace7818e1efc88133e6"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/32256-32511.pbf",
+      "bytes": 233198,
+      "sha256": "40f567ba0075334064b96627ca695ca86c0b0538fe2e3ac384e3cd274af52d40"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/32512-32767.pbf",
+      "bytes": 227095,
+      "sha256": "67ac06f58f76f2b0bcad849f7943dc3cef3aab915ec20f710b05d52071f5f77d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/32768-33023.pbf",
+      "bytes": 230785,
+      "sha256": "1353339c7a24a75a4d57d95c0fafcef490acbdfccb623db7b153689dea983650"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/33024-33279.pbf",
+      "bytes": 231682,
+      "sha256": "bb5aceaa5c7d4b8f0d0b53fd14342d3636cd874a2c36277e7f5afd2eccfa6616"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/3328-3583.pbf",
+      "bytes": 64235,
+      "sha256": "f95a9fe33bbc8991a6d5837da34294555993e374273176b9f82ab853bbc6fc56"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/33280-33535.pbf",
+      "bytes": 229012,
+      "sha256": "f9670e0f4ce1f6a70d00e6644a60c6106a479e5db314972aef800d672ad1f5fc"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/33536-33791.pbf",
+      "bytes": 228661,
+      "sha256": "436c47f4d285eca9f86a17f54014a90c93f7f6243bde00c3f1cd5c820f74f1aa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/33792-34047.pbf",
+      "bytes": 229007,
+      "sha256": "c975845ea77382d3608239ff9df464821357629d727adf2a9ad6b808306ef2a1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/34048-34303.pbf",
+      "bytes": 230406,
+      "sha256": "ae60556be077877fe05f70716dd623e90c22a466e1a7bbf34fce7433c11f0227"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/34304-34559.pbf",
+      "bytes": 231577,
+      "sha256": "7f39104e3e23a6c336c7c2b843cc0f70f88b42948061c944b55c696199202c71"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/34560-34815.pbf",
+      "bytes": 232892,
+      "sha256": "c97e41cf756ba9c0d4060f39257989df19545a7a0d41c2a7b51dfaa634422bd2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/34816-35071.pbf",
+      "bytes": 233520,
+      "sha256": "e53cb0b904e5f7505f1e1e2bff5591015c0664b8cd1b528277339e98117eb6c9"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/35072-35327.pbf",
+      "bytes": 232471,
+      "sha256": "3aa6e124389661a698a83936a8d957ff9fd093fa48b71ac5ad0282197aaaecb9"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/35328-35583.pbf",
+      "bytes": 230287,
+      "sha256": "a80c5913aced28a8fa9e58eae98d441335b695a7ee44e4e4c68bfaadd45b3c2c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/35584-35839.pbf",
+      "bytes": 230888,
+      "sha256": "efca81a78a723d55acb14716a3e3b2a18c82eddb0aa188c4ea4b5c488d47dfaf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/3584-3839.pbf",
+      "bytes": 68796,
+      "sha256": "95f4278bf953d05dc6ab5294e91d966f41a7fb60e2ed580b10e9e8e75bc36f80"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/35840-36095.pbf",
+      "bytes": 231202,
+      "sha256": "71e7eeb000cde23e23da1750b82e4c059cb61e184c25434403401adc57616be3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/36096-36351.pbf",
+      "bytes": 232420,
+      "sha256": "d316622d6feb7af445d4c8574d25fc85f69b53c11b384b77cf966a2e82f367ad"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/36352-36607.pbf",
+      "bytes": 232595,
+      "sha256": "31fa7c68280ab0161839dc79d95f18c1a42cf01232b5a9128dc2c42134761298"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/36608-36863.pbf",
+      "bytes": 232314,
+      "sha256": "384d5b43adcd3d55007b593403d3cb76817ad5b07420b5fdf39df89dbf616f86"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/36864-37119.pbf",
+      "bytes": 229329,
+      "sha256": "5b03aa4513c0864b15ff9c6c8b2ab2ff1d38ffc3215a9ebaccc9d26c43f70f10"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/37120-37375.pbf",
+      "bytes": 228097,
+      "sha256": "fcc327eec0fc14738acc780770ea1a9086b0627e0f1f078e3a4269ac3e18a304"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/37376-37631.pbf",
+      "bytes": 232498,
+      "sha256": "e720d7fee9545178b16c74295f5ac4b418f743d5b46e3a644d200435f6ac185d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/37632-37887.pbf",
+      "bytes": 233215,
+      "sha256": "b959c15705d993ad24a11ffd45ace004e39d0b1f2949487c8fb91bcb1d5a4681"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/37888-38143.pbf",
+      "bytes": 232976,
+      "sha256": "82908921df6988b3c0d934fbd503d4b3f0062034f26764ab0056bbad5b58c0d2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/38144-38399.pbf",
+      "bytes": 222524,
+      "sha256": "25db8402e73531c45183dde192b6a15325f03dfbd1b74873c605de3158ad78f9"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/3840-4095.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/38400-38655.pbf",
+      "bytes": 225207,
+      "sha256": "0192a322f34c308d3b55725280debfa3fe733561ce0a772d797395f1685ab3ca"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/38656-38911.pbf",
+      "bytes": 229015,
+      "sha256": "7f71bcd09fde8a8870e7b442377ec179fa77ddb0a45fc31da03795cbe731c7c4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/38912-39167.pbf",
+      "bytes": 231256,
+      "sha256": "2137d194a4e3041782916960963feff77f8ad20fc749ae58e4212a821bdc7a41"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/39168-39423.pbf",
+      "bytes": 233196,
+      "sha256": "3bce3549fc18cab46d3b8e57d80eeda1c43fb0fd087c95298ab5fd28906586b0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/39424-39679.pbf",
+      "bytes": 230036,
+      "sha256": "89c2fb4d4cec9928938db1568a60f65c5e2f14bc6ab265b05c0de2d16179d40b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/39680-39935.pbf",
+      "bytes": 231904,
+      "sha256": "38c8f304dd3ab98b213fe69e8af369d0df19f2330d356d5503904c3df86f1d7f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/39936-40191.pbf",
+      "bytes": 233642,
+      "sha256": "028e2c088f3b9777d81ba325d4197691a19b455578e7889018a9bc43b3d087ea"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/40192-40447.pbf",
+      "bytes": 233727,
+      "sha256": "f31eb9f3114a0601ce8b2a0371e65cb82b6120698b031a41c99305eaaed628a8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/40448-40703.pbf",
+      "bytes": 231418,
+      "sha256": "356e355f1fa3f05220688a6ea8027c1ec6e7ccc144c73c5f5af029f5a2e9f679"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/40704-40959.pbf",
+      "bytes": 214412,
+      "sha256": "7c6588d8bfedb03fcda1b651b197c98b680eb536a904cafc02f5037a07a97ba8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/4096-4351.pbf",
+      "bytes": 140176,
+      "sha256": "a1216cbe500643941f88f3e17b8e66727b67c6cbd91ed7fecd4786cf685f67d0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/4352-4607.pbf",
+      "bytes": 101435,
+      "sha256": "d613a5e0bba916c8389101dd88aec3abb44f6192fad2a48f461d175eed4cb603"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/4608-4863.pbf",
+      "bytes": 147325,
+      "sha256": "1d0752db6c80a8be464e29c879b24846da9c0e19ca63de34e22e3768409ec0f8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/4864-5119.pbf",
+      "bytes": 87211,
+      "sha256": "e4187a8c58782cd3afab131618b38e1eb13b0306968a0e56eaaa738fc1b4d484"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/512-767.pbf",
+      "bytes": 110399,
+      "sha256": "d8eb67a5e49f3e39a9054c4da978232ada785d2daa370c9be6c61dc2e6c868e6"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/5120-5375.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/5376-5631.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/5632-5887.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/5888-6143.pbf",
+      "bytes": 50790,
+      "sha256": "b9b305d4d3794fb09954e118496281a975b9e9991b335ea4520f6ce5b1418a8c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/6144-6399.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/6400-6655.pbf",
+      "bytes": 32675,
+      "sha256": "bedf0d5be7cba2828f4a0ae819685f79f131abebb27df52b2c27d6b72732651a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/65280-65535.pbf",
+      "bytes": 109020,
+      "sha256": "a9d99283dd42a5397304f44f93d240d3a4a4c55d6c5849daf070ee2c1c5ba722"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/6656-6911.pbf",
+      "bytes": 6193,
+      "sha256": "80cc6ae733b6cc0de49a72ba144f4247c9c9409de32812f33afa14b0214a27e1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/6912-7167.pbf",
+      "bytes": 97172,
+      "sha256": "e250e78027563ca86636fc79db6403f084fa29c0d6395c81cb671b0b9420de75"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/7168-7423.pbf",
+      "bytes": 43214,
+      "sha256": "38e8b9b575fb853fb07dd9ba83e3aa6a8bdd214df1a214c8e0f6dec5d2e16b65"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/7424-7679.pbf",
+      "bytes": 84027,
+      "sha256": "c63ae962ea1f2865a095f663765200c92eead9ae535225b65865954e2b3d8271"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/768-1023.pbf",
+      "bytes": 82917,
+      "sha256": "fca1859a1e667c1496d21356add3da2b3563ea67955ea4edcf0dec4c137e5322"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/7680-7935.pbf",
+      "bytes": 157045,
+      "sha256": "a64ca4054adeda3ec567d6c888a735ea4152431b027c966ee38df02d2e723b99"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/7936-8191.pbf",
+      "bytes": 148097,
+      "sha256": "ccafc3b7aeb9864c173ff792c87a3df654e7ece56979efac9c3489b262141080"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/8192-8447.pbf",
+      "bytes": 63129,
+      "sha256": "408ab1ede8b5c8c4493d29708c4d20cf8463f2ef75a29260d935c1a8545021c7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/8448-8703.pbf",
+      "bytes": 90292,
+      "sha256": "0ab26c2cc66de7a6a1809d18fc78d4a58f07b336e3b0d4a957995ea1642e96c1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/8704-8959.pbf",
+      "bytes": 45969,
+      "sha256": "be747c13b8268dbc7624d67dc892ae30fee3aa9da3692da8572a27d701953548"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/8960-9215.pbf",
+      "bytes": 19317,
+      "sha256": "872dde269a3627d1e913ae999c85b073dbf278b26f4bb538c7d63bea05b33633"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/9216-9471.pbf",
+      "bytes": 143348,
+      "sha256": "e3fdb8ec04dda70a7e554288030087c80f63d008426941c7e48a93437e5c6cfa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/9472-9727.pbf",
+      "bytes": 121764,
+      "sha256": "90bbc4c4f4844ec8aae56a1634cc4f91e5b29eacb26baf776955a08f871c0cc0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/9728-9983.pbf",
+      "bytes": 39319,
+      "sha256": "283780451a469fe8ea264504756de5d8efe6db180195cf39e985328efe67a853"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_bold/9984-10239.pbf",
+      "bytes": 33689,
+      "sha256": "2d4f987a6ba3002cb08149ebf4d9dd0930d28d079e200c340381f85ca165b2fa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/0-255.pbf",
+      "bytes": 83507,
+      "sha256": "7fef32d0bc92617c61443289af6c1de4c690555e0f8f6b463374ff788da3b344"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/1024-1279.pbf",
+      "bytes": 134611,
+      "sha256": "99587ef600c1a7ef18c3e579d28a0e25287dd566a498e5600f1064bd8bcad448"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/10240-10495.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/10496-10751.pbf",
+      "bytes": 3843,
+      "sha256": "9b5eae6bc2415e50da7944643aa0d768577c7e8ac2f9bdaf889e398762ab0af2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/10752-11007.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/11008-11263.pbf",
+      "bytes": 3666,
+      "sha256": "fec8e73ec90c2e73d88186ab3038f053bd208a1cc65e7887b7deba38e4648f1a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/11264-11519.pbf",
+      "bytes": 15613,
+      "sha256": "96f99f9c3f8c34f8b23f3d2fd2d6aaf408eeca23b16a64b28583eab2837771c6"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/11520-11775.pbf",
+      "bytes": 78362,
+      "sha256": "60391ba9be657788f1e0a031e6eedb3cab86e06b548ea7bb5037cd0f4f7f41c8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/11776-12031.pbf",
+      "bytes": 109965,
+      "sha256": "457ee6bd1a84a2cdadd2c8bc58ae825ef3dafd0e389f3f1c2dd25dce310b2053"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/12032-12287.pbf",
+      "bytes": 179290,
+      "sha256": "f8c8caabeec595cdde5a9bf23074dc19a69b26e96fd719fc5eee4eee4c3ad3ee"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/12288-12543.pbf",
+      "bytes": 159720,
+      "sha256": "59dcda3f49ee124f56f33f4aacc44ee8f4e72cf103ab31e22f5df7e4d253e653"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/1280-1535.pbf",
+      "bytes": 92813,
+      "sha256": "3441604e7f6b212e492a9242de4ce017cff329a0b8ef257bf7670eeaaa0f21e1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/1536-1791.pbf",
+      "bytes": 122228,
+      "sha256": "0efd26a3e3e112fe387a48b3b2d7bb2b63934fbc33f8dd570e69ad58f808fec0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/1792-2047.pbf",
+      "bytes": 32113,
+      "sha256": "d35619946d990bd9a903894383638d7c99137803e110f5c71170d00fffcdd8ec"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/19968-20223.pbf",
+      "bytes": 207404,
+      "sha256": "a01f81e26b0a723db71f4855dcf36ee5e87553499c3a0155b987e992fa5079a5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/20224-20479.pbf",
+      "bytes": 226736,
+      "sha256": "17849b395718eebcf8d1942b6c7a31a398dc9b22ff887d7b33e77db880331183"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/2048-2303.pbf",
+      "bytes": 54156,
+      "sha256": "cfd5d92a4ddf9f4fa9a76a73b2768002bf44ab203af32abbf0b55837cb0bd193"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/20480-20735.pbf",
+      "bytes": 227054,
+      "sha256": "ba6b24193ba21a37e5e802ceab137930a426d3deb02c3d2fd6c748c4d38c1c9a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/20736-20991.pbf",
+      "bytes": 216489,
+      "sha256": "bd44521929f97f36e11ab0446bb3b0e5c9ac0e717b507ca6be764d6078ee80ba"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/20992-21247.pbf",
+      "bytes": 215283,
+      "sha256": "9f06d4b0b862a853073dd9942a069902996f3d6b9804f982323eac07480796cd"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/21248-21503.pbf",
+      "bytes": 209926,
+      "sha256": "77aa81326ce8e0850cd5327d1d19a09b1a33a3f17dce54aacece89aab4a7a61d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/21504-21759.pbf",
+      "bytes": 213494,
+      "sha256": "d8288166d19abfd13c695884b502ce90d7b7d1bfe706c3d381ea9d1637286bbb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/21760-22015.pbf",
+      "bytes": 216016,
+      "sha256": "c83a1b4d137e079fc312abc1444e41ecfc20ef32a7b9b48c00e1e665cb80a930"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/22016-22271.pbf",
+      "bytes": 213669,
+      "sha256": "abb7080d452f0285709f1c5b8d25df6c5696b9e7fc6e87cdb6a09d7228a58367"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/22272-22527.pbf",
+      "bytes": 218222,
+      "sha256": "6550c7419c7bdd4b96eb914dc27c78730224b2eedac4463dfcbb971b3c2edd54"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/22528-22783.pbf",
+      "bytes": 221701,
+      "sha256": "644b175ad7c3991a7f01233d451843cd4214d0fcd87965221cc185ba1dd6e853"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/22784-23039.pbf",
+      "bytes": 221863,
+      "sha256": "9b0d2c6a7fa7b8865ef30e44a72a70a318dfede4d09ffc7018cee61586b3a271"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/2304-2559.pbf",
+      "bytes": 106621,
+      "sha256": "1553fb4deadf2ce512d547066fb48fb068915a91e193178a8040f3fe24fb070c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/23040-23295.pbf",
+      "bytes": 222199,
+      "sha256": "563a84f9de3abe9e48f7bd22f2164d6b4e7854f4a172fee59fd7268e6a9c5ca5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/23296-23551.pbf",
+      "bytes": 218136,
+      "sha256": "44ea3b9f45ec1b4f4cfc8755b624c8bc4bfd0071d06bcdb243045faa40a36a20"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/23552-23807.pbf",
+      "bytes": 215341,
+      "sha256": "8c747d8e4270e019350975b270a2a449f2e3273c234ff88b5da6fa90cdab55ea"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/23808-24063.pbf",
+      "bytes": 216606,
+      "sha256": "428d78407443b0c4a3974a80de91bb61e7e1205ce322b652c1a1cf5366be9655"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/24064-24319.pbf",
+      "bytes": 220400,
+      "sha256": "fa6c37674b96b5bbe11c72bb48813630835b7b1208d434c3ccd5f4234e203589"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/24320-24575.pbf",
+      "bytes": 220569,
+      "sha256": "b090491934aadcf79af27405c7cef5f3cc436f673f7d9b8489c4efc56624c7b3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/24576-24831.pbf",
+      "bytes": 224636,
+      "sha256": "1312e7bd7c01344e33769343eff12d64d88377a365ab268b1dc6f6fe0fc89300"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/24832-25087.pbf",
+      "bytes": 225271,
+      "sha256": "375df9a5fb512a64ee58ed1dccdaa608695f9ab694abbd4fc66b219f71f9fb98"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/25088-25343.pbf",
+      "bytes": 223523,
+      "sha256": "8b68af2108c0e9cb15dfff2172d4e8eeb77fd6d55be580b12843be099b41c2b5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/25344-25599.pbf",
+      "bytes": 225712,
+      "sha256": "661fdd14b98f54f962b8a71ca80e76ba952e710f5041397b448ce40ac58d6f17"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/256-511.pbf",
+      "bytes": 138337,
+      "sha256": "835b473b4de572c71bc9eb32057df713ed8a8863292b2d99f93b15810fd21425"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/2560-2815.pbf",
+      "bytes": 78038,
+      "sha256": "ae6209813bf5359256a54d64f3a6865e1a0912e0ee5a29d02e45e2574c2918df"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/25600-25855.pbf",
+      "bytes": 225973,
+      "sha256": "3860a960e86bcff02fff6c215c1fd93f53fc929b8fa7d05ad000fdbf87e9931e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/25856-26111.pbf",
+      "bytes": 222920,
+      "sha256": "5514d731d503534267f17490e4a4589b88bdc765ba8b5868126155bfec1170c2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/26112-26367.pbf",
+      "bytes": 214170,
+      "sha256": "0c6226d383cecfa2d0ef3b5cf2a39a5eba743bf26f8ec81e7facf1abfc050e30"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/26368-26623.pbf",
+      "bytes": 224442,
+      "sha256": "f512df0820086d4776487059c68512ab6ec18e6f97ea04ce6fcfa5c05ab8762b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/26624-26879.pbf",
+      "bytes": 226696,
+      "sha256": "d8429fbc54cc4587e68f84ff07f744cba33ea25b2ba48b3dfb055c8a594ff2c1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/26880-27135.pbf",
+      "bytes": 226432,
+      "sha256": "6966548b70d62abef6eb279a93126967b7647c14786b518ec2946884970a51cb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/27136-27391.pbf",
+      "bytes": 226663,
+      "sha256": "3ddb892669f42eb1fc8d9d1f37cc521555ed9adbb0887259f29b9b94b9be3a40"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/27392-27647.pbf",
+      "bytes": 223395,
+      "sha256": "90e6d91f2d4a62838ff5a8df72cf085ed9fcdad09bc645e71fcd18a9d73fc844"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/27648-27903.pbf",
+      "bytes": 217466,
+      "sha256": "f3a178eafe9aecd47f0485f1fb37916c9a517cd1a33b3b746da875b26097ebd0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/27904-28159.pbf",
+      "bytes": 217996,
+      "sha256": "a2d66a750b9c2384a8018926ea89548bce0323207597c27cd9aeb937d911e55c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/2816-3071.pbf",
+      "bytes": 100158,
+      "sha256": "06e1eebf88fcb4fe1db15521933b45da7aa34c495746f0c77a675bdf655a10aa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/28160-28415.pbf",
+      "bytes": 218804,
+      "sha256": "f9a352e0d8a8490958b4bd769e88e80d5eaa062c1d7855d079cb8b9a8fb92b8b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/28416-28671.pbf",
+      "bytes": 219409,
+      "sha256": "05010d0586cb228f77d6eaa6e94d94c74839e860f32839c90383a1168c1d32d6"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/28672-28927.pbf",
+      "bytes": 221337,
+      "sha256": "9f3a47fd46ec2eb70f285fc59b2ac3cad4d1f1d9b484ebca833a8f0ee0ad0eb4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/28928-29183.pbf",
+      "bytes": 222109,
+      "sha256": "417779bba129df32a239529e2ba0d4f1978452c2dfd251e58b9b9fbacc9486f9"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/29184-29439.pbf",
+      "bytes": 222876,
+      "sha256": "5d750992ebb807cbe137629187825b4897708bb1e376a8dfdaacb15c9e90aaee"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/29440-29695.pbf",
+      "bytes": 222497,
+      "sha256": "7639af8a1a26f601fdc886dd8bcc295da94b8a4212cd9e473b3de36e45685674"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/29696-29951.pbf",
+      "bytes": 223304,
+      "sha256": "7fb29a1938a76c7ced28fbad386e1be07168df63a0334f7c6c1e9cf17d59f889"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/29952-30207.pbf",
+      "bytes": 219921,
+      "sha256": "9a6b6b4211d54e92b0aa0ff84b9207827eaeef67197a55b240f94e99d9ac45e0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/30208-30463.pbf",
+      "bytes": 221793,
+      "sha256": "1b65851a66fa018c5adc43639942669b4da8c784b3544795df983d1791087e19"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/30464-30719.pbf",
+      "bytes": 216181,
+      "sha256": "6292dba8d36c42a184e5f81a6e08b366db68366d61b1e8802f71828c4761512e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/3072-3327.pbf",
+      "bytes": 53397,
+      "sha256": "298ba915f76b6eb6a8ccbbb3322253eb03c02c5c3a637a2314e7b62d3a1ae03d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/30720-30975.pbf",
+      "bytes": 222942,
+      "sha256": "1c830011d074356c70e08c8dd1103a3426ffe3d2df4b549911d464737987ae44"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/30976-31231.pbf",
+      "bytes": 222707,
+      "sha256": "cc6abfb4d0b798806fc1db49d0bbda4d47bf5a8e8a02d762325dd1f8d5b3dfa3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/31232-31487.pbf",
+      "bytes": 221240,
+      "sha256": "2d0fc2c8082010248d61f719560ad0f917cda00e3149c1137fc5ed61c30e9b6f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/31488-31743.pbf",
+      "bytes": 222597,
+      "sha256": "410bb24541f36e3e9629d1dca9763ade151663fc8c970c6f84bd1caf85a42fba"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/31744-31999.pbf",
+      "bytes": 224809,
+      "sha256": "708dda39ca8eafcec6ea4e88779edf170c3fa21489f49923eabccce8a1383605"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/32000-32255.pbf",
+      "bytes": 225889,
+      "sha256": "619bed248b5ccb22a0e39603e4653716f9930feac2f131ee215d4995753aa6a3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/32256-32511.pbf",
+      "bytes": 225238,
+      "sha256": "f7ea5b23bbe6a835e7dca2e558fb81e12cab8259c283993678b7fe7c28f6bbdf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/32512-32767.pbf",
+      "bytes": 217141,
+      "sha256": "320204be60ddef1e4b82846fb6a45924c2ee242948b6794734fea66ec4753e2a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/32768-33023.pbf",
+      "bytes": 220793,
+      "sha256": "cb8d23a7b74dac4da86331d3117368c0be82105e8c63dd466020bd5f65fc2f64"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/33024-33279.pbf",
+      "bytes": 222716,
+      "sha256": "65261443508b5f2f0992a976d86b282caba22f147f42c3641e298d596e44157a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/3328-3583.pbf",
+      "bytes": 61337,
+      "sha256": "d90f07b907d1dd397b5cdcd18dc22175e327a1abd763f19498b709b782e098f1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/33280-33535.pbf",
+      "bytes": 220366,
+      "sha256": "b26fe0c069d763b8a7f3bed9cdeb1795dbd44e00e6725af5e833290dd71d799d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/33536-33791.pbf",
+      "bytes": 219171,
+      "sha256": "14753b876c43682d0a2f1123aca43e263935f2d44d65cf0993d6f87d3faa9eff"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/33792-34047.pbf",
+      "bytes": 219316,
+      "sha256": "7b19bc17130b6929f13041f73fd65839a3688af6e80824424834056b91db02aa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/34048-34303.pbf",
+      "bytes": 220222,
+      "sha256": "fb2ec376bb2525f7eef08d25914dc53070f822e968b5e14a1d28a315a5c6b354"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/34304-34559.pbf",
+      "bytes": 221307,
+      "sha256": "73cac18139d1eb1faf9a49043c4a7a0db68f8665960a794ef2dd2e46df7d3228"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/34560-34815.pbf",
+      "bytes": 222465,
+      "sha256": "f4a6bd6879b19a5058eb3f3b537f5966e507c21f26770dc7bd084177daf311be"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/34816-35071.pbf",
+      "bytes": 225624,
+      "sha256": "f72e5a0cb8991ba274ef8ab65dea589dcd7e17416c04aa3e185c51a5f6e073ed"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/35072-35327.pbf",
+      "bytes": 223927,
+      "sha256": "feb35feaf98de4473453be23ad80987f6fa03879abad89a611a65c8dca3e1ad8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/35328-35583.pbf",
+      "bytes": 216521,
+      "sha256": "cec87fbfc45aa0f29db76e9e212ecdf31ce15259d1e86b47c38e410d59235b3d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/35584-35839.pbf",
+      "bytes": 217171,
+      "sha256": "6c8896a5f7541c173565ec633b21118e56f032574a62a0a49d08107bbabf0830"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/3584-3839.pbf",
+      "bytes": 64634,
+      "sha256": "0a47e9386d99058d946aa9e0934c470c32c2dc2071c692f7fa70ea7df82194e8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/35840-36095.pbf",
+      "bytes": 220195,
+      "sha256": "c7d0480ac639c6c87da28a467b55d8902203f0573d875d2a634cf5e42247ac29"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/36096-36351.pbf",
+      "bytes": 224018,
+      "sha256": "12950047feda60a9e25964624d43f29c67f0ca336a6e9da917c5346373a3eb52"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/36352-36607.pbf",
+      "bytes": 222996,
+      "sha256": "074c22ad975b245c8603347207d8be9b2a3a7a7269469aa2672e904426770773"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/36608-36863.pbf",
+      "bytes": 220562,
+      "sha256": "4ed5cc97ba6d15f51ef265d35c0fbd953ff83c0fd6de1de1a8c20afda00fe56f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/36864-37119.pbf",
+      "bytes": 220376,
+      "sha256": "efdea40ca5fa335f68c7678cc1b41bf1a646c92996f99f5db0d8ab4849ee75e8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/37120-37375.pbf",
+      "bytes": 219403,
+      "sha256": "369a3ed3f8997510a3bdb5cc228eaa5d5afdec69e58a9601b211c7d61e3aa4b7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/37376-37631.pbf",
+      "bytes": 226457,
+      "sha256": "779a4962af5115ef719bab0a7d2c3d28c40cde06076b9a0a4b34b04ef4a23e3e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/37632-37887.pbf",
+      "bytes": 226863,
+      "sha256": "f706f095e0a58ef3b8097c91972b3e1b8e93ddddb4f94a7fb401368a3b6a043f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/37888-38143.pbf",
+      "bytes": 225940,
+      "sha256": "7243568ca49022a44f7dbe871824147605d8cd39142e7570ba44633703d270cf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/38144-38399.pbf",
+      "bytes": 210565,
+      "sha256": "fe410add32eada3406894dc38ed45376c7c08c620a26954430aca14f9d62db42"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/3840-4095.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/38400-38655.pbf",
+      "bytes": 212087,
+      "sha256": "2b14d6b5d32ab8f0fbb171c7d6391ec8207a4f9c1a6b0807f586522f30ce9c73"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/38656-38911.pbf",
+      "bytes": 216711,
+      "sha256": "8d170282db8fc0c0fafb2d343f751e871f52aedec8c412838cc88e86b3fa4bc4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/38912-39167.pbf",
+      "bytes": 222765,
+      "sha256": "af3cd0ae200aaf4f68b11f1959a86bf20badcf64126de45e06a12cba0512db13"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/39168-39423.pbf",
+      "bytes": 223850,
+      "sha256": "03d098388b46c199341082aad40f87e6975b6a0bf327a63624f81d048c121d35"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/39424-39679.pbf",
+      "bytes": 220373,
+      "sha256": "3f149ede8a47c472315b327eca5d5931d310dd29541883ae9a4c03fba61fd9fe"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/39680-39935.pbf",
+      "bytes": 223162,
+      "sha256": "7bb88c7e7306fd29656829b10d8412c5222389d1d743d8e233834275d4ac61ef"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/39936-40191.pbf",
+      "bytes": 225615,
+      "sha256": "39a022761a73c1d990a21fb03a5acc60c83073ee94c723bcfab5a60d14fd324b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/40192-40447.pbf",
+      "bytes": 223643,
+      "sha256": "07e55582f2c52409a3c9dd86857e15917098f2b25f8fd7fcc8c16a503a7cba05"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/40448-40703.pbf",
+      "bytes": 221677,
+      "sha256": "1759c0adf8dc7aa358c1825750bcee44862853df36950281e495163df430c8de"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/40704-40959.pbf",
+      "bytes": 205266,
+      "sha256": "38d636efdc30f178ed34bf2718bf4a437067da2727be7d17d2fc76d32f7f9456"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/4096-4351.pbf",
+      "bytes": 133191,
+      "sha256": "50d9d9b1806edcb16b47eae4403374ea2bf6789630eef28cc9f47ca31a86c3b8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/4352-4607.pbf",
+      "bytes": 95232,
+      "sha256": "815e767e616b82e0be75e236d621dd1e233ac637ecf5dfe68c93aeb6912cdbb3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/4608-4863.pbf",
+      "bytes": 138372,
+      "sha256": "38f807a0d2770a1fe39dd686a1954dedf378a3c9de21009ee55651dc70f89353"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/4864-5119.pbf",
+      "bytes": 81064,
+      "sha256": "c8b8cdaf867913318f631f360e012277687d1941705f7f492f1f923ad6fc11a5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/512-767.pbf",
+      "bytes": 103554,
+      "sha256": "e536b1b2e233f09c6a25e3a6d63d219a1c932adf0317236469c11de622fb1f76"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/5120-5375.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/5376-5631.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/5632-5887.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/5888-6143.pbf",
+      "bytes": 47606,
+      "sha256": "b85aa02311e9e8576c9d6cc7d051f96068ebfb3a7fd878c354961970b4a9f66c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/6144-6399.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/6400-6655.pbf",
+      "bytes": 30587,
+      "sha256": "f6ce6ca20e5315d5c50b5e82be824c0d297d461db87307ebb5b3b966c56361c2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/65280-65535.pbf",
+      "bytes": 102795,
+      "sha256": "ff4b435c695e63e9564e1b781c15f0e4dcdc241c50de6eb2504dadf0abc23709"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/6656-6911.pbf",
+      "bytes": 5798,
+      "sha256": "a44cc6b0065a4799aca3b1ab471eb3dfa8205d395125c498cc6a5ec8093c3be3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/6912-7167.pbf",
+      "bytes": 87975,
+      "sha256": "b72a2f962671e0b16c0cc1ecf2a2a8da8c42710d1df9ab0d7e95923646ef7ed3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/7168-7423.pbf",
+      "bytes": 40623,
+      "sha256": "5955e72905919b89c7631a7d6a6770147b49e1eb492c5d03c03583f80f1fcd67"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/7424-7679.pbf",
+      "bytes": 78259,
+      "sha256": "fa19d6eeaccaf83631e25cc0e6c0ca8c57e4020d080900151b888f29fad3470a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/768-1023.pbf",
+      "bytes": 77377,
+      "sha256": "119eee4e127fc615a867f0c6692bbfe167f36b360c64af54589b859ac7d93b40"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/7680-7935.pbf",
+      "bytes": 146196,
+      "sha256": "6cf432ff562f7d90a8d1b3deb5e170ab812212dd2be019f34834d4442e0a0bf1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/7936-8191.pbf",
+      "bytes": 136578,
+      "sha256": "a1d856b51e6f148bcebaf09505c6f0f91513ac0798411ca6a283206c99a90ec3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/8192-8447.pbf",
+      "bytes": 59920,
+      "sha256": "70e10a177a9975745400ef76555548bb60c6b1b28676da49b908159359a0f1b1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/8448-8703.pbf",
+      "bytes": 86668,
+      "sha256": "88af7c3b0c0e19be9fc68cdd406f509295abbccf7d31db8eafbfc441ac9d4c41"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/8704-8959.pbf",
+      "bytes": 45141,
+      "sha256": "f5d2f13d13d7cb9b891b1e7d9d0e0674364d30a63319f6b76125c7168db46a57"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/8960-9215.pbf",
+      "bytes": 19021,
+      "sha256": "74f60d5cbb06afffec64d35698b9b3b92ad754ec431d9efda28c001b5f63dd62"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/9216-9471.pbf",
+      "bytes": 141343,
+      "sha256": "4c8d4f06e94b17686f20f76f730387274376c8e947607fa1e24578deb4640cb8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/9472-9727.pbf",
+      "bytes": 121718,
+      "sha256": "317b52d3504b470222d908d447fd4debebe4260b04dfc5f71b936c9925213d80"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/9728-9983.pbf",
+      "bytes": 39102,
+      "sha256": "5caa69a7d1af3b1a7aa9f29055a8389bad6979e9e4257af9bcecb8b7f2a3fad1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular/9984-10239.pbf",
+      "bytes": 33613,
+      "sha256": "b52768bd548f9695024f37c88bbd9d01c379bb31115fc0a3be276ad7ab7f1d97"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/0-255.pbf",
+      "bytes": 87793,
+      "sha256": "1e3b52d0634e1aa30509a725dfadc71d8eee318a846c8c07490721a6ddf6ab39"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/1024-1279.pbf",
+      "bytes": 139695,
+      "sha256": "97a985c3ec15c00de7e694c46fcf0c6da107b957fa6f9741b906d2e53d124313"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/10240-10495.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/10496-10751.pbf",
+      "bytes": 3843,
+      "sha256": "9b5eae6bc2415e50da7944643aa0d768577c7e8ac2f9bdaf889e398762ab0af2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/10752-11007.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/11008-11263.pbf",
+      "bytes": 3666,
+      "sha256": "fec8e73ec90c2e73d88186ab3038f053bd208a1cc65e7887b7deba38e4648f1a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/11264-11519.pbf",
+      "bytes": 16300,
+      "sha256": "761b77d8473566c4729445c5d32071243d9c1498d8d6973b32e5463de7d5f264"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/11520-11775.pbf",
+      "bytes": 78624,
+      "sha256": "e3727c2fee35bcff750df8ff1481733dc80bfa73f9a10c2510d63d342e74efcb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/11776-12031.pbf",
+      "bytes": 111252,
+      "sha256": "86c0368a689b296683108da8903f00c9e24c7a9634717493b6ae988842477828"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/12032-12287.pbf",
+      "bytes": 179290,
+      "sha256": "f8c8caabeec595cdde5a9bf23074dc19a69b26e96fd719fc5eee4eee4c3ad3ee"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/12288-12543.pbf",
+      "bytes": 159720,
+      "sha256": "59dcda3f49ee124f56f33f4aacc44ee8f4e72cf103ab31e22f5df7e4d253e653"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/1280-1535.pbf",
+      "bytes": 93091,
+      "sha256": "ed743c047c2d8c5ece599b9fce1f728ce566c50406a56cf449a17d8a5b82988a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/1536-1791.pbf",
+      "bytes": 122228,
+      "sha256": "0efd26a3e3e112fe387a48b3b2d7bb2b63934fbc33f8dd570e69ad58f808fec0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/1792-2047.pbf",
+      "bytes": 32113,
+      "sha256": "d35619946d990bd9a903894383638d7c99137803e110f5c71170d00fffcdd8ec"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/19968-20223.pbf",
+      "bytes": 207404,
+      "sha256": "a01f81e26b0a723db71f4855dcf36ee5e87553499c3a0155b987e992fa5079a5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/20224-20479.pbf",
+      "bytes": 226736,
+      "sha256": "17849b395718eebcf8d1942b6c7a31a398dc9b22ff887d7b33e77db880331183"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/2048-2303.pbf",
+      "bytes": 54156,
+      "sha256": "cfd5d92a4ddf9f4fa9a76a73b2768002bf44ab203af32abbf0b55837cb0bd193"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/20480-20735.pbf",
+      "bytes": 227054,
+      "sha256": "ba6b24193ba21a37e5e802ceab137930a426d3deb02c3d2fd6c748c4d38c1c9a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/20736-20991.pbf",
+      "bytes": 216489,
+      "sha256": "bd44521929f97f36e11ab0446bb3b0e5c9ac0e717b507ca6be764d6078ee80ba"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/20992-21247.pbf",
+      "bytes": 215283,
+      "sha256": "9f06d4b0b862a853073dd9942a069902996f3d6b9804f982323eac07480796cd"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/21248-21503.pbf",
+      "bytes": 209926,
+      "sha256": "77aa81326ce8e0850cd5327d1d19a09b1a33a3f17dce54aacece89aab4a7a61d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/21504-21759.pbf",
+      "bytes": 213494,
+      "sha256": "d8288166d19abfd13c695884b502ce90d7b7d1bfe706c3d381ea9d1637286bbb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/21760-22015.pbf",
+      "bytes": 216016,
+      "sha256": "c83a1b4d137e079fc312abc1444e41ecfc20ef32a7b9b48c00e1e665cb80a930"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/22016-22271.pbf",
+      "bytes": 213669,
+      "sha256": "abb7080d452f0285709f1c5b8d25df6c5696b9e7fc6e87cdb6a09d7228a58367"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/22272-22527.pbf",
+      "bytes": 218222,
+      "sha256": "6550c7419c7bdd4b96eb914dc27c78730224b2eedac4463dfcbb971b3c2edd54"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/22528-22783.pbf",
+      "bytes": 221701,
+      "sha256": "644b175ad7c3991a7f01233d451843cd4214d0fcd87965221cc185ba1dd6e853"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/22784-23039.pbf",
+      "bytes": 221863,
+      "sha256": "9b0d2c6a7fa7b8865ef30e44a72a70a318dfede4d09ffc7018cee61586b3a271"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/2304-2559.pbf",
+      "bytes": 106621,
+      "sha256": "1553fb4deadf2ce512d547066fb48fb068915a91e193178a8040f3fe24fb070c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/23040-23295.pbf",
+      "bytes": 222199,
+      "sha256": "563a84f9de3abe9e48f7bd22f2164d6b4e7854f4a172fee59fd7268e6a9c5ca5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/23296-23551.pbf",
+      "bytes": 218136,
+      "sha256": "44ea3b9f45ec1b4f4cfc8755b624c8bc4bfd0071d06bcdb243045faa40a36a20"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/23552-23807.pbf",
+      "bytes": 215341,
+      "sha256": "8c747d8e4270e019350975b270a2a449f2e3273c234ff88b5da6fa90cdab55ea"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/23808-24063.pbf",
+      "bytes": 216606,
+      "sha256": "428d78407443b0c4a3974a80de91bb61e7e1205ce322b652c1a1cf5366be9655"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/24064-24319.pbf",
+      "bytes": 220400,
+      "sha256": "fa6c37674b96b5bbe11c72bb48813630835b7b1208d434c3ccd5f4234e203589"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/24320-24575.pbf",
+      "bytes": 220569,
+      "sha256": "b090491934aadcf79af27405c7cef5f3cc436f673f7d9b8489c4efc56624c7b3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/24576-24831.pbf",
+      "bytes": 224636,
+      "sha256": "1312e7bd7c01344e33769343eff12d64d88377a365ab268b1dc6f6fe0fc89300"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/24832-25087.pbf",
+      "bytes": 225271,
+      "sha256": "375df9a5fb512a64ee58ed1dccdaa608695f9ab694abbd4fc66b219f71f9fb98"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/25088-25343.pbf",
+      "bytes": 223523,
+      "sha256": "8b68af2108c0e9cb15dfff2172d4e8eeb77fd6d55be580b12843be099b41c2b5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/25344-25599.pbf",
+      "bytes": 225712,
+      "sha256": "661fdd14b98f54f962b8a71ca80e76ba952e710f5041397b448ce40ac58d6f17"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/256-511.pbf",
+      "bytes": 146372,
+      "sha256": "82d0fc87683a24e559825da01b372740df6eddea0905398d9ae32aa14f4d51ed"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/2560-2815.pbf",
+      "bytes": 78038,
+      "sha256": "ae6209813bf5359256a54d64f3a6865e1a0912e0ee5a29d02e45e2574c2918df"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/25600-25855.pbf",
+      "bytes": 225973,
+      "sha256": "3860a960e86bcff02fff6c215c1fd93f53fc929b8fa7d05ad000fdbf87e9931e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/25856-26111.pbf",
+      "bytes": 222920,
+      "sha256": "5514d731d503534267f17490e4a4589b88bdc765ba8b5868126155bfec1170c2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/26112-26367.pbf",
+      "bytes": 214170,
+      "sha256": "0c6226d383cecfa2d0ef3b5cf2a39a5eba743bf26f8ec81e7facf1abfc050e30"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/26368-26623.pbf",
+      "bytes": 224442,
+      "sha256": "f512df0820086d4776487059c68512ab6ec18e6f97ea04ce6fcfa5c05ab8762b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/26624-26879.pbf",
+      "bytes": 226696,
+      "sha256": "d8429fbc54cc4587e68f84ff07f744cba33ea25b2ba48b3dfb055c8a594ff2c1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/26880-27135.pbf",
+      "bytes": 226432,
+      "sha256": "6966548b70d62abef6eb279a93126967b7647c14786b518ec2946884970a51cb"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/27136-27391.pbf",
+      "bytes": 226663,
+      "sha256": "3ddb892669f42eb1fc8d9d1f37cc521555ed9adbb0887259f29b9b94b9be3a40"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/27392-27647.pbf",
+      "bytes": 223395,
+      "sha256": "90e6d91f2d4a62838ff5a8df72cf085ed9fcdad09bc645e71fcd18a9d73fc844"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/27648-27903.pbf",
+      "bytes": 217466,
+      "sha256": "f3a178eafe9aecd47f0485f1fb37916c9a517cd1a33b3b746da875b26097ebd0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/27904-28159.pbf",
+      "bytes": 217996,
+      "sha256": "a2d66a750b9c2384a8018926ea89548bce0323207597c27cd9aeb937d911e55c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/2816-3071.pbf",
+      "bytes": 100158,
+      "sha256": "06e1eebf88fcb4fe1db15521933b45da7aa34c495746f0c77a675bdf655a10aa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/28160-28415.pbf",
+      "bytes": 218804,
+      "sha256": "f9a352e0d8a8490958b4bd769e88e80d5eaa062c1d7855d079cb8b9a8fb92b8b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/28416-28671.pbf",
+      "bytes": 219409,
+      "sha256": "05010d0586cb228f77d6eaa6e94d94c74839e860f32839c90383a1168c1d32d6"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/28672-28927.pbf",
+      "bytes": 221337,
+      "sha256": "9f3a47fd46ec2eb70f285fc59b2ac3cad4d1f1d9b484ebca833a8f0ee0ad0eb4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/28928-29183.pbf",
+      "bytes": 222109,
+      "sha256": "417779bba129df32a239529e2ba0d4f1978452c2dfd251e58b9b9fbacc9486f9"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/29184-29439.pbf",
+      "bytes": 222876,
+      "sha256": "5d750992ebb807cbe137629187825b4897708bb1e376a8dfdaacb15c9e90aaee"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/29440-29695.pbf",
+      "bytes": 222497,
+      "sha256": "7639af8a1a26f601fdc886dd8bcc295da94b8a4212cd9e473b3de36e45685674"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/29696-29951.pbf",
+      "bytes": 223304,
+      "sha256": "7fb29a1938a76c7ced28fbad386e1be07168df63a0334f7c6c1e9cf17d59f889"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/29952-30207.pbf",
+      "bytes": 219921,
+      "sha256": "9a6b6b4211d54e92b0aa0ff84b9207827eaeef67197a55b240f94e99d9ac45e0"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/30208-30463.pbf",
+      "bytes": 221793,
+      "sha256": "1b65851a66fa018c5adc43639942669b4da8c784b3544795df983d1791087e19"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/30464-30719.pbf",
+      "bytes": 216181,
+      "sha256": "6292dba8d36c42a184e5f81a6e08b366db68366d61b1e8802f71828c4761512e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/3072-3327.pbf",
+      "bytes": 53397,
+      "sha256": "298ba915f76b6eb6a8ccbbb3322253eb03c02c5c3a637a2314e7b62d3a1ae03d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/30720-30975.pbf",
+      "bytes": 222942,
+      "sha256": "1c830011d074356c70e08c8dd1103a3426ffe3d2df4b549911d464737987ae44"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/30976-31231.pbf",
+      "bytes": 222707,
+      "sha256": "cc6abfb4d0b798806fc1db49d0bbda4d47bf5a8e8a02d762325dd1f8d5b3dfa3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/31232-31487.pbf",
+      "bytes": 221240,
+      "sha256": "2d0fc2c8082010248d61f719560ad0f917cda00e3149c1137fc5ed61c30e9b6f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/31488-31743.pbf",
+      "bytes": 222597,
+      "sha256": "410bb24541f36e3e9629d1dca9763ade151663fc8c970c6f84bd1caf85a42fba"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/31744-31999.pbf",
+      "bytes": 224809,
+      "sha256": "708dda39ca8eafcec6ea4e88779edf170c3fa21489f49923eabccce8a1383605"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/32000-32255.pbf",
+      "bytes": 225889,
+      "sha256": "619bed248b5ccb22a0e39603e4653716f9930feac2f131ee215d4995753aa6a3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/32256-32511.pbf",
+      "bytes": 225238,
+      "sha256": "f7ea5b23bbe6a835e7dca2e558fb81e12cab8259c283993678b7fe7c28f6bbdf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/32512-32767.pbf",
+      "bytes": 217141,
+      "sha256": "320204be60ddef1e4b82846fb6a45924c2ee242948b6794734fea66ec4753e2a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/32768-33023.pbf",
+      "bytes": 220793,
+      "sha256": "cb8d23a7b74dac4da86331d3117368c0be82105e8c63dd466020bd5f65fc2f64"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/33024-33279.pbf",
+      "bytes": 222716,
+      "sha256": "65261443508b5f2f0992a976d86b282caba22f147f42c3641e298d596e44157a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/3328-3583.pbf",
+      "bytes": 61337,
+      "sha256": "d90f07b907d1dd397b5cdcd18dc22175e327a1abd763f19498b709b782e098f1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/33280-33535.pbf",
+      "bytes": 220366,
+      "sha256": "b26fe0c069d763b8a7f3bed9cdeb1795dbd44e00e6725af5e833290dd71d799d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/33536-33791.pbf",
+      "bytes": 219171,
+      "sha256": "14753b876c43682d0a2f1123aca43e263935f2d44d65cf0993d6f87d3faa9eff"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/33792-34047.pbf",
+      "bytes": 219316,
+      "sha256": "7b19bc17130b6929f13041f73fd65839a3688af6e80824424834056b91db02aa"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/34048-34303.pbf",
+      "bytes": 220222,
+      "sha256": "fb2ec376bb2525f7eef08d25914dc53070f822e968b5e14a1d28a315a5c6b354"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/34304-34559.pbf",
+      "bytes": 221307,
+      "sha256": "73cac18139d1eb1faf9a49043c4a7a0db68f8665960a794ef2dd2e46df7d3228"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/34560-34815.pbf",
+      "bytes": 222465,
+      "sha256": "f4a6bd6879b19a5058eb3f3b537f5966e507c21f26770dc7bd084177daf311be"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/34816-35071.pbf",
+      "bytes": 225624,
+      "sha256": "f72e5a0cb8991ba274ef8ab65dea589dcd7e17416c04aa3e185c51a5f6e073ed"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/35072-35327.pbf",
+      "bytes": 223927,
+      "sha256": "feb35feaf98de4473453be23ad80987f6fa03879abad89a611a65c8dca3e1ad8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/35328-35583.pbf",
+      "bytes": 216521,
+      "sha256": "cec87fbfc45aa0f29db76e9e212ecdf31ce15259d1e86b47c38e410d59235b3d"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/35584-35839.pbf",
+      "bytes": 217171,
+      "sha256": "6c8896a5f7541c173565ec633b21118e56f032574a62a0a49d08107bbabf0830"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/3584-3839.pbf",
+      "bytes": 64634,
+      "sha256": "0a47e9386d99058d946aa9e0934c470c32c2dc2071c692f7fa70ea7df82194e8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/35840-36095.pbf",
+      "bytes": 220195,
+      "sha256": "c7d0480ac639c6c87da28a467b55d8902203f0573d875d2a634cf5e42247ac29"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/36096-36351.pbf",
+      "bytes": 224018,
+      "sha256": "12950047feda60a9e25964624d43f29c67f0ca336a6e9da917c5346373a3eb52"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/36352-36607.pbf",
+      "bytes": 222996,
+      "sha256": "074c22ad975b245c8603347207d8be9b2a3a7a7269469aa2672e904426770773"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/36608-36863.pbf",
+      "bytes": 220562,
+      "sha256": "4ed5cc97ba6d15f51ef265d35c0fbd953ff83c0fd6de1de1a8c20afda00fe56f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/36864-37119.pbf",
+      "bytes": 220376,
+      "sha256": "efdea40ca5fa335f68c7678cc1b41bf1a646c92996f99f5db0d8ab4849ee75e8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/37120-37375.pbf",
+      "bytes": 219403,
+      "sha256": "369a3ed3f8997510a3bdb5cc228eaa5d5afdec69e58a9601b211c7d61e3aa4b7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/37376-37631.pbf",
+      "bytes": 226457,
+      "sha256": "779a4962af5115ef719bab0a7d2c3d28c40cde06076b9a0a4b34b04ef4a23e3e"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/37632-37887.pbf",
+      "bytes": 226863,
+      "sha256": "f706f095e0a58ef3b8097c91972b3e1b8e93ddddb4f94a7fb401368a3b6a043f"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/37888-38143.pbf",
+      "bytes": 225940,
+      "sha256": "7243568ca49022a44f7dbe871824147605d8cd39142e7570ba44633703d270cf"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/38144-38399.pbf",
+      "bytes": 210565,
+      "sha256": "fe410add32eada3406894dc38ed45376c7c08c620a26954430aca14f9d62db42"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/3840-4095.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/38400-38655.pbf",
+      "bytes": 212087,
+      "sha256": "2b14d6b5d32ab8f0fbb171c7d6391ec8207a4f9c1a6b0807f586522f30ce9c73"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/38656-38911.pbf",
+      "bytes": 216711,
+      "sha256": "8d170282db8fc0c0fafb2d343f751e871f52aedec8c412838cc88e86b3fa4bc4"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/38912-39167.pbf",
+      "bytes": 222765,
+      "sha256": "af3cd0ae200aaf4f68b11f1959a86bf20badcf64126de45e06a12cba0512db13"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/39168-39423.pbf",
+      "bytes": 223850,
+      "sha256": "03d098388b46c199341082aad40f87e6975b6a0bf327a63624f81d048c121d35"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/39424-39679.pbf",
+      "bytes": 220373,
+      "sha256": "3f149ede8a47c472315b327eca5d5931d310dd29541883ae9a4c03fba61fd9fe"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/39680-39935.pbf",
+      "bytes": 223162,
+      "sha256": "7bb88c7e7306fd29656829b10d8412c5222389d1d743d8e233834275d4ac61ef"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/39936-40191.pbf",
+      "bytes": 225615,
+      "sha256": "39a022761a73c1d990a21fb03a5acc60c83073ee94c723bcfab5a60d14fd324b"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/40192-40447.pbf",
+      "bytes": 223643,
+      "sha256": "07e55582f2c52409a3c9dd86857e15917098f2b25f8fd7fcc8c16a503a7cba05"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/40448-40703.pbf",
+      "bytes": 221677,
+      "sha256": "1759c0adf8dc7aa358c1825750bcee44862853df36950281e495163df430c8de"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/40704-40959.pbf",
+      "bytes": 205266,
+      "sha256": "38d636efdc30f178ed34bf2718bf4a437067da2727be7d17d2fc76d32f7f9456"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/4096-4351.pbf",
+      "bytes": 133191,
+      "sha256": "50d9d9b1806edcb16b47eae4403374ea2bf6789630eef28cc9f47ca31a86c3b8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/4352-4607.pbf",
+      "bytes": 95232,
+      "sha256": "815e767e616b82e0be75e236d621dd1e233ac637ecf5dfe68c93aeb6912cdbb3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/4608-4863.pbf",
+      "bytes": 138372,
+      "sha256": "38f807a0d2770a1fe39dd686a1954dedf378a3c9de21009ee55651dc70f89353"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/4864-5119.pbf",
+      "bytes": 81064,
+      "sha256": "c8b8cdaf867913318f631f360e012277687d1941705f7f492f1f923ad6fc11a5"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/512-767.pbf",
+      "bytes": 106593,
+      "sha256": "15066e661da02754e94c33adaeed92ce3c04a72a4b4496e9e23a768ea2120118"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/5120-5375.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/5376-5631.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/5632-5887.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/5888-6143.pbf",
+      "bytes": 47606,
+      "sha256": "b85aa02311e9e8576c9d6cc7d051f96068ebfb3a7fd878c354961970b4a9f66c"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/6144-6399.pbf",
+      "bytes": 2,
+      "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/6400-6655.pbf",
+      "bytes": 30587,
+      "sha256": "f6ce6ca20e5315d5c50b5e82be824c0d297d461db87307ebb5b3b966c56361c2"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/65280-65535.pbf",
+      "bytes": 102795,
+      "sha256": "ff4b435c695e63e9564e1b781c15f0e4dcdc241c50de6eb2504dadf0abc23709"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/6656-6911.pbf",
+      "bytes": 5871,
+      "sha256": "79c00aa4346d0ff30e4bdd9b863c8dbaa941bcced73748c735f6cf01f0045abc"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/6912-7167.pbf",
+      "bytes": 87975,
+      "sha256": "b72a2f962671e0b16c0cc1ecf2a2a8da8c42710d1df9ab0d7e95923646ef7ed3"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/7168-7423.pbf",
+      "bytes": 40700,
+      "sha256": "8ca62c5ea46b19cd94d44d7e2a48b2c91e1ff2aaaeff950b4724a5d33f5576d1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/7424-7679.pbf",
+      "bytes": 81200,
+      "sha256": "c7e1351a07885ac9b3253d01e8359869d2a795bb7a28565ddbfb6f4bd1ba6431"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/768-1023.pbf",
+      "bytes": 79473,
+      "sha256": "4541193cb8106f1a00efbe1fa207e2ed3398d800b1a9790731427f50637a5735"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/7680-7935.pbf",
+      "bytes": 154416,
+      "sha256": "63b4302aba0995d1dc27f3287e607160525110d6fb8e0fb16cf0f1f2e2180947"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/7936-8191.pbf",
+      "bytes": 134436,
+      "sha256": "cb0658522df05c7edc73b3c10fa7efe1174d15a4954d8fa35c8fd467c42755d7"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/8192-8447.pbf",
+      "bytes": 61527,
+      "sha256": "c456d6e5232d95e33e326663317d4e4213976cfac54d05f65776f4b3a4239417"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/8448-8703.pbf",
+      "bytes": 86849,
+      "sha256": "60dc81e16da16a4e10e94936e65a9b29ea759d88ce0fc4b3e425216b14e9e5db"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/8704-8959.pbf",
+      "bytes": 45095,
+      "sha256": "d2ea0ed198870af230666047065c440c7fff1f0c12bb50237870edca4b14941a"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/8960-9215.pbf",
+      "bytes": 19021,
+      "sha256": "74f60d5cbb06afffec64d35698b9b3b92ad754ec431d9efda28c001b5f63dd62"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/9216-9471.pbf",
+      "bytes": 141343,
+      "sha256": "4c8d4f06e94b17686f20f76f730387274376c8e947607fa1e24578deb4640cb8"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/9472-9727.pbf",
+      "bytes": 121718,
+      "sha256": "317b52d3504b470222d908d447fd4debebe4260b04dfc5f71b936c9925213d80"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/9728-9983.pbf",
+      "bytes": 39102,
+      "sha256": "5caa69a7d1af3b1a7aa9f29055a8389bad6979e9e4257af9bcecb8b7f2a3fad1"
+    },
+    {
+      "asset": "basemap/glyphs/noto_sans_regular_italic/9984-10239.pbf",
+      "bytes": 33613,
+      "sha256": "b52768bd548f9695024f37c88bbd9d01c379bb31115fc0a3be276ad7ab7f1d97"
+    },
+    {
+      "asset": "basemap/licenses/NOTICE.txt",
+      "bytes": 709,
+      "sha256": "34c25f1462a80b3a6fb73b98e9565bbeb0b482e18be2445c5cab83289a7163c3"
+    },
+    {
+      "asset": "basemap/licenses/NotoSans-OFL.txt",
+      "bytes": 4302,
+      "sha256": "788cca515c21cc0870976f29b80e19873c81448caa7fb213c2d37328466516ef"
+    },
+    {
+      "asset": "basemap/sprites/map.json",
+      "bytes": 71,
+      "sha256": "f6f7bb3a46064878cb98ebb7d4da7bbefcfcb2f1b32b96561c4861d19339e025"
+    },
+    {
+      "asset": "basemap/sprites/map.png",
+      "bytes": 191,
+      "sha256": "dfb7a58c2e8741a42e60aa621e76fdb953137054b9ce05a6201a073ed5ec75d9"
+    },
+    {
+      "asset": "basemap/sprites/map@2x.json",
+      "bytes": 71,
+      "sha256": "d7264e80707e5a549a52d0fb5e70c71c2d3501cd4337788e6d98b32645ed91c9"
+    },
+    {
+      "asset": "basemap/sprites/map@2x.png",
+      "bytes": 292,
+      "sha256": "a26c0043b8886b1eed3b3902f90bd9039f7708048297bc3b1e264990b9e187c8"
+    },
+    {
+      "asset": "basemap/styles/dark.json",
+      "bytes": 10632,
+      "sha256": "945f41d1820b6a954b110b44a50a9b497b05fc2cc7b1544ec464ee5b076caf46"
+    },
+    {
+      "asset": "basemap/styles/light.json",
+      "bytes": 10633,
+      "sha256": "878df487a0e1cd26d79ec33c465c3e7dcdc8313d8eb03ba5c8d993792baadfca"
+    }
+  ]
+}

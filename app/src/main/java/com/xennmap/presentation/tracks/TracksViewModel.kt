@@ -65,15 +65,6 @@ class TracksViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
-    init {
-        locationRepository.start()
-    }
-
-    override fun onCleared() {
-        locationRepository.stop()
-        super.onCleared()
-    }
-
     fun startTracking() = trackingController.start()
 
     fun pauseTracking() = trackingController.pause()

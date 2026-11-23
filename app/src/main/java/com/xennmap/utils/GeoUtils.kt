@@ -22,7 +22,7 @@ object GeoUtils {
         val a = sin(dLat / 2) * sin(dLat / 2) +
             cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
             sin(dLon / 2) * sin(dLon / 2)
-        return 2 * EARTH_RADIUS_M * atan2(sqrt(a), sqrt(1 - a))
+        return 2 * EARTH_RADIUS_M * atan2(sqrt(a.coerceIn(0.0,1.0)), sqrt(1 - a.coerceIn(0.0,1.0)))
     }
 
     /** Initial bearing from point 1 to point 2, degrees clockwise from true north [0..360). */

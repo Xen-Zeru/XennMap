@@ -3,5 +3,5 @@
     <string name="app_name">XennMap</string>
     <string name="tagline">GPS guidance for docks and fishing spots</string>
     <string name="navigation_assistance_notice">Navigation assistance only. XennMap does not replace official nautical charts, marine GPS equipment, or professional navigation systems. Always follow official charts, weather advisories, and safe boating practices.</string>
-    <string name="map_attribution">Map data © OpenStreetMap contributors (ODbL), via OpenFreeMap. MapLibre renderer. Liberty/Dark styles: MapTiler/OpenMapTiles and CartoDB contributors. Retained GEBCO 2024 Grid: GEBCO Compilation Group (2024), public domain under GEBCO terms. Retained coastline: geoBoundaries gbOpen PHL ADM0 (CC BY 4.0).</string>
+    <string name="map_attribution">Map data © OpenStreetMap contributors (ODbL). Offline basemap generated with Planetiler and the Shortbread schema. Coastline derived from OpenStreetMap (ODbL). Noto Sans fonts under the SIL Open Font License 1.1. Retained GEBCO 2024 Grid: GEBCO Compilation Group (2024), public domain under GEBCO terms.</string>
 </resources>

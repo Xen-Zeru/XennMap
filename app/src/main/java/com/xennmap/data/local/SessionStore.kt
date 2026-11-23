@@ -1,0 +1,50 @@
+package com.xennmap.data.local
+
+import androidx.room.withTransaction
+import com.xennmap.data.local.entity.SessionEntity
+import com.xennmap.data.local.entity.TrackEntity
+import com.xennmap.domain.model.Track
+import com.xennmap.domain.model.TrackPoint
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Commits each recording mutation together with its recoverable session state. */
+@Singleton
+class SessionStore @Inject constructor(private val db: XennDatabase) {
+    suspend fun load(): SessionEntity = db.sessionDao().load() ?: SessionEntity()
+
+    suspend fun save(session: SessionEntity) {
+        require(session.id == 1) { "Only the singleton session can be saved" }
+        db.sessionDao().save(session)
+    }
+
+    suspend fun createRecording(name: String, session: SessionEntity): SessionEntity = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val trackId = db.trackDao().insertTrack(TrackEntity(name = name, startedAt = now))
+        session.copy(trackId = trackId, recordingPhase = "ACTIVE", segment = 0, updatedAt = now).also {
+            save(it)
+        }
+    }
+
+    suspend fun append(point: TrackPoint, distanceDelta: Double, session: SessionEntity): Track =
+        db.withTransaction {
+            require(session.trackId == point.trackId) { "Point must belong to the session track" }
+            require(distanceDelta.isFinite() && distanceDelta >= 0.0) { "Distance must be finite and nonnegative" }
+            val track = requireNotNull(db.trackDao().byId(point.trackId)) { "Recording track is missing" }
+            check(track.endedAt == 0L) { "Recording track has already ended" }
+            db.trackDao().insertPoint(point.toEntity())
+            val updated = track.copy(
+                pointCount = track.pointCount + 1,
+                distanceMeters = track.distanceMeters + distanceDelta,
+            )
+            db.trackDao().updateTrack(updated)
+            save(session)
+            updated.toDomain()
+        }
+
+    suspend fun finalizeTrack(id: Long, endedAt: Long, session: SessionEntity) = db.withTransaction {
+        val track = requireNotNull(db.trackDao().byId(id)) { "Recording track is missing" }
+        db.trackDao().updateTrack(track.copy(endedAt = endedAt))
+        save(session)
+    }
+}

@@ -20,4 +20,6 @@ data class TrackPoint(
     val bearingDeg: Float = 0f,
     val accuracyMeters: Float = 0f,
     val timestamp: Long,
+    /** Starts a new breadcrumb line after pause, recovery, or a rejected location gap. */
+    val segmentId: Int = 0,
 )

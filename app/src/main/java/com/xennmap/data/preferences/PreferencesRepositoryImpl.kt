@@ -100,6 +100,9 @@ class PreferencesRepositoryImpl @Inject constructor(
         it[Keys.SAVED_PLACES] = layers.savedPlacesVisible
     }
 
+    override suspend fun setDepthLabels(enabled: Boolean) = edit { it[Keys.DEPTH_LABELS] = enabled }
+    override suspend fun setSavedPlacesVisible(enabled: Boolean) = edit { it[Keys.SAVED_PLACES] = enabled }
+
     override suspend fun saveCamera(lat: Double, lng: Double, zoom: Double) = edit {
         it[Keys.CAM_LAT] = lat
         it[Keys.CAM_LNG] = lng

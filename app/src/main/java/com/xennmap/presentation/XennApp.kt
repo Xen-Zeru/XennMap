@@ -1,5 +1,7 @@
 package com.xennmap.presentation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Map
@@ -18,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -52,7 +55,14 @@ private val bottomTabs = listOf(
 )
 
 @Composable
-fun XennApp(navController: NavHostController = rememberNavController()) {
+fun XennApp(
+    navController: NavHostController = rememberNavController(),
+    viewModel: AppViewModel = hiltViewModel(),
+    notificationPermissionGranted: Boolean = true,
+    locationPermissionGranted: Boolean = true,
+    onRequestLocationPermission: () -> Unit = {},
+    onOpenNotificationSettings: () -> Unit = {},
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = bottomTabs.any { it.route == currentRoute }
@@ -82,43 +92,52 @@ fun XennApp(navController: NavHostController = rememberNavController()) {
             }
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = Routes.DASHBOARD,
-            modifier = Modifier.padding(padding),
-        ) {
-            composable(Routes.DASHBOARD) {
-                DashboardScreen(
-                    onOpenMap = { navController.navigateTo(Routes.MAP) },
-                    onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
-                    onOpenTracks = { navController.navigateTo(Routes.TRACKS) },
-                )
-            }
-            composable(Routes.MAP) {
-                MapScreen(
-                    onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
-                    onOpenDashboard = { navController.navigateTo(Routes.DASHBOARD) },
-                    onOpenProfile = { navController.navigateTo(Routes.PROFILE) },
-                )
-            }
-            composable(Routes.LOCATIONS) {
-                LocationsScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
-            }
-            composable(Routes.NAVIGATION) {
-                NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
-            }
-            composable(Routes.TRACKS) {
-                TracksScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
-            }
-            composable(Routes.PROFILE) {
-                ProfileScreen()
-            }
-            composable(Routes.OFFLINE) {
-                // A restored retired destination must not instantiate its screen/viewmodel.
-                LaunchedEffect(Unit) {
-                    navController.navigate(Routes.MAP) {
-                        popUpTo(Routes.OFFLINE) { inclusive = true }
-                        launchSingleTop = true
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            SessionBanner(
+                viewModel = viewModel,
+                notificationPermissionGranted = notificationPermissionGranted,
+                locationPermissionGranted = locationPermissionGranted,
+                onRequestLocationPermission = onRequestLocationPermission,
+                onOpenNotificationSettings = onOpenNotificationSettings,
+            )
+            NavHost(
+                navController = navController,
+                startDestination = Routes.DASHBOARD,
+                modifier = Modifier.weight(1f),
+            ) {
+                composable(Routes.DASHBOARD) {
+                    DashboardScreen(
+                        onOpenMap = { navController.navigateTo(Routes.MAP) },
+                        onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
+                        onOpenTracks = { navController.navigateTo(Routes.TRACKS) },
+                    )
+                }
+                composable(Routes.MAP) {
+                    MapScreen(
+                        onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
+                        onOpenDashboard = { navController.navigateTo(Routes.DASHBOARD) },
+                        onOpenProfile = { navController.navigateTo(Routes.PROFILE) },
+                    )
+                }
+                composable(Routes.LOCATIONS) {
+                    LocationsScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                }
+                composable(Routes.NAVIGATION) {
+                    NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                }
+                composable(Routes.TRACKS) {
+                    TracksScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                }
+                composable(Routes.PROFILE) {
+                    ProfileScreen()
+                }
+                composable(Routes.OFFLINE) {
+                    // A restored retired destination must not instantiate its screen/viewmodel.
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Routes.MAP) {
+                            popUpTo(Routes.OFFLINE) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 }
             }

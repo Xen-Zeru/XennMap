@@ -133,15 +133,6 @@ class NavigationViewModel @Inject constructor(
         }
     }
 
-    init {
-        locationRepository.start()
-    }
-
-    override fun onCleared() {
-        locationRepository.stop()
-        super.onCleared()
-    }
-
     fun setQuery(value: String) {
         query.value = value
     }

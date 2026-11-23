@@ -55,6 +55,7 @@ fun TrackPointEntity.toDomain(): TrackPoint = TrackPoint(
     bearingDeg = bearingDeg,
     accuracyMeters = accuracyMeters,
     timestamp = timestamp,
+    segmentId = segmentId,
 )
 
 fun TrackPoint.toEntity(): TrackPointEntity = TrackPointEntity(
@@ -66,6 +67,7 @@ fun TrackPoint.toEntity(): TrackPointEntity = TrackPointEntity(
     bearingDeg = bearingDeg,
     accuracyMeters = accuracyMeters,
     timestamp = timestamp,
+    segmentId = segmentId,
 )
 
 fun OfflineRegionEntity.toDomain(): OfflineRegion = OfflineRegion(

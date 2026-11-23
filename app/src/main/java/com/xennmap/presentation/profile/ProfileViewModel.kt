@@ -72,7 +72,9 @@ class ProfileViewModel @Inject constructor(
     fun setTrackingInterval(seconds: Int) = launchPref { preferencesRepository.setTrackingInterval(seconds) }
 
     fun setLayers(layers: MapLayers) = launchPref {
-        preferencesRepository.setLayers(FeatureAvailability.visibleLayers(layers))
+        val current = preferencesRepository.settingsState.value.layers
+        if (layers.depthLabelsEnabled != current.depthLabelsEnabled) preferencesRepository.setDepthLabels(layers.depthLabelsEnabled)
+        if (layers.savedPlacesVisible != current.savedPlacesVisible) preferencesRepository.setSavedPlacesVisible(layers.savedPlacesVisible)
     }
 
     fun clearCache() {

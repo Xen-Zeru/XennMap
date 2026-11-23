@@ -16,6 +16,7 @@ enum class NavPhase { IDLE, ACTIVE, PAUSED }
 data class NavigationSessionState(
     val destination: SavedPlace? = null,
     val phase: NavPhase = NavPhase.IDLE,
+    val interrupted: Boolean = false,
 ) {
     val isActive: Boolean get() = phase == NavPhase.ACTIVE
     val isPaused: Boolean get() = phase == NavPhase.PAUSED

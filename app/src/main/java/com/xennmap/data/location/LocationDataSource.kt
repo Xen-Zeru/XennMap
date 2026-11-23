@@ -28,6 +28,7 @@ data class RawFix(
     val bearingDeg: Float?,
     val timestamp: Long,
     val satelliteCount: Int? = null,
+    val elapsedRealtimeNanos: Long = 0,
 )
 
 /**
@@ -57,6 +58,7 @@ class FusedLocationDataSource(context: Context) : LocationDataSource {
         // Some devices/providers throw SecurityException here even with the
         // manifest permission, e.g. when location is toggled off mid-session.
         runCatching { client.requestLocationUpdates(request, callback, Looper.getMainLooper()) }
+            .onSuccess { task -> task.addOnFailureListener { close(it) } }
             .onFailure { close(it) }
         awaitClose { client.removeLocationUpdates(callback) }
     }
@@ -91,10 +93,10 @@ class AospLocationDataSource(private val locationManager: LocationManager) : Loc
                 listener,
                 Looper.getMainLooper(),
             )
-        } catch (_: SecurityException) {
-            // Permission revoked mid-session — the flow simply ends.
-        } catch (_: IllegalArgumentException) {
-            // GPS provider unavailable on this device
+        } catch (error: SecurityException) {
+            close(error)
+        } catch (error: IllegalArgumentException) {
+            close(error)
         }
         awaitClose {
             locationManager.removeUpdates(listener)
@@ -111,6 +113,7 @@ private fun Location.toRawFix(satelliteCount: Int?): RawFix = RawFix(
     bearingDeg = if (hasBearing()) bearing else null,
     timestamp = time,
     satelliteCount = satelliteCount,
+    elapsedRealtimeNanos = elapsedRealtimeNanos,
 )
 
 fun playServicesAvailable(context: Context): Boolean =

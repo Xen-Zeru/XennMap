@@ -1,3 +1,127 @@
+# XennMap v1.0.5
+
+Stable release: **1.0.5 / code 7**, `com.xennmap`, Android 8.0
+(API 26) or later, target API 35. Uses the existing production signing identity.
+Published v1.0.3/v1.0.4 remain unchanged.
+
+## Changes
+
+- Restored usable bundled-map attribution links on the existing map attribution
+  button, including OpenStreetMap contributors and the ODbL license. Credits
+  remain visible offline; opening the linked legal websites requires internet.
+- Limited bundled-map zoom-out to the Philippine overview (approximately 3.6257),
+  retaining closer zoom and panning. Matched the surrounding background to each
+  theme's ocean color while preserving island/land colors beneath existing water
+  geometry. Blue outside the bundled extent is context, not new map coverage.
+- Removed administrative country/province labels with offshore anchors and
+  dashed maritime administrative outlines from both bundled themes, retaining
+  city/town/local place labels, coastlines, roads and ports. The underlying
+  national map dataset is unchanged.
+- Bundled a dated Philippine OpenStreetMap/Shortbread base map (2026-11-07,
+  source zooms 0–14), with local Light/Dark styles, Noto Sans glyphs, sprites and
+  attribution. Maps do not need an initial online visit or an in-app download.
+  Download controls remain absent; custom online styles remain network-dependent.
+- Fixed same-size corrupt bundled maps bypassing size/marker checks. Each process
+  verifies SHA-256 and SQLite/MBTiles structure before MapLibre receives the path.
+  Recovery validates staging before atomic replacement. Storage errors are visible
+  and retryable; partial staging is recovered without deleting app data.
+- Coordinated native map shutdown with recovery. Replacement waits for zero open
+  database descriptors. MapLibre 11.5.1 can retain a connection for the process
+  lifetime: corruption discovered after opening a map can require saving/stopping
+  sessions, force-stopping and reopening XennMap. It is safely refused in-process;
+  hot repair of an in-use database is not promised.
+- Added independent numeric GEBCO depth readings in expanded Current Location and
+  Selected Location, plus optional PAR-restricted scattered map labels (default
+  OFF). Metres, feet and fathoms are supported. Raster, contours and legends remain
+  disabled; Bathymetry stays OFF and “Temporarily unavailable.” Source explanations
+  are consolidated in Profile → About. No standalone GPS-depth banner remains.
+- Added two-point measuring with draggable A/B markers, geographic distance,
+  true bearing, coordinate editing, Swap/Reset/Close, and planned speed in km/h.
+  Duration uses distance / (speed / 3.6): 10 km at 20 km/h is 30 minutes.
+  Floating zoom buttons remain removed; pinch zoom is supported.
+- Added shared foreground-service guidance and recording across app switching
+  and screen locking, with notification controls, independent stopping,
+  Pause/Resume, interrupted-session recovery and segmented tracks. Room v3
+  migrations are additive; no destructive fallback is used.
+- Preserved empty fresh-install Saved Places, genuine saved locations, dock/port
+  categories and markers, editing, straight-line guidance, trip recording and
+  track-deletion confirmation.
+
+## Known issues — read before use
+
+This stable release is published with the following accepted known defect. A stationary Samsung test recorded
+885 m of GPS drift over about 28 minutes, despite positions staying within roughly
+16 m of their median. Background recording, notifications and data preservation
+passed, but distance accuracy did not. The retained 4 m movement policy needs
+focused review; no silent change to recording filters or existing records was made.
+
+## Installation and storage
+
+Download `XennMap-v1.0.5.apk` and its SHA-256 file from the
+GitHub release, verify the checksum and install in place over a compatible
+production-signed XennMap. Package identity and certificate must match. Do not
+uninstall or clear data to work around an incompatible prototype/debug app.
+
+Use the attached `XennMap-v1.0.5.apk.sha256` to verify the final signed APK.
+The preceding candidate measured approximately 576 MiB; the release assets
+provide the final size and checksum.
+The base-map database alone is 563,662,848 bytes / 1,143,439 tiles. Installation
+and private provisioning together use roughly 1.3 GB before system overhead;
+recovery needs another 563,662,848 bytes free while retaining the previous copy.
+See [preparation instructions](tools/basemap/README.md) for reproducible inputs
+and [the verification report](docs/PATCH_1.0.5_VERIFICATION.md) for measured results.
+
+## Limits and verification
+
+Coverage follows the dated Geofabrik Philippine extract inside 110–130°E,
+3–23°N. Surrounding sea does not imply detailed mapped features everywhere in
+that rectangle. Overzoom adds no source detail beyond zoom 14; OSM features,
+including ports/docks, may be absent or outdated. This is not a nautical chart,
+automatic dock-discovery service or safe routing engine. Guidance and measuring
+are straight-line estimates without obstacle, current or stop handling.
+
+GEBCO is estimated charted depth at 15 arc seconds (roughly 450 m), not sonar,
+current tide-corrected depth or under-keel clearance. Bundled numeric coverage is
+4–21.5°N and 116–127°E, with upper bounds excluded. Map labels additionally
+intersect PAGASA PAR, a meteorological region rather than territorial waters;
+complete PAR coverage is not supplied. Source consistency is not real-world
+accuracy or coastline precision. No missing depth data is synthesized.
+
+Scoped JDK 17 builds and Debug/Release lint passed. JVM unit tests are NO-SOURCE.
+Current API 37 production-signed tests include same-size corruption recovery,
+real low-storage Retry, actual copy interruption, fresh offline rendering in
+seven regions/both themes, offline cold restart, depth conversions, measuring,
+saved-place creation, guidance and segmented recording through app switching and
+screen-off movement. The verification report distinguishes these from debug
+instrumentation, historical runs, corrected harness failures and remaining gaps.
+
+The latest November 22 map update passed six Python style regressions,
+Debug/Release builds and lint, plus three Android regression stages for overview
+zoom/gestures/legacy-camera restoration, measurements and numeric depth. Actual
+signed API 37 offline checks include normal/measurement pinch and pan in both
+themes, eight after views and a cold restart. The overview has a continuous ocean
+surround with preserved islands; country/province clutter and maritime outlines
+remain absent. City/local labels, coastlines and roads remain. That earlier presentation update did not rerun broader session suites.
+The November 23 release audit subsequently passed 22 API 37 Debug stages and
+physical Samsung/API 33 upgrade, map/theme/measuring, notification and 15-minute
+locked continuity checks. The physical stationary-distance test failed as noted
+above. The exact final APK additionally passed isolated API 37 signed installation,
+installed-hash matching, cold/same-size corruption recovery, data preservation and
+offline theme smoke checks. API 26 passed 14/21 distinct stages; seven UI/render
+and dependent background-proof checks remain failed/incomplete. API 35 runtime
+was not tested. See the latest report for causes established versus unconfirmed
+and for the final-hash/earlier-physical-build distinction.
+
+Screen-off continuity does not guarantee execution through force-stop, process
+termination, reboot or OEM restrictions. Background location and battery-exemption
+permissions are not requested. Android backup remains enabled under the existing
+policy. The software-rendered API 37 emulator showed red/green Dark-theme label colors
+that differ from the bundled palette; Samsung labels were legible in the physical
+capture. This emulator anomaly needs follow-up. Unplugged Samsung battery restrictions,
+remaining lower-API runtime gaps,
+real satellite acquisition accuracy and at-sea behavior remain unverified. Historical
+missing-track evidence remains unresolved separately. Security hosting is paused.
+
 # XennMap v1.0.4
 
 VersionName `1.0.4`, versionCode `6`, application ID `com.xennmap`. This release

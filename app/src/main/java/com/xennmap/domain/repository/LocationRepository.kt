@@ -12,6 +12,13 @@ interface LocationRepository {
     /** Hot stream of the current GPS situation. */
     val gpsState: StateFlow<GpsState>
 
+    /** Idempotent owner leases, shared by UI and the foreground session. */
+    fun acquire(owner: String)
+    fun release(owner: String)
+
+    /** Re-evaluate permission and provider availability after settings change. */
+    fun refresh()
+
     /** Start producing fixes. Safe to call multiple times (ref-counted). */
     fun start()
 

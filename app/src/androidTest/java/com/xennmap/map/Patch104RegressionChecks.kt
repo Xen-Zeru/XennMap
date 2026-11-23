@@ -11,14 +11,18 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
+import com.xennmap.data.local.SessionStore
 import com.xennmap.data.local.XennDatabase
 import com.xennmap.data.repository.SavedPlaceRepositoryImpl
 import com.xennmap.data.repository.TrackRepositoryImpl
 import com.xennmap.data.tracking.TrackingController
+import com.xennmap.data.session.SessionCoordinator
+import com.xennmap.data.session.RuntimeRecording
 import com.xennmap.domain.model.*
 import com.xennmap.domain.repository.LocationRepository
 import com.xennmap.domain.repository.PreferencesRepository
 import com.xennmap.domain.repository.TrackRepository
+import com.xennmap.domain.usecase.PlanNavigationUseCase
 import com.xennmap.presentation.common.MapCommandBus
 import com.xennmap.presentation.tracks.TracksViewModel
 import com.xennmap.presentation.tracks.TracksScreen
@@ -26,6 +30,7 @@ import com.xennmap.MainActivity
 import com.xennmap.ui.theme.XennTheme
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.channels.Channel
 import java.io.File
 import java.io.IOException
 
@@ -39,7 +44,7 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
         val passed = mutableListOf<String>()
         fun test(name: String, action: () -> Unit) { action(); passed += name }
         fun open() = Room.databaseBuilder(runner.targetContext, XennDatabase::class.java, File(root, "fixture.db").absolutePath)
-            .addMigrations(XennDatabase.MIGRATION_1_2).build()
+            .addMigrations(XennDatabase.MIGRATION_1_2, XennDatabase.MIGRATION_2_3).build()
         try {
             db = open()
             test("emptyAndUserPlacesSurviveReopen") {
@@ -76,18 +81,38 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
             }
             val location = object : LocationRepository {
                 override val gpsState = MutableStateFlow(GpsState())
+                override fun acquire(owner: String) = Unit
+                override fun release(owner: String) = Unit
+                override fun refresh() = Unit
                 override fun start() = Unit
                 override fun stop() = Unit
             }
             val preferences = TestPreferences()
             val controlled = ControlledTracks(tracks)
-            val controller = TrackingController(tracks, location, preferences, scope)
+            lateinit var coordinator: SessionCoordinator
+            lateinit var controller: TrackingController
             lateinit var vm: TracksViewModel
             runner.runOnMainSync {
+                coordinator = SessionCoordinator(runner.targetContext, SessionStore(database), location,
+                    preferences, tracks, PlanNavigationUseCase(), scope)
+                controller = TrackingController(coordinator, scope)
                 vm = TracksViewModel(controlled, controller, location, preferences, MapCommandBus())
                 store.put("tracks", vm)
                 scope.launch { vm.uiState.collect() }
             }
+            // Wait for initialization and the initial fake GPS emission before injecting UI states.
+            // No start/resume commands are sent: this fixture never starts a foreground service.
+            @Suppress("UNCHECKED_CAST")
+            val coordinatorCommands = SessionCoordinator::class.java.getDeclaredField("commands")
+                .apply { isAccessible = true }.get(coordinator) as Channel<suspend () -> Unit>
+            runBlocking {
+                val settled = CompletableDeferred<Unit>()
+                coordinatorCommands.send { settled.complete(Unit); Unit }
+                withTimeout(10_000) { settled.await() }
+            }
+            @Suppress("UNCHECKED_CAST")
+            val fixtureRecording = SessionCoordinator::class.java.getDeclaredField("mutableRecording")
+                .apply { isAccessible = true }.get(coordinator) as MutableStateFlow<RuntimeRecording?>
             fun main(action: () -> Unit) = runner.runOnMainSync(action)
             fun await(predicate: () -> Boolean) {
                 val end = android.os.SystemClock.elapsedRealtime() + 10_000
@@ -147,20 +172,28 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
                 check(vm.uiState.value.message == null)
                 main { vm.dismissDelete() }; await { vm.uiState.value.deleteCandidate == null }
             }
-            test("activeAndPausedRecordingsCannotBeDeleted") {
-                main { controller.start() }
-                await { controller.state.value is TrackingController.State.Recording }
-                val id = (controller.state.value as TrackingController.State.Recording).trackId
+            test("activePausedAndInterruptedRecordingsCannotBeDeleted") {
+                // This checks deletion guards against adapter state, not service lifecycle behavior.
+                val id = runBlocking { tracks.createTrack("Isolated recording guard trip") }
                 val active = runBlocking { tracks.observeTracks().first().first { it.id == id } }
+                main { fixtureRecording.value = RuntimeRecording(id, active.startedAt, false, 0, 0.0) }
+                await { (controller.state.value as? TrackingController.State.Recording)?.trackId == id }
                 val calls = controlled.calls
                 main { vm.requestDelete(active); vm.confirmDelete() }
                 await { vm.uiState.value.message?.contains("Stop recording") == true }
                 check(vm.uiState.value.deleteCandidate == null && controlled.calls == calls)
-                main { controller.pause(); vm.requestDelete(active); vm.confirmDelete() }
+                main { fixtureRecording.value = fixtureRecording.value!!.copy(isPaused = true) }
+                await { (controller.state.value as? TrackingController.State.Recording)?.isPaused == true }
+                main { vm.requestDelete(active); vm.confirmDelete() }
                 check(vm.uiState.value.deleteCandidate == null && controlled.calls == calls)
                 check(runBlocking { tracks.observeTracks().first() }.any { it.id == id })
-                main { controller.stop() }
+                main { fixtureRecording.value = fixtureRecording.value!!.copy(interrupted = true) }
+                await { (controller.state.value as? TrackingController.State.Recording)?.interrupted == true }
+                main { vm.requestDelete(active); vm.confirmDelete() }
+                check(vm.uiState.value.deleteCandidate == null && controlled.calls == calls)
+                main { fixtureRecording.value = null }
                 await { controller.state.value is TrackingController.State.Idle }
+                runBlocking { tracks.finishTrack(id, System.currentTimeMillis(), 0.0, 0) }
             }
             // Render the actual screen with the same isolated DB/VM, not the target app's data.
             val keep = runBlocking { tracks.createTrack("UI keep trip") }
@@ -191,7 +224,10 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
                     when (how) {
                         "Cancel" -> click("Cancel")
                         "Back" -> runner.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-                        else -> tap(8f, 100f)
+                        // Keep the outside-dialog tap inside the app window, below
+                        // system bars/cutouts; API 37 rejects targeted SystemUI taps.
+                        else -> tap(activity.resources.displayMetrics.widthPixels * .1f,
+                            activity.resources.displayMetrics.heightPixels * .2f)
                     }
                     await { vm.uiState.value.deleteCandidate == null && node("Delete track?") == null }
                     check(uiSnapshot() == before)
@@ -239,6 +275,10 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
     private fun node(text: String) = find { it.text?.toString() == text || it.contentDescription?.toString() == text }
     private fun nodeContaining(text: String) = find { it.text?.toString()?.contains(text) == true }
     private fun click(text: String) {
+        // Dialog state can clear before accessibility switches back to the
+        // underlying window, especially on API 26. Wait for that window too.
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000
+        while (node(text) == null && android.os.SystemClock.elapsedRealtime() < deadline) Thread.sleep(50)
         val found = checkNotNull(node(text)) { "Missing UI: $text" }
         val bounds = Rect(); found.getBoundsInScreen(bounds)
         tap(bounds.exactCenterX(), bounds.exactCenterY())

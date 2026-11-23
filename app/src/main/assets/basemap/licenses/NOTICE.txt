@@ -1,0 +1,15 @@
+XennMap offline base map
+OSM extract: 2026-11-07 (SHA-256 d77770941067c133c46ff98c98aed74c746883677c0d02fae6fd94ec0912abfc)
+Coastline: 2026-11-07 (SHA-256 0879db66388099f6e5a39cd0ee67d41d178c37cc70768b1a33dd920889680354)
+Styles and package generated: 2026-11-08
+
+Map data (c) OpenStreetMap contributors, licensed under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Shortbread schema by Geofabrik, released under CC0.
+https://shortbread.geofabrik.de/
+
+Coastline water polygons derived from the same OpenStreetMap extract under ODbL.
+Font data: Noto Sans, Copyright 2012-2025 Google Inc., SIL Open Font License 1.1.
+Fonts packaged by VersaTiles fonts v3.0.0.

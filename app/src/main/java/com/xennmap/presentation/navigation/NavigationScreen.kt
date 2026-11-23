@@ -270,7 +270,7 @@ private fun ActiveSessionCard(
                 Text(
                     when (session.phase) {
                         NavPhase.ACTIVE -> "Active"
-                        NavPhase.PAUSED -> "Paused"
+                        NavPhase.PAUSED -> if (session.interrupted) "Interrupted" else "Paused"
                         NavPhase.IDLE -> ""
                     },
                     style = MaterialTheme.typography.labelMedium,

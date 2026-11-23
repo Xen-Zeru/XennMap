@@ -28,3 +28,6 @@ venv/
 # GEBCO MBTiles (large generated files, not tracked in repo)
 # These are needed locally for APK builds but must not be committed.
 *.mbtiles
+
+# Kotlin compiler session cache
+.kotlin/

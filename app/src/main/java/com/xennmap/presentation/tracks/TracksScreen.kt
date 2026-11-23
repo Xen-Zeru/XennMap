@@ -152,7 +152,7 @@ private fun TrackingControlCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Recording trip", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         StatusChip(
-                            label = if (state.isPaused) "Paused" else "Recording",
+                            label = if (state.interrupted) "Interrupted" else if (state.isPaused) "Paused" else "Recording",
                             tone = if (state.isPaused) StatusTone.WARNING else StatusTone.SAFE,
                         )
                     }

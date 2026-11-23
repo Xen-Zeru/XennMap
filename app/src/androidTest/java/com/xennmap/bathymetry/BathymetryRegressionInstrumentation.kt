@@ -24,6 +24,14 @@ class BathymetryRegressionInstrumentation : Instrumentation() {
     }
 
     override fun onStart() {
+        if (mapStage == "offline-local") { com.xennmap.map.OfflineReadinessChecks(this).run(); return }
+        if (mapStage == "basemap") { com.xennmap.map.BasemapProvisioningChecks(this).run(); return }
+        if (mapStage?.startsWith("background-") == true) { com.xennmap.map.BackgroundSessionChecks(this).run(mapStage!!); return }
+        if (mapStage == "migration-session") { com.xennmap.map.MigrationSessionChecks(this).run(); return }
+        if (mapStage?.startsWith("recording-") == true) { com.xennmap.map.LiveRecordingChecks(this).run(mapStage!!); return }
+        if (mapStage == "depth-layout") { com.xennmap.map.DepthLayoutChecks(this).run(); return }
+        if (mapStage == "measure") { com.xennmap.map.MeasurementChecks(this).run(); return }
+        if (mapStage == "numeric") { com.xennmap.map.NumericDepthChecks(this).run(); return }
         if (mapStage == "patch104") {
             com.xennmap.map.Patch104RegressionChecks(this).run()
             return
