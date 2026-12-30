@@ -127,6 +127,6 @@ class MainActivity : ComponentActivity() {
         (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     private companion object {
-        const val FOREGROUND_UI_OWNER = "foreground-ui"
+        const val FOREGROUND_UI_OWNER = LocationRepository.UI_OWNER
     }
 }

@@ -25,7 +25,7 @@ import com.xennmap.data.local.entity.UserLocationEntity
         UserLocationEntity::class,
         SessionEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class XennDatabase : RoomDatabase() {
@@ -59,6 +59,15 @@ abstract class XennDatabase : RoomDatabase() {
                         updatedAt INTEGER NOT NULL DEFAULT 0
                     )""".trimIndent()
                 )
+            }
+        }
+
+        /** v4: active (pause-free) trip time and a (trackId, timestamp) index for ordered breadcrumb reads. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tracks ADD COLUMN activeMillis INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE session_state ADD COLUMN activeSince INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_track_points_trackId_timestamp ON track_points(trackId, timestamp)")
             }
         }
     }

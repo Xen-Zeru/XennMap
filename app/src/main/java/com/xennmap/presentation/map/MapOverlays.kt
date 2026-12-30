@@ -222,6 +222,8 @@ private fun RoundControlButton(
 @Composable
 fun LocationCard(
     gps: GpsState,
+    heading: Float? = gps.fix?.bearingDeg,
+    compassUnreliable: Boolean = false,
     distanceUnit: DistanceUnit,
     speedUnit: SpeedUnit,
     reading: ChartedDepthState,
@@ -286,7 +288,7 @@ fun LocationCard(
                         }
                         Column {
                             Text(
-                                fix.bearingDeg?.let { GeoUtils.formatBearing(it.toDouble()) } ?: "—",
+                                heading?.let { GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else "" } ?: "—",
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             Text("Heading", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
@@ -557,7 +559,7 @@ fun NavigationCard(
                     }
                     Column {
                         Text(
-                            "${plan.etaMinutes} min",
+                            FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Text("Est. travel time", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
@@ -572,7 +574,7 @@ fun NavigationCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Column {
                         Text(
-                            "${directionArrow(GeoUtils.compassLabel(plan.bearingDeg))} ${GeoUtils.compassLabel(plan.bearingDeg)}",
+                            "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.compassLabel(plan.bearingDeg)}",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.secondary,
                         )
@@ -642,16 +644,6 @@ fun NavigationCard(
     }
 }
 
-private fun directionArrow(label: String): String = when (label) {
-    "N" -> "↑"
-    "NNE", "NE", "ENE" -> "↗"
-    "E" -> "→"
-    "ESE", "SE", "SSE" -> "↘"
-    "S" -> "↓"
-    "SSW", "SW", "WSW" -> "↙"
-    "W", "WNW" -> "←"
-    else -> "↖"
-}
 
 // -------------------------------------------------------------- layers sheet
 

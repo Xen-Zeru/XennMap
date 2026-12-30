@@ -6,9 +6,12 @@ data class NavigationPlan(
     val distanceMeters: Double,
     /** Initial bearing from the current position to the destination, degrees true. */
     val bearingDeg: Double,
-    val etaMinutes: Int,
-    /** Speed used for the ETA estimate, m/s. */
+    /** Minutes to arrival, or null when not closing on the destination. */
+    val etaMinutes: Int?,
+    /** Speed used for the ETA estimate, m/s (velocity made good, or the assumed speed). */
     val speedUsedMps: Float,
+    /** True when the ETA uses the assumed cruising speed because the boat is stopped. */
+    val etaAssumed: Boolean = false,
 )
 
 enum class NavPhase { IDLE, ACTIVE, PAUSED }

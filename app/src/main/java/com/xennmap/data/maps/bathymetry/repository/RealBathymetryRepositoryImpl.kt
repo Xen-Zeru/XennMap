@@ -88,13 +88,14 @@ class RealBathymetryRepositoryImpl @Inject constructor(
 
     /**
      * Get chart-model depth at position from real GEBCO binary grid.
-     * Returns depth in meters or null for land/no-data/no-coverage.
+     * Returns positive water depth in meters (GEBCO elevation is negative under water)
+     * or null for land/no-data/no-coverage.
      * NO synthetic fallback.
      */
     override suspend fun depthAt(latitude: Double, longitude: Double): Double? = withContext(Dispatchers.Default) {
         val result = binaryGridReader.depthAt(latitude, longitude)
         when (result) {
-            is DataDepthResult.Success -> result.meters
+            is DataDepthResult.Success -> -result.meters
             is DataDepthResult.Land -> null
             is DataDepthResult.NoData, is DataDepthResult.NoCoverage, is DataDepthResult.Error -> null
         }

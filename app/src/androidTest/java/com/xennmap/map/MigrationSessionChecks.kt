@@ -93,6 +93,14 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
             db.beginTransaction()
             try {
                 db.execSQL("DROP TABLE session_state")
+                // v4 added tracks.activeMillis: rebuild tracks with only the legacy columns.
+                db.execSQL("""CREATE TABLE new_tracks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, startedAt INTEGER NOT NULL,
+                    endedAt INTEGER NOT NULL, pointCount INTEGER NOT NULL, distanceMeters REAL NOT NULL
+                )""".trimIndent())
+                db.execSQL("INSERT INTO new_tracks SELECT id,name,startedAt,endedAt,pointCount,distanceMeters FROM tracks")
+                db.execSQL("DROP TABLE tracks")
+                db.execSQL("ALTER TABLE new_tracks RENAME TO tracks")
                 db.execSQL("ALTER TABLE track_points RENAME TO old_track_points")
                 db.execSQL("""CREATE TABLE track_points (
                     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, trackId INTEGER NOT NULL,
@@ -151,7 +159,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
             trackId = 41, recordingPhase = "INTERRUPTED", segment = 2, ownerToken = "old-process", updatedAt = 4321,
         )
         current(context).use { db ->
-            check(db.openHelper.writableDatabase.version == 3)
+            check(db.openHelper.writableDatabase.version == 4)
             check(SessionStore(db).load() == SessionEntity())
             check(snapshot(context, legacyColumns = version == 1) == before)
             check(db.trackDao().points(41).map { it.segmentId } == listOf(0, 0))
@@ -165,7 +173,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
         }
         check(preferenceFile.readBytes().contentEquals(preferenceBytes))
         check(withPreferences(preferenceFile) { it.data.first().asMap() } == settings)
-        log("v$version→v3 and reopen preserve all legacy rows, point values, and isolated DataStore bytes/values")
+        log("v$version→v4 and reopen preserve all legacy rows, point values, and isolated DataStore bytes/values")
     }
 
     /** The production Context delegate caches one instance globally, so each fixture owns its factory and scope. */
@@ -188,6 +196,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
             listOf("tracks", "track_points", "saved_places", "offline_regions", "user_locations").associateWith { table ->
                 val columns = when (table) {
                     "track_points" -> "id,trackId,latitude,longitude,speedMps,bearingDeg,accuracyMeters,timestamp"
+                    "tracks" -> "id,name,startedAt,endedAt,pointCount,distanceMeters"
                     "saved_places" -> if (legacyColumns || db.version == 1) "id,name,latitude,longitude,category,note,isFavorite,createdAt,updatedAt" else "*"
                     else -> "*"
                 }

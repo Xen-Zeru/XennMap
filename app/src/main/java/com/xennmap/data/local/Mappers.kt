@@ -44,6 +44,7 @@ fun TrackEntity.toDomain(): Track = Track(
     endedAt = endedAt,
     pointCount = pointCount,
     distanceMeters = distanceMeters,
+    activeMillis = activeMillis,
 )
 
 fun TrackPointEntity.toDomain(): TrackPoint = TrackPoint(

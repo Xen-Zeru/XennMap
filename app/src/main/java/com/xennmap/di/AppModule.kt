@@ -25,7 +25,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): XennDatabase =
         Room.databaseBuilder(context, XennDatabase::class.java, "xennmap.db")
-            .addMigrations(XennDatabase.MIGRATION_1_2, XennDatabase.MIGRATION_2_3)
+            .addMigrations(XennDatabase.MIGRATION_1_2, XennDatabase.MIGRATION_2_3, XennDatabase.MIGRATION_3_4)
             .build()
 
     @Provides

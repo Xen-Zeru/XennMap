@@ -20,7 +20,7 @@ import com.xennmap.domain.repository.LocationRepository
 import com.xennmap.domain.repository.PreferencesRepository
 import com.xennmap.domain.repository.TrackRepository
 import com.xennmap.domain.usecase.PlanNavigationUseCase
-import com.xennmap.utils.GeoUtils
+import com.xennmap.domain.usecase.TrackPointFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +80,7 @@ class SessionCoordinator @Inject constructor(
     private var recordingAdmissionNanos = 0L
     private var recordingAdmissionTimestamp = 0L
     private var gapPending = false
+    private val trackFilter = TrackPointFilter()
     @Volatile private var service: SessionForegroundService? = null
     private var serviceRequested = false
     @Volatile private var appVisible = false
@@ -203,8 +204,10 @@ class SessionCoordinator @Inject constructor(
                     lastPoint = null; gapPending = false; ensureService()
                 }
                 SessionCommand.STOP_RECORDING -> session.trackId?.let { id ->
-                    val next = stamped(session.copy(trackId = null, recordingPhase = IDLE, segment = 0))
-                    store.finalizeTrack(id, System.currentTimeMillis(), next)
+                    val now = System.currentTimeMillis()
+                    val change = ActiveTime.transition(session, session.copy(trackId = null, recordingPhase = IDLE, segment = 0), now)
+                    val next = stamped(change.next)
+                    store.finalizeTrack(id, now, next, change.bankMillis)
                     session = next; track = null; lastPoint = null; gapPending = false
                 }
                 else -> Unit
@@ -253,16 +256,20 @@ class SessionCoordinator @Inject constructor(
             // This runtime interruption is safe even when the database is unavailable.
             // Derive the checkpoint from the last committed session so destination,
             // track identity, segment and already committed recording totals survive.
-            val interrupted = stamped(session.copy(ownerToken = null,
+            val change = ActiveTime.transition(session, session.copy(ownerToken = null,
                 guidancePhase = if (session.guidancePhase != IDLE) INTERRUPTED else IDLE,
-                recordingPhase = if (session.recordingPhase != IDLE) INTERRUPTED else IDLE))
+                recordingPhase = if (session.recordingPhase != IDLE) INTERRUPTED else IDLE), System.currentTimeMillis())
+            val interrupted = stamped(change.next)
+            val bankTrack = change.bankTrackId
             session = interrupted
             lastPoint = null
             try {
                 withContext(NonCancellable + Dispatchers.Main.immediate) { owner.finishSessionService() }
             } catch (_: Exception) { /* finishSessionService always attempts stopSelf. */ }
             if (error is CancellationException) throw error
-            try { store.save(interrupted)
+            try {
+                if (bankTrack != null && change.bankMillis > 0) store.saveBanking(interrupted, bankTrack, change.bankMillis)
+                else store.save(interrupted)
             } catch (checkpointError: CancellationException) { throw checkpointError
             } catch (_: Exception) { /* Retain the last good durable data and show runtime interruption. */ }
             throw error // The actor publishes interruption plus the original failure.
@@ -301,9 +308,12 @@ class SessionCoordinator @Inject constructor(
         track = session.trackId?.let { id -> tracks.observeTracks().first().firstOrNull { it.id == id && it.endedAt == 0L } }
         if (session.trackId != null && track == null) session = session.copy(trackId = null, recordingPhase = IDLE)
         if (hasSessions()) {
+            // After process death the last durable write (each breadcrumb stamps it) is the
+            // best estimate of when recording actually stopped.
+            val lastAlive = session.updatedAt.takeIf { it >= session.activeSince && it > 0 } ?: System.currentTimeMillis()
             persist(session.copy(ownerToken = null,
                 guidancePhase = if (session.guidancePhase != IDLE) INTERRUPTED else IDLE,
-                recordingPhase = if (session.recordingPhase != IDLE) INTERRUPTED else IDLE))
+                recordingPhase = if (session.recordingPhase != IDLE) INTERRUPTED else IDLE), now = lastAlive)
         }
         publish()
     }
@@ -323,7 +333,16 @@ class SessionCoordinator @Inject constructor(
         }
     }
 
-    private suspend fun persist(next: SessionEntity) { val stamped = stamped(next); store.save(stamped); session = stamped }
+    private suspend fun persist(next: SessionEntity, now: Long = System.currentTimeMillis()) {
+        val change = ActiveTime.transition(session, next, now)
+        val stamped = stamped(change.next)
+        val bankTrack = change.bankTrackId
+        if (bankTrack != null && change.bankMillis > 0) {
+            val updated = store.saveBanking(stamped, bankTrack, change.bankMillis)
+            if (updated != null && updated.id == stamped.trackId) track = updated
+        } else store.save(stamped)
+        session = stamped
+    }
     private fun stamped(next: SessionEntity) = next.copy(updatedAt = System.currentTimeMillis(),
         ownerToken = if (next.guidancePhase == IDLE && next.recordingPhase == IDLE) null else next.ownerToken)
     private fun hasSessions() = session.guidancePhase != IDLE || session.recordingPhase != IDLE
@@ -339,7 +358,7 @@ class SessionCoordinator @Inject constructor(
             interrupted = session.guidancePhase == INTERRUPTED)
         mutableRecording.value = session.trackId?.let { id -> RuntimeRecording(id, track?.startedAt ?: session.updatedAt,
             session.recordingPhase != ACTIVE, track?.pointCount ?: 0, track?.distanceMeters ?: 0.0,
-            session.recordingPhase == INTERRUPTED) }
+            session.recordingPhase == INTERRUPTED, track?.activeMillis ?: 0, session.activeSince) }
         val active = session.guidancePhase == ACTIVE || session.recordingPhase == ACTIVE
         if (service != null && active) locations.acquire(LOCATION_OWNER) else locations.release(LOCATION_OWNER)
         val gps = locations.gpsState.value
@@ -399,19 +418,23 @@ class SessionCoordinator @Inject constructor(
             if (lastFreshFixTimestamp > 0 && fixGap > maximumGap) gapPending = true
             lastFreshFixTimestamp = fix.timestamp
             lastFreshFixNanos = fix.elapsedRealtimeNanos
-            var previous = lastPoint
-            if (gapPending) { previous = null }
+            // A confirmed gap never bridges distance: the next fix starts a new segment.
+            val previous = if (gapPending) null else lastPoint
             val sincePoint = if (fix.elapsedRealtimeNanos > 0 && lastPointNanos > 0)
                 (fix.elapsedRealtimeNanos - lastPointNanos) / 1_000_000 else fix.timestamp - (previous?.timestamp ?: 0)
-            val intervalOk = previous == null || sincePoint >= interval
-            val distance = previous?.let { GeoUtils.distanceMeters(it.latitude, it.longitude, fix.latitude, fix.longitude) } ?: 0.0
-            if (intervalOk && (previous == null || distance >= 4.0)) {
-                val next = stamped(session.copy(segment = session.segment + if (gapPending) 1 else 0))
+            val decision = trackFilter.evaluate(
+                previous?.let { TrackPointFilter.Sample(it.latitude, it.longitude, it.accuracyMeters) },
+                TrackPointFilter.Sample(fix.latitude, fix.longitude, fix.accuracyMeters),
+                sincePoint, interval,
+            )
+            if (decision is TrackPointFilter.Decision.Accept) {
+                val newSegment = gapPending || decision.newSegment
+                val next = stamped(session.copy(segment = session.segment + if (newSegment) 1 else 0))
                 val id = next.trackId ?: return
                 val point = TrackPoint(trackId = id, latitude = fix.latitude, longitude = fix.longitude,
                     speedMps = fix.speedMps, bearingDeg = fix.bearingDeg ?: 0f, accuracyMeters = fix.accuracyMeters,
                     timestamp = fix.timestamp, segmentId = next.segment)
-                track = store.append(point, distance, next)
+                track = store.append(point, decision.distanceDelta, next)
                 session = next; lastPoint = point; lastPointNanos = fix.elapsedRealtimeNanos; gapPending = false
             }
         }

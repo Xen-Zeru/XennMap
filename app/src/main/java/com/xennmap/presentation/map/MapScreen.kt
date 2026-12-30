@@ -231,6 +231,7 @@ private fun MapScreenContent(
                 places = ui.places,
                 selectedPlaceId = ui.selectedPlace?.id,
                 fix = ui.gps.fix,
+                heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
                 trackPoints = trackPoints,
                 navDestination = ui.navState.destination,
                 navActive = ui.navState.isActive,
@@ -351,6 +352,8 @@ private fun MapScreenContent(
             } else if(!measurement.active) {
                 LocationCard(
                     gps = ui.gps,
+                    heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    compassUnreliable = ui.compass?.unreliable == true,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,
                     reading = gpsDepthReading,

@@ -107,6 +107,7 @@ fun NavigationScreen(
             ActiveSessionCard(
                 viewModel = vm,
                 destinationDepth = sessionDepth,
+                depthUnit = ui.settings.depthUnit,
                 isNotify = session.destination?.let { dest -> notifyIds.contains(dest.id) } == true,
                 onGoToMap = onGoToMap,
             )
@@ -134,6 +135,7 @@ fun NavigationScreen(
                         preview = if (ui.selected?.id == place.id) ui.preview else null,
                         depthMeters = if (ui.selected?.id == place.id) selectedDepth else null,
                         distanceUnit = ui.settings.distanceUnit,
+                        depthUnit = ui.settings.depthUnit,
                         isNotify = place.id in notifyIds,
                         onToggleNotify = { vm.toggleNotify(place) },
                         onSelect = { vm.select(place) },
@@ -154,6 +156,7 @@ private fun DestinationCard(
     selected: Boolean,
     preview: com.xennmap.domain.model.NavigationPlan?,
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
+    depthUnit: com.xennmap.domain.model.DepthUnit = com.xennmap.domain.model.DepthUnit.METERS,
     depthMeters: Double?,
     isNotify: Boolean,
     onToggleNotify: () -> Unit,
@@ -198,7 +201,7 @@ private fun DestinationCard(
                 if (preview != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         InfoCell(FormatUtils.distance(preview.distanceMeters, distanceUnit), "Distance")
-                        InfoCell("${preview.etaMinutes} min", "Est. time")
+                        InfoCell(FormatUtils.eta(preview.etaMinutes, preview.etaAssumed), "Est. time")
                         InfoCell(GeoUtils.formatBearing(preview.bearingDeg), "Bearing")
                     }
                 } else {
@@ -211,7 +214,7 @@ private fun DestinationCard(
                 if (FeatureAvailability.bathymetryControlsEnabled) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = depthMeters?.let { "Charted Depth: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
+                        text = depthMeters?.let { "Charted Depth: ${FormatUtils.depth(it, depthUnit)} (chart)" }
                             ?: "Charted Depth: unavailable (no chart data)",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (depthMeters != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
@@ -244,6 +247,7 @@ private fun DestinationCard(
 private fun ActiveSessionCard(
     viewModel: NavigationViewModel,
     destinationDepth: Double?,
+    depthUnit: com.xennmap.domain.model.DepthUnit,
     isNotify: Boolean,
     onGoToMap: () -> Unit,
 ) {
@@ -280,7 +284,7 @@ private fun ActiveSessionCard(
             Spacer(Modifier.height(6.dp))
             if (FeatureAvailability.bathymetryControlsEnabled) {
                 Text(
-                    text = destinationDepth?.let { "Charted Depth at destination: ${FormatUtils.depth(it, com.xennmap.domain.model.DepthUnit.METERS)} (chart)" }
+                    text = destinationDepth?.let { "Charted Depth at destination: ${FormatUtils.depth(it, depthUnit)} (chart)" }
                         ?: "Charted Depth at destination: unavailable (no chart data)",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (destinationDepth != null) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,

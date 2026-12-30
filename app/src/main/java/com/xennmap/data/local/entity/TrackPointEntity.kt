@@ -16,7 +16,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         )
     ],
-    indices = [Index("trackId")],
+    indices = [Index("trackId"), Index(value = ["trackId", "timestamp"])],
 )
 data class TrackPointEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

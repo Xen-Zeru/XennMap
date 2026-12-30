@@ -14,7 +14,7 @@ object FormatUtils {
 
     fun distance(meters: Double, unit: DistanceUnit): String = when (unit) {
         DistanceUnit.KILOMETERS ->
-            if (meters >= 1000) String.format(Locale.US, "%.1f km", meters / 1000)
+            if (meters >= 999.5) String.format(Locale.US, "%.1f km", meters / 1000)
             else "${meters.roundToInt()} m"
         DistanceUnit.NAUTICAL_MILES -> {
             val nmi = meters / METERS_PER_NAUTICAL_MILE
@@ -56,10 +56,22 @@ object FormatUtils {
         }
     }
 
-    fun etaMinutes(distanceMeters: Double, speedMps: Float): Int {
-        val effectiveSpeed = if (speedMps > 0.5f) speedMps.toDouble() else 8.0 / MPS_TO_KNOTS
-        return (distanceMeters / effectiveSpeed / 60).roundToInt().coerceAtLeast(0)
+    /** "45 min", "7 h 10 min", "2 d 3 h"; "—" when unknown (not approaching). */
+    fun eta(minutes: Int?): String {
+        if (minutes == null || minutes < 0) return "—"
+        val days = minutes / 1440
+        val hours = (minutes % 1440) / 60
+        val mins = minutes % 60
+        return when {
+            days > 0 -> "$days d $hours h"
+            hours > 0 -> if (mins > 0) "$hours h $mins min" else "$hours h"
+            else -> "$minutes min"
+        }
     }
+
+    /** ETA with an explicit marker when it is based on an assumed speed. */
+    fun eta(minutes: Int?, assumed: Boolean): String =
+        if (assumed && minutes != null) "~${eta(minutes)} @8 kn" else eta(minutes)
 
     fun bytes(bytes: Long): String = when {
         bytes >= 1_000_000_000 -> String.format(Locale.US, "%.1f GB", bytes / 1_000_000_000.0)

@@ -3,6 +3,7 @@ package com.xennmap.data.location
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.location.LocationManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
@@ -10,10 +11,12 @@ import androidx.core.location.LocationManagerCompat
 import com.xennmap.data.local.dao.UserLocationDao
 import com.xennmap.data.local.entity.UserLocationEntity
 import com.xennmap.di.ApplicationScope
+import com.xennmap.domain.model.CompassHeading
 import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.GpsSignalState
 import com.xennmap.domain.model.GpsState
 import com.xennmap.domain.repository.LocationRepository
+import com.xennmap.domain.usecase.CompassMath
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,9 +54,18 @@ class LocationRepositoryImpl @Inject constructor(
     private var lastHistoryWrite = 0L
     private var lastFixNanos = 0L
     private var lastFixTimestamp = 0L
+    private val mutableHeading = MutableStateFlow<CompassHeading?>(null)
+    override val compassHeading: StateFlow<CompassHeading?> = mutableHeading.asStateFlow()
+    private var compassJob: Job? = null
+    /** Play Services availability does not change while the process runs; the lookup is a binder call. */
+    private val fusedAvailable: Boolean by lazy { playServicesAvailable(context) }
+    private var declinationKey: Pair<Int, Int>? = null
+    private var declinationDeg = 0.0
 
-    override fun acquire(owner: String) { synchronized(owners) { owners.add(owner) }; refresh() }
-    override fun release(owner: String) { synchronized(owners) { owners.remove(owner) }; refresh() }
+    // Leases are idempotent: re-acquiring an existing owner (done on every session publish)
+    // must not schedule another engine evaluation.
+    override fun acquire(owner: String) { if (synchronized(owners) { owners.add(owner) }) refresh() }
+    override fun release(owner: String) { if (synchronized(owners) { owners.remove(owner) }) refresh() }
     override fun start() { synchronized(owners) { legacyConsumers++ }; refresh() }
     override fun stop() { synchronized(owners) { legacyConsumers = (legacyConsumers - 1).coerceAtLeast(0) }; refresh() }
     private fun wanted() = synchronized(owners) { owners.isNotEmpty() || legacyConsumers > 0 }
@@ -61,6 +73,7 @@ class LocationRepositoryImpl @Inject constructor(
     override fun refresh() {
         scope.launch {
             engineMutex.withLock {
+                updateCompass()
                 if (!wanted()) {
                     monitorJob?.cancel(); monitorJob = null
                     collectJob?.cancelAndJoin(); collectJob = null
@@ -79,7 +92,6 @@ class LocationRepositoryImpl @Inject constructor(
                 }
                 val permitted = hasPermission()
                 val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                val fusedAvailable = playServicesAvailable(context)
                 val enabled = LocationManagerCompat.isLocationEnabled(manager) && (fusedAvailable ||
                     runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false))
                 if (!permitted || !enabled) {
@@ -95,17 +107,7 @@ class LocationRepositoryImpl @Inject constructor(
                 collectJob = scope.launch {
                     try {
                         supervisorScope {
-                            val compass = launch {
-                                try {
-                                    compassDataSource.headings().collect { heading ->
-                                        mutableGps.update { state ->
-                                            val fix = state.fix ?: return@update state
-                                            if (fix.speedMps >= 0.6f) state else state.copy(fix = fix.copy(bearingDeg = heading))
-                                        }
-                                    }
-                                } catch (error: CancellationException) { throw error } catch (_: Exception) { /* GPS still works. */ }
-                            }
-                            try { source.fixes().collect { onRawFix(it) } } finally { compass.cancel() }
+                            source.fixes().collect { onRawFix(it) }
                         }
                         invalidateFix { it.copy(fix = null, signal = GpsSignalState.NO_FIX,
                             isStarted = false, error = "Location provider stopped; retrying") }
@@ -117,6 +119,47 @@ class LocationRepositoryImpl @Inject constructor(
                 }
             }
         }
+    }
+
+    /** The compass runs only while the UI is visible and the engine is wanted. */
+    private fun updateCompass() {
+        val visible = synchronized(owners) { LocationRepository.UI_OWNER in owners }
+        if (!visible) {
+            compassJob?.cancel(); compassJob = null
+            mutableHeading.value = null
+            return
+        }
+        if (compassJob?.isActive == true) return
+        compassJob = scope.launch {
+            val smoother = CompassMath.Smoother()
+            var lastPublished = 0L
+            try {
+                compassDataSource.headings().collect { sample ->
+                    val trueDeg = CompassMath.magneticToTrue(sample.magneticDeg.toDouble(), declination(mutableGps.value.fix))
+                    val smooth = smoother.update(trueDeg, sample.timestampMillis)
+                    val current = mutableHeading.value
+                    val reliabilityChanged = current?.unreliable != sample.unreliable
+                    if (sample.timestampMillis - lastPublished >= HEADING_MIN_INTERVAL_MS &&
+                        (reliabilityChanged || CompassMath.shouldPublish(current?.trueDeg?.toDouble(), smooth))) {
+                        lastPublished = sample.timestampMillis
+                        mutableHeading.value = CompassHeading(smooth.toFloat(), sample.unreliable)
+                    }
+                }
+            } catch (error: CancellationException) { throw error } catch (_: Exception) { /* GPS still works. */ }
+        }
+    }
+
+    /** Magnetic declination at the last fix (≈1–2.5° E in the Philippines), cached per 1° cell. */
+    private fun declination(fix: GpsFix?): Double {
+        fix ?: return declinationDeg
+        val key = fix.latitude.toInt() to fix.longitude.toInt()
+        if (key != declinationKey) {
+            declinationKey = key
+            declinationDeg = runCatching {
+                GeomagneticField(fix.latitude.toFloat(), fix.longitude.toFloat(), 0f, System.currentTimeMillis()).declination.toDouble()
+            }.getOrDefault(0.0)
+        }
+        return declinationDeg
     }
 
     /** Increment in the same CAS update that clears the fix; never reset on restart.
@@ -161,5 +204,9 @@ class LocationRepositoryImpl @Inject constructor(
         val age = if (elapsedRealtimeNanos > 0) (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000
             else System.currentTimeMillis() - timestamp
         return age in 0..15_000
+    }
+
+    private companion object {
+        const val HEADING_MIN_INTERVAL_MS = 250L
     }
 }

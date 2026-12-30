@@ -69,6 +69,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // android.* stubs (e.g. Log) return defaults instead of throwing in JVM tests.
+        unitTests.isReturnDefaultValues = true
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -132,6 +136,9 @@ dependencies {
 
     // Map (offline-capable, OpenStreetMap-based; no Google Maps tiles dependency)
     implementation(libs.maplibre.sdk)
+
+    // JVM unit tests for navigation math (no device needed): ./gradlew testDebugUnitTest
+    testImplementation(libs.junit)
 }
 
 // Large MBTiles remain ignored. Fail clearly on a fresh clone until the existing package is prepared.

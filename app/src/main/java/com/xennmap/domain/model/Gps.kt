@@ -14,6 +14,23 @@ data class GpsFix(
     val elapsedRealtimeNanos: Long = 0,
 )
 
+/** Below this speed over ground, GPS course is noise and the compass is used instead. */
+const val MOVING_SPEED_MPS = 0.5f
+
+/** Smoothed device-compass heading, already corrected to true north. */
+data class CompassHeading(
+    val trueDeg: Float,
+    /** Magnetometer needs calibration (figure-eight) or is disturbed by nearby metal/engine. */
+    val unreliable: Boolean = false,
+)
+
+/**
+ * The heading to show for the vessel: GPS course over ground while moving,
+ * otherwise the compass (which shows where the bow/phone points).
+ */
+fun displayHeading(fix: GpsFix?, compass: CompassHeading?): Float? =
+    fix?.bearingDeg?.takeIf { fix.speedMps >= MOVING_SPEED_MPS } ?: compass?.trueDeg
+
 enum class GpsSignalState(val label: String) {
     NO_FIX("No Signal"),
     ACQUIRING("Searching"),

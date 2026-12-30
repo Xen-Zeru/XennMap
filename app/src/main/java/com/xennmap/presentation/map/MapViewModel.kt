@@ -118,6 +118,8 @@ class MapViewModel @Inject constructor(
     data class UiState(
         val settings: AppSettings = AppSettings(),
         val gps: GpsState = GpsState(),
+        /** Smoothed true compass heading (only while the UI is visible). */
+        val compass: com.xennmap.domain.model.CompassHeading? = null,
         val places: List<SavedPlace> = emptyList(),
         val selectedPlace: SavedPlace? = null,
         val placeSheetVisible: Boolean = false,
@@ -206,6 +208,9 @@ class MapViewModel @Inject constructor(
                     )
                 }
             }
+        }
+        viewModelScope.launch {
+            locationRepository.compassHeading.collect { heading -> _uiState.update { it.copy(compass = heading) } }
         }
         viewModelScope.launch {
             trackingController.state.collect { tracking ->
@@ -448,8 +453,9 @@ class MapViewModel @Inject constructor(
         val depthResult = runCatching { bathymetryRepository.depthResultAt(latitude, longitude) }
             .getOrElse { DepthResult.Error(it.message ?: "Unknown error") }
         return when (depthResult) {
+            // GEBCO elevation is negative under water; ChartDepth holds positive depth.
             is DepthResult.Success -> ChartDepth(
-                depthResult.meters,
+                -depthResult.meters,
                 isInsidePhilippinesCoverage(latitude, longitude),
                 depthResult.metadata,
             )

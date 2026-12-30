@@ -25,12 +25,18 @@ class TrackingController @Inject constructor(
             val pointCount: Int,
             val distanceMeters: Double,
             val interrupted: Boolean = false,
-        ) : State
+            val activeMillis: Long = 0,
+            val activeSince: Long = 0,
+        ) : State {
+            /** Recording time excluding pauses, at wall-clock [now]. */
+            fun elapsedMillis(now: Long): Long =
+                activeMillis + if (activeSince > 0 && !isPaused) (now - activeSince).coerceAtLeast(0) else 0
+        }
     }
 
     val state: StateFlow<State> = coordinator.recording.map { recording ->
         recording?.let {
-            State.Recording(it.trackId, it.startedAt, it.isPaused, it.pointCount, it.distanceMeters, it.interrupted)
+            State.Recording(it.trackId, it.startedAt, it.isPaused, it.pointCount, it.distanceMeters, it.interrupted, it.activeMillis, it.activeSince)
         } ?: State.Idle
     }.stateIn(scope, SharingStarted.Eagerly, State.Idle)
 

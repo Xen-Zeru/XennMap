@@ -8,7 +8,12 @@ data class Track(
     val endedAt: Long = 0,
     val pointCount: Int = 0,
     val distanceMeters: Double = 0.0,
-)
+    /** Recording time excluding pauses; 0 for legacy trips. */
+    val activeMillis: Long = 0,
+) {
+    /** Moving/recording duration: active time when known, otherwise wall-clock span (legacy trips). */
+    val durationMillis: Long get() = if (activeMillis > 0) activeMillis else (endedAt - startedAt).coerceAtLeast(0)
+}
 
 /** A single breadcrumb of a recorded trip. */
 data class TrackPoint(

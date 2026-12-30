@@ -31,6 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Alignment
@@ -149,11 +152,18 @@ private fun TrackingControlCard(
         Column(modifier = Modifier.padding(16.dp)) {
             when (val state = tracking) {
                 is TrackingController.State.Recording -> {
+                    // Tick once a second so the duration keeps counting even when no new
+                    // breadcrumb arrives (e.g. while anchored); it stops while paused.
+                    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                    LaunchedEffect(state.isPaused, state.activeSince) {
+                        while (!state.isPaused) { now = System.currentTimeMillis(); delay(1_000) }
+                        now = System.currentTimeMillis()
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Recording trip", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         StatusChip(
                             label = if (state.interrupted) "Interrupted" else if (state.isPaused) "Paused" else "Recording",
-                            tone = if (state.isPaused) StatusTone.WARNING else StatusTone.SAFE,
+                            tone = if (state.interrupted || state.isPaused) StatusTone.WARNING else StatusTone.SAFE,
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -163,7 +173,7 @@ private fun TrackingControlCard(
                             Text("Distance", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                         }
                         Column {
-                            Text(FormatUtils.duration(System.currentTimeMillis() - state.startedAt), style = MaterialTheme.typography.titleMedium)
+                            Text(FormatUtils.duration(state.elapsedMillis(now)), style = MaterialTheme.typography.titleMedium)
                             Text("Duration", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                         }
                         Column {
@@ -246,7 +256,7 @@ private fun TrackCard(
                     Text("Distance", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                 }
                 Column {
-                    Text(FormatUtils.duration((track.endedAt - track.startedAt).coerceAtLeast(0)), style = MaterialTheme.typography.bodyLarge)
+                    Text(FormatUtils.duration(track.durationMillis), style = MaterialTheme.typography.bodyLarge)
                     Text("Duration", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                 }
                 Column {

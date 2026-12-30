@@ -8,14 +8,14 @@ class MeasurementChecks(private val runner: Instrumentation) {
  fun run() { try {
   fun near(a:Double,b:Double,t:Double=.01) { check(abs(a-b)<t){"$a != $b"} }
   val m=Measurement(true,MeasurePoint(0.0,0.0),MeasurePoint(0.0,1.0),"10")
-  near(m.distance!!,111195.08023);near(m.bearing!!,90.0);near(m.swap().bearing!!,270.0)
-  near(Measurement(true,MeasurePoint(0.0,179.9),MeasurePoint(0.0,-179.9)).distance!!,22239.016,.02)
+  near(m.distance!!,111319.49079);near(m.bearing!!,90.0);near(m.swap().bearing!!,270.0)
+  near(Measurement(true,MeasurePoint(0.0,179.9),MeasurePoint(0.0,-179.9)).distance!!,22263.898,.02)
   near(m.copy(b=MeasurePoint(1.0,0.0)).bearing!!,0.0)
   near(m.copy(b=MeasurePoint(-1.0,0.0)).bearing!!,180.0)
   check(Measurement(true,MeasurePoint(10.0,0.0),MeasurePoint(-10.0,-180.0)).bearing==null)
   check(Measurement(true,MeasurePoint(90.0,0.0),MeasurePoint(-90.0,45.0)).bearing==null)
-  near(m.durationMillis!!.toDouble(),40030228.0,2.0)
-  val tenKm=Measurement(true,MeasurePoint(0.0,0.0),MeasurePoint(0.0,Math.toDegrees(10000.0/6371008.8)),"20")
+  near(m.durationMillis!!.toDouble(),40075016.7,2.0)
+  val tenKm=Measurement(true,MeasurePoint(0.0,0.0),MeasurePoint(0.0,Math.toDegrees(10000.0/6378137.0)),"20")
   near(tenKm.distance!!,10000.0)
   near(tenKm.durationMillis!!.toDouble(),1800000.0,1.0)
   check(com.xennmap.utils.FormatUtils.duration(tenKm.durationMillis!!)=="30 min")

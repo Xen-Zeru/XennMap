@@ -21,7 +21,7 @@ class SessionStore @Inject constructor(private val db: XennDatabase) {
     suspend fun createRecording(name: String, session: SessionEntity): SessionEntity = db.withTransaction {
         val now = System.currentTimeMillis()
         val trackId = db.trackDao().insertTrack(TrackEntity(name = name, startedAt = now))
-        session.copy(trackId = trackId, recordingPhase = "ACTIVE", segment = 0, updatedAt = now).also {
+        session.copy(trackId = trackId, recordingPhase = "ACTIVE", segment = 0, updatedAt = now, activeSince = now).also {
             save(it)
         }
     }
@@ -42,9 +42,18 @@ class SessionStore @Inject constructor(private val db: XennDatabase) {
             updated.toDomain()
         }
 
-    suspend fun finalizeTrack(id: Long, endedAt: Long, session: SessionEntity) = db.withTransaction {
+    /** Saves the session and adds a finished active stretch to its track in one transaction. */
+    suspend fun saveBanking(session: SessionEntity, trackId: Long, activeDelta: Long): Track? = db.withTransaction {
+        require(activeDelta >= 0) { "Active time must be nonnegative" }
+        val track = db.trackDao().byId(trackId)
+        val updated = track?.copy(activeMillis = track.activeMillis + activeDelta)?.also { db.trackDao().updateTrack(it) }
+        save(session)
+        updated?.toDomain()
+    }
+
+    suspend fun finalizeTrack(id: Long, endedAt: Long, session: SessionEntity, activeDelta: Long = 0) = db.withTransaction {
         val track = requireNotNull(db.trackDao().byId(id)) { "Recording track is missing" }
-        db.trackDao().updateTrack(track.copy(endedAt = endedAt))
+        db.trackDao().updateTrack(track.copy(endedAt = endedAt, activeMillis = track.activeMillis + activeDelta.coerceAtLeast(0)))
         save(session)
     }
 }

@@ -44,6 +44,8 @@ data class MapRenderState(
     val places: List<SavedPlace>,
     val selectedPlaceId: Long?,
     val fix: GpsFix?,
+    /** Vessel heading for the marker arrow: GPS course while moving, compass otherwise. */
+    val heading: Float? = null,
     val trackPoints: List<TrackPoint>,
     val navDestination: SavedPlace?,
     val navActive: Boolean,
@@ -381,7 +383,7 @@ class MapRenderer(private val context: Context) {
         setGeoJson(style, SRC_TRACK_POINTS, trackPoints(state.trackPoints))
         setGeoJson(style, SRC_NAV, navLine(state))
         setGeoJson(style, SRC_ACCURACY, accuracyPolygon(state.fix))
-        setGeoJson(style, SRC_LOCATION, locationPoint(state.fix))
+        setGeoJson(style, SRC_LOCATION, locationPoint(state.fix, state.heading))
         setGeoJson(
             style, SRC_SELECTED,
             state.selectedPoint?.let { (lat, lng) ->
@@ -498,10 +500,10 @@ class MapRenderer(private val context: Context) {
         )
     }
 
-    private fun locationPoint(fix: GpsFix?): String {
+    private fun locationPoint(fix: GpsFix?, heading: Float?): String {
         fix ?: return EMPTY_COLLECTION
-        val props = if (fix.bearingDeg != null && fix.speedMps >= 0.4f) {
-            GeoJsonBuilder.props("heading" to GeoJsonBuilder.num(fix.bearingDeg.toDouble()))
+        val props = if (heading != null) {
+            GeoJsonBuilder.props("heading" to GeoJsonBuilder.num(heading.toDouble()))
         } else {
             GeoJsonBuilder.props()
         }

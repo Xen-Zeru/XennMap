@@ -15,4 +15,6 @@ data class SessionEntity(
     @ColumnInfo(defaultValue = "0") val segment: Int = 0,
     val ownerToken: String? = null,
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
+    /** Wall-clock start of the current ACTIVE recording stretch; 0 while paused/idle. */
+    @ColumnInfo(defaultValue = "0") val activeSince: Long = 0,
 )
