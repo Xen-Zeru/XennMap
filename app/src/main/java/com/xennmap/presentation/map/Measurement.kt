@@ -1,10 +1,11 @@
 package com.xennmap.presentation.map
 
+import com.xennmap.domain.model.SpeedUnit
 import com.xennmap.utils.GeoUtils
 import kotlin.math.*
 
 data class MeasurePoint(val latitude: Double, val longitude: Double)
-data class Measurement(val active: Boolean = false, val a: MeasurePoint? = null, val b: MeasurePoint? = null, val speed: String = "") {
+data class Measurement(val active: Boolean = false, val a: MeasurePoint? = null, val b: MeasurePoint? = null, val speed: String = "", val speedUnit: SpeedUnit = SpeedUnit.KILOMETERS_PER_HOUR) {
     fun place(p: MeasurePoint) = when { a==null -> copy(a=p); b==null -> copy(b=p); else -> this }
     fun move(index: Int,p: MeasurePoint) = if(index==0) copy(a=p) else copy(b=p)
     fun swap() = copy(a=b,b=a)
@@ -16,11 +17,13 @@ data class Measurement(val active: Boolean = false, val a: MeasurePoint? = null,
         if(d<.01 || antipodal) return null
         return GeoUtils.initialBearing(a!!.latitude,a.longitude,b!!.latitude,b.longitude)
     }
-    val speedKmh: Double? get() = speed.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it>0 }
+    /** Planned speed as typed, in [speedUnit]. */
+    val speedValue: Double? get() = speed.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it>0 }
+    val speedKmh: Double? get() = speedValue?.let { if(speedUnit==SpeedUnit.KNOTS) it*1.852 else it }
     val durationMillis: Long? get() {
         val d=distance ?: return null; val k=speedKmh ?: return null
         val ms=d/(k/3.6)*1000
-        return ms.takeIf { it.isFinite() && it>=0 && it<Long.MAX_VALUE.toDouble() }?.toLong()
+        return ms.takeIf { it.isFinite() && it>=0 && it<Long.MAX_VALUE.toDouble() }?.roundToLong()
     }
 }
 

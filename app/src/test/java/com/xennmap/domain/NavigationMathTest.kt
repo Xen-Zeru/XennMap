@@ -47,6 +47,17 @@ class NavigationMathTest {
         assertTrue("smoothed speed ${spiked.speedUsedMps} should stay near 4 m/s", spiked.speedUsedMps < 6f)
     }
 
+    @Test fun `previewing another place does not reset the active route smoothing`() {
+        val planner = PlanNavigationUseCase()
+        val other = destination.copy(id = 2, name = "Reef", latitude = 11.30)
+        repeat(30) {
+            planner(fix(4f, 180f, 1_000L + it * 1_000), destination)
+            planner(fix(4f, 180f, 1_000L + it * 1_000), other)
+        }
+        val spiked = planner(fix(20f, 180f, 31_000), destination)!!
+        assertTrue("smoothed speed ${spiked.speedUsedMps} should stay near 4 m/s", spiked.speedUsedMps < 6f)
+    }
+
     @Test fun `ETA formatting uses hours and days`() {
         assertEquals("45 min", FormatUtils.eta(45))
         assertEquals("7 h 10 min", FormatUtils.eta(430))

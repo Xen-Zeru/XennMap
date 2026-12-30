@@ -1,6 +1,7 @@
 package com.xennmap.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -65,7 +66,8 @@ fun XennApp(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = bottomTabs.any { it.route == currentRoute }
+    // Dashboard is the home screen: keep the tabs visible there (none selected) so it is never a dead end.
+    val showBottomBar = currentRoute == Routes.DASHBOARD || bottomTabs.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -84,7 +86,8 @@ fun XennApp(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            // The label already names the tab; a description would be read twice.
+                            icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
                         )
                     }
@@ -92,7 +95,8 @@ fun XennApp(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // Consume the bars here so nested statusBarsPadding()/Scaffolds never add them twice.
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
             SessionBanner(
                 viewModel = viewModel,
                 notificationPermissionGranted = notificationPermissionGranted,

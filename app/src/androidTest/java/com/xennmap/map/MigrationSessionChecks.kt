@@ -52,7 +52,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
                 runner.sendStatus(0,Bundle().apply { putString("stream","Actual renderer emits separate lines, no gap bridge\n") })
             }
             runner.finish(Activity.RESULT_OK, Bundle().apply {
-                putString("stream", "Room v1→v3/v2→v3, v3 reopen, unknown-path preservation, and session transaction checks passed\n")
+                putString("stream", "Room v1→v4/v2→v4, v4 reopen, unknown-path preservation, and session transaction checks passed\n")
             })
         } catch (error: Throwable) {
             runner.finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream", error.stackTraceToString()) })

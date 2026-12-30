@@ -24,9 +24,12 @@ import kotlin.math.roundToInt
 @Singleton
 class PlanNavigationUseCase @Inject constructor() {
 
-    private var smoothedVmg: Double? = null
-    private var lastTimestamp = 0L
-    private var lastDestinationId: Long? = null
+    /** Smoothing state per destination, so a preview never disturbs the active route's ETA. */
+    private class Smoothing(var vmg: Double? = null, var lastTimestamp: Long = 0L)
+
+    private val smoothing = object : LinkedHashMap<Long, Smoothing>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Smoothing>?) = size > MAX_TRACKED_DESTINATIONS
+    }
 
     @Synchronized
     operator fun invoke(fix: GpsFix?, destination: SavedPlace): NavigationPlan? {
@@ -37,10 +40,10 @@ class PlanNavigationUseCase @Inject constructor() {
         val bearing = GeoUtils.initialBearing(
             fix.latitude, fix.longitude, destination.latitude, destination.longitude
         )
-        if (destination.id != lastDestinationId) { smoothedVmg = null; lastDestinationId = destination.id }
+        val state = smoothing.getOrPut(destination.id) { Smoothing() }
         val moving = fix.speedMps >= MOVING_SPEED_MPS
-        val vmg = if (!moving) null else smooth(velocityMadeGood(fix, bearing), fix.timestamp)
-        if (!moving) smoothedVmg = null
+        val vmg = if (!moving) null else smooth(state, velocityMadeGood(fix, bearing), fix.timestamp)
+        if (!moving) state.vmg = null
         val estimate = estimate(distance, vmg)
         return NavigationPlan(
             destination = destination,
@@ -52,16 +55,16 @@ class PlanNavigationUseCase @Inject constructor() {
         )
     }
 
-    private fun smooth(value: Double, timestamp: Long): Double {
-        val previous = smoothedVmg
-        val result = if (previous == null || timestamp <= lastTimestamp) {
-            if (previous != null && timestamp == lastTimestamp) previous else value
+    private fun smooth(state: Smoothing, value: Double, timestamp: Long): Double {
+        val previous = state.vmg
+        val result = if (previous == null || timestamp <= state.lastTimestamp) {
+            if (previous != null && timestamp == state.lastTimestamp) previous else value
         } else {
-            val alpha = 1 - exp(-(timestamp - lastTimestamp) / SMOOTHING_TIME_CONSTANT_MS)
+            val alpha = 1 - exp(-(timestamp - state.lastTimestamp) / SMOOTHING_TIME_CONSTANT_MS)
             previous + alpha * (value - previous)
         }
-        if (timestamp > lastTimestamp) lastTimestamp = timestamp
-        smoothedVmg = result
+        if (timestamp > state.lastTimestamp) state.lastTimestamp = timestamp
+        state.vmg = result
         return result
     }
 
@@ -71,6 +74,7 @@ class PlanNavigationUseCase @Inject constructor() {
         /** Assumed cruising speed used only while stopped. */
         const val ASSUMED_SPEED_KNOTS = 8.0
         private const val SMOOTHING_TIME_CONSTANT_MS = 15_000.0
+        private const val MAX_TRACKED_DESTINATIONS = 4
         /** Closing speeds below this (≈0.2 kn) are treated as not approaching. */
         private const val MIN_CLOSING_MPS = 0.1
 

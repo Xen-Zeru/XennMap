@@ -67,7 +67,12 @@ fun ProfileScreen(
             .padding(horizontal = 16.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Profile & Settings", style = MaterialTheme.typography.headlineMedium)
+        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Appearance, units, location and your offline data",
+            style = MaterialTheme.typography.bodyMedium,
+            color = XennThemeExtended.colors.textSecondary,
+        )
         Spacer(Modifier.height(4.dp))
 
         // ------------------------------------------------------------ appearance
@@ -76,7 +81,8 @@ fun ProfileScreen(
             val theme = ui.settings.themeMode
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
                         selected = theme == mode,
@@ -271,7 +277,10 @@ fun ProfileScreen(
         Spacer(Modifier.height(28.dp))
     }
 
-    SnackbarHost(hostState = snackbar)
+    // Bottom-anchored like every other screen (it previously covered the title).
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        SnackbarHost(hostState = snackbar, modifier = Modifier.padding(16.dp))
+    }
 }
 
 @Composable

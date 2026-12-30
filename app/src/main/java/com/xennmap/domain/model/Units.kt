@@ -20,6 +20,17 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     DARK("Dark"),
     LIGHT("Light"),
+    /** Maximum-contrast light theme for direct tropical sun on deck. */
+    SUN("Sunlight"),
+    /** Red-on-black theme that preserves night vision before dawn. */
+    NIGHT("Night (red)");
+
+    /** Whether the map and system bars should use their dark variant. */
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        SYSTEM -> systemDark
+        DARK, NIGHT -> true
+        LIGHT, SUN -> false
+    }
 }
 
 enum class LocationAccuracyMode(val label: String) {

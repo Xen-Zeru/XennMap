@@ -1,5 +1,9 @@
 package com.xennmap.presentation.navigation
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+
 import com.xennmap.presentation.common.FeatureAvailability
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,46 +63,19 @@ fun NavigationScreen(
             .padding(horizontal = 16.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Navigation", style = MaterialTheme.typography.headlineMedium)
+        Text("Navigate", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Pick a saved place and follow the bearing. Assistance only.",
+            "Pick a saved place and follow the bearing.",
             style = MaterialTheme.typography.bodyMedium,
             color = XennThemeExtended.colors.textSecondary,
         )
+        Spacer(Modifier.height(8.dp))
+        com.xennmap.ui.components.Disclaimer()
         Spacer(Modifier.height(12.dp))
-
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            ),
-        ) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = XennThemeExtended.colors.warning,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "This is steering assistance. It does not replace official nautical charts or safe-watch practices.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = ui.query,
-            onValueChange = vm::setQuery,
-            placeholder = { Text("Search saved places") },
-            leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+        com.xennmap.ui.components.SearchField(
+            query = ui.query,
+            onQueryChange = vm::setQuery,
+            placeholder = "Search saved places",
         )
         Spacer(Modifier.height(12.dp))
 
@@ -106,6 +83,8 @@ fun NavigationScreen(
         if (session.isRunning && session.destination != null) {
             ActiveSessionCard(
                 viewModel = vm,
+                plan = ui.active,
+                distanceUnit = ui.settings.distanceUnit,
                 destinationDepth = sessionDepth,
                 depthUnit = ui.settings.depthUnit,
                 isNotify = session.destination?.let { dest -> notifyIds.contains(dest.id) } == true,
@@ -120,9 +99,15 @@ fun NavigationScreen(
         if (ui.places.isEmpty()) {
             EmptyState(
                 icon = Icons.Rounded.Place,
-                title = "No saved places found",
-                message = "Save places from the map or Locations tab, then navigate back to them here.",
+                title = if (ui.query.isBlank()) "No saved places yet" else "No matching places",
+                message = if (ui.query.isBlank()) "Save places from the map or Locations tab, then navigate back to them here."
+                    else "Try another search.",
             )
+            if (ui.query.isBlank()) {
+                OutlinedButton(onClick = onGoToMap, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text("Open map to save a place")
+                }
+            }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -170,7 +155,7 @@ private fun DestinationCard(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onSelect),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -192,7 +177,7 @@ private fun DestinationCard(
                 }
             }
             Text(
-                "${GeoUtils.formatLatitude(place.latitude)}, ${GeoUtils.formatLongitude(place.longitude)}",
+                GeoUtils.formatCoordinate(place.latitude, place.longitude),
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
@@ -222,12 +207,12 @@ private fun DestinationCard(
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1.4f)) {
+                    Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1.4f).heightIn(min = 52.dp)) {
                         Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Start", maxLines = 1)
                     }
-                    OutlinedButton(onClick = onToggleNotify, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = onToggleNotify, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Icon(
                             Icons.Rounded.Notifications,
                             contentDescription = null,
@@ -246,6 +231,8 @@ private fun DestinationCard(
 @Composable
 private fun ActiveSessionCard(
     viewModel: NavigationViewModel,
+    plan: com.xennmap.domain.model.NavigationPlan?,
+    distanceUnit: com.xennmap.domain.model.DistanceUnit,
     destinationDepth: Double?,
     depthUnit: com.xennmap.domain.model.DepthUnit,
     isNotify: Boolean,
@@ -281,7 +268,33 @@ private fun ActiveSessionCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
+            if (plan != null) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    com.xennmap.ui.components.HelmValue(
+                        value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
+                        label = "Distance",
+                        primary = true,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    com.xennmap.ui.components.HelmValue(
+                        value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
+                        label = "Bearing",
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    com.xennmap.ui.components.StatValue(FormatUtils.eta(plan.etaMinutes, plan.etaAssumed), "Est. travel time")
+                    com.xennmap.ui.components.StatValue(GeoUtils.compassLabel(plan.bearingDeg), "Direction")
+                }
+            } else {
+                Text(
+                    "Waiting for GPS fix…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = XennThemeExtended.colors.textSecondary,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             if (FeatureAvailability.bathymetryControlsEnabled) {
                 Text(
                     text = destinationDepth?.let { "Charted Depth at destination: ${FormatUtils.depth(it, depthUnit)} (chart)" }
@@ -292,11 +305,11 @@ private fun ActiveSessionCard(
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { if (session.isActive) viewModel.pause() else viewModel.resume() }, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { if (session.isActive) viewModel.pause() else viewModel.resume() }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(if (session.isActive) "Pause" else "Resume", maxLines = 1)
                 }
-                OutlinedButton(onClick = { viewModel.end() }, modifier = Modifier.weight(0.8f)) { Text("End", maxLines = 1) }
-                OutlinedButton(onClick = onGoToMap, modifier = Modifier.weight(1f)) { Text("Map", maxLines = 1) }
+                OutlinedButton(onClick = { viewModel.end() }, modifier = Modifier.weight(0.8f).heightIn(min = 52.dp)) { Text("End", maxLines = 1) }
+                OutlinedButton(onClick = onGoToMap, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Map", maxLines = 1) }
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { session.destination?.let { viewModel.toggleNotify(it) } }, modifier = Modifier.fillMaxWidth()) {
@@ -318,8 +331,5 @@ private fun ActiveSessionCard(
 
 @Composable
 private fun InfoCell(value: String, label: String) {
-    Column {
-        Text(value, style = MaterialTheme.typography.titleMedium)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-    }
+    com.xennmap.ui.components.StatValue(value, label, valueStyle = MaterialTheme.typography.titleLarge)
 }

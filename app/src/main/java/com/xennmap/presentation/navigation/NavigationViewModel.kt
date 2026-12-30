@@ -46,6 +46,8 @@ class NavigationViewModel @Inject constructor(
         val places: List<SavedPlace> = emptyList(),
         val selected: SavedPlace? = null,
         val preview: NavigationPlan? = null,
+        /** Live plan toward the destination being navigated to (null when idle or no fix). */
+        val active: NavigationPlan? = null,
         val gps: GpsState = GpsState(),
         val session: NavigationSessionState = NavigationSessionState(),
         val settings: AppSettings = AppSettings(),
@@ -84,6 +86,9 @@ class NavigationViewModel @Inject constructor(
             places = filtered.sortedByDescending { it.isFavorite },
             selected = chosen,
             preview = chosen?.let { planNavigation(selection.gps.fix, it) },
+            active = selection.session.destination
+                ?.takeIf { selection.session.isRunning }
+                ?.let { planNavigation(selection.gps.fix, it) },
             gps = selection.gps,
             session = selection.session,
             settings = selection.settings,

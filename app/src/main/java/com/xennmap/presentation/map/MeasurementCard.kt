@@ -21,20 +21,20 @@ fun MeasurementCard(state: Measurement,unit: DistanceUnit,onSpeed:(String)->Unit
         Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                 Text("Measure distance",style=MaterialTheme.typography.titleMedium)
-                TextButton(onClick=onClose,modifier=Modifier.height(32.dp),contentPadding=PaddingValues(0.dp)) { Text("Close") }
+                TextButton(onClick=onClose,modifier=Modifier.heightIn(min=48.dp)) { Text("Close") }
             }
             Text(when {state.a==null -> "Tap map to place A — Start";state.b==null -> "Tap map to place B — End";else -> "Drag A or B to adjust"},style=MaterialTheme.typography.bodySmall)
-            Text("${state.distance?.let { FormatUtils.distance(it,unit) } ?: "Distance —"}   ·   ${state.bearing?.let { "${GeoUtils.formatBearing(it)} true · ${GeoUtils.compassLabel(it)}" } ?: "Bearing unavailable"}",style=MaterialTheme.typography.bodyMedium)
+            Text("${state.distance?.let { FormatUtils.distance(it,unit) } ?: "Distance —"}   ·   ${state.bearing?.let { "${GeoUtils.formatBearing(it)} true · ${GeoUtils.compassLabel(it)}" } ?: "Bearing unavailable"}",style=MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value=state.speed,onValueChange=onSpeed,label={Text("Planned speed (km/h)")},singleLine=true,
+                OutlinedTextField(value=state.speed,onValueChange=onSpeed,label={Text("Planned speed (${if(state.speedUnit==com.xennmap.domain.model.SpeedUnit.KNOTS) "kn" else "km/h"})")},singleLine=true,
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),isError=state.speedKmh==null,modifier=Modifier.weight(1f))
                 Text(state.durationMillis?.let { if(it==0L) "0 min" else FormatUtils.duration(it) } ?: if(state.speedKmh==null) "Enter a valid speed" else if(state.distance==null) "Duration —" else "Duration unavailable",modifier=Modifier.weight(1f).padding(top=12.dp),style=MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                TextButton(modifier=Modifier.weight(1f).height(36.dp).semantics { contentDescription="Edit A — Start" },contentPadding=PaddingValues(0.dp),onClick={editing=0}) { Text("A Start") }
-                TextButton(modifier=Modifier.weight(1f).height(36.dp).semantics { contentDescription="Edit B — End" },contentPadding=PaddingValues(0.dp),onClick={editing=1}) { Text("B End") }
-                TextButton(modifier=Modifier.weight(1f).height(36.dp).semantics { contentDescription="Swap A/B" },contentPadding=PaddingValues(0.dp),onClick=onSwap,enabled=state.a!=null && state.b!=null) { Text("Swap") }
-                TextButton(modifier=Modifier.weight(1f).height(36.dp),contentPadding=PaddingValues(0.dp),onClick=onReset) { Text("Reset") }
+                TextButton(modifier=Modifier.weight(1f).heightIn(min=48.dp).semantics { contentDescription="Edit A — Start" },contentPadding=PaddingValues(0.dp),onClick={editing=0}) { Text("A Start") }
+                TextButton(modifier=Modifier.weight(1f).heightIn(min=48.dp).semantics { contentDescription="Edit B — End" },contentPadding=PaddingValues(0.dp),onClick={editing=1}) { Text("B End") }
+                TextButton(modifier=Modifier.weight(1f).heightIn(min=48.dp).semantics { contentDescription="Swap A/B" },contentPadding=PaddingValues(0.dp),onClick=onSwap,enabled=state.a!=null && state.b!=null) { Text("Swap") }
+                TextButton(modifier=Modifier.weight(1f).heightIn(min=48.dp),contentPadding=PaddingValues(0.dp),onClick=onReset) { Text("Reset") }
             }
             Text("Straight-line estimate; does not account for obstacles, currents, or stops.",style=MaterialTheme.typography.labelSmall)
         }

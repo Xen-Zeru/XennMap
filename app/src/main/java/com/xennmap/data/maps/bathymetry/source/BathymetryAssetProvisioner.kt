@@ -53,7 +53,8 @@ class BathymetryAssetProvisioner(
                     Log.e("XennMap/Bathymetry", "Provisioning failed: ${entry.path}", error)
                 }
             }
-            writeStamps(verified)
+            // Rewrite only on change, so a clean launch leaves every bundled file untouched.
+            if (verified != stamps) writeStamps(verified)
             _isProvisioned.value = complete
             Log.i("XennMap/Bathymetry", "Bundled GEBCO provisioning complete=$complete")
             complete

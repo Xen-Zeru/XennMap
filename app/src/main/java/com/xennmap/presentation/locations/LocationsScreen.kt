@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,6 +76,8 @@ fun LocationsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // The app scaffold already applied the system-bar insets.
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -98,13 +101,10 @@ fun LocationsScreen(
                     color = XennThemeExtended.colors.textSecondary,
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = ui.query,
-                    onValueChange = vm::setQuery,
-                    placeholder = { Text("Search places and notes") },
-                    leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                com.xennmap.ui.components.SearchField(
+                    query = ui.query,
+                    onQueryChange = vm::setQuery,
+                    placeholder = "Search places and notes",
                 )
                 Spacer(Modifier.height(10.dp))
             }
@@ -233,7 +233,7 @@ private fun PlaceCard(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (place.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         contentDescription = if (place.isFavorite) "Remove from favorites" else "Add to favorites",
@@ -243,7 +243,7 @@ private fun PlaceCard(
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                "${GeoUtils.formatLatitude(place.latitude)}, ${GeoUtils.formatLongitude(place.longitude)}",
+                GeoUtils.formatCoordinate(place.latitude, place.longitude),
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
@@ -271,26 +271,26 @@ private fun PlaceCard(
                 )
             }
             Text(
-                "${place.category.label} · Saved ${FormatUtils.clockTime(place.updatedAt)}",
+                "${place.category.label} · Saved ${FormatUtils.shortDate(place.updatedAt)}, ${FormatUtils.clockTime(place.updatedAt)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = onOpenOnMap) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = onOpenOnMap, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Map")
+                    Text("Map", maxLines = 1)
                 }
-                OutlinedButton(onClick = onNavigate) {
+                OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Navigate")
+                    Text("Navigate", maxLines = 1)
                 }
-                IconButton(onClick = onEdit, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Rounded.Edit, contentDescription = "Edit ${place.name}", tint = XennThemeExtended.colors.textSecondary)
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Rounded.Delete,
                         contentDescription = "Delete ${place.name}",

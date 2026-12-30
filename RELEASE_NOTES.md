@@ -1,3 +1,65 @@
+# XennMap v1.0.6
+
+Stable release: **1.0.6 / code 8**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity. Layout and navigation are unchanged.
+
+## Accuracy
+
+- Trip distance no longer grows while anchored. Fixes worse than 30 m are dropped,
+  and a move only counts when it is larger than both fixes' accuracy combined.
+  Implied speeds above 25 m/s are rejected; after five in a row the track re-anchors.
+- Distances use the WGS-84 ellipsoid (Vincenty) instead of a sphere, about 0.3 %
+  more accurate. 999.6 m now reads "1.0 km".
+- Trip duration counts only active time: paused time is excluded and the live
+  timer ticks every second. Room migrates to v4, adding columns only.
+- Compass heading follows screen rotation and upright mounting, uses true north
+  (magnetic declination applied) and is smoothed. A "calibrate" hint shows when
+  the sensor reports low accuracy. While moving, GPS course is shown instead.
+- ETA uses velocity made good (speed toward the destination), smoothed over about
+  15 s. Heading away shows "—". When stopped it assumes 8 kn and says so
+  ("~… @8 kn"). Long times read "7 h 10 min" rather than "430 min".
+- Charted depths are positive everywhere and honour the chosen depth unit on the
+  Navigate tab. The measure tool's planned speed follows the speed unit (km/h or kn).
+
+## Performance
+
+- The compass no longer pushes ~16 updates/s through the GPS state. It runs only
+  while the app is visible and publishes at most 4 times a second, and only when it
+  turns by at least 2°.
+- The map skips unchanged layer updates, caches track GeoJSON, caps breadcrumb
+  dots at 400 and no longer loads the unused coastline file. The depth card keeps
+  the last reading for small moves instead of flashing "Loading…".
+- Second and later launches trust a size/mtime verification stamp instead of
+  re-hashing ~670 MB of bundled maps and depth grids. A full check runs after a
+  copy, after 30 days or when anything changes.
+- The battery-saver accuracy setting now takes effect: 3 s / 5 m GPS updates.
+- Track points get a (trackId, timestamp) index. Release builds ship only ARM ABIs.
+
+## Design (marine high-contrast)
+
+- New **Sunlight** theme (high contrast for bright decks) and **Night (red)** theme
+  (red on black; dims the map) in Profile → Theme.
+- Complete Material colour roles: sheets, menus and snackbars no longer turn purple.
+  Launch screen matches the theme.
+- Helm-readable numbers: speed/heading on the map card, and distance/bearing in
+  guidance (map and Navigate tab), are 28–44 sp. The Navigate tab now shows live
+  distance, bearing and ETA while navigating.
+- Touch targets: at least 48 dp, map controls 56 dp, in-motion actions 52 dp.
+  The place sheet's action row no longer overflows on narrow phones.
+- Fixed doubled status/navigation bar spacing. Snackbars sit just above the
+  bottom card. The first-launch map status and the location prompt no longer overlap.
+- Tabs stay visible on the Dashboard. Search fields have icons and a clear button.
+  Coordinates use one format. One shared safety disclaimer. The place editor
+  scrolls above the keyboard and has Cancel.
+
+## Tests
+
+- New JVM unit tests (`./gradlew testDebugUnitTest`, 40 tests): geodesy, track
+  filter (2-hour anchor drift stays under 60 m), ETA/VMG, compass maths,
+  active-time banking and measure-tool units.
+
+---
+
 # XennMap v1.0.5
 
 Stable release: **1.0.5 / code 7**, `com.xennmap`, Android 8.0

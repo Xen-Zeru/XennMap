@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -63,6 +68,8 @@ fun PlaceEditorSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -72,7 +79,7 @@ fun PlaceEditorSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = "Coordinates: ${GeoUtils.formatLatitude(latitude)}, ${GeoUtils.formatLongitude(longitude)}",
+                text = GeoUtils.formatCoordinate(latitude, longitude),
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
@@ -120,9 +127,12 @@ fun PlaceEditorSheet(
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Cancel")
+                }
                 Button(
                     onClick = {
                         if (name.isBlank()) {
@@ -132,7 +142,7 @@ fun PlaceEditorSheet(
                             onDismiss()
                         }
                     },
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text("Save")
                 }

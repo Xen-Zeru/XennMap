@@ -10,7 +10,9 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,12 +109,10 @@ private fun MapScreenContent(
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    var bottomPanelPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
 
-    val darkMap = when (ui.settings.themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
-    }
+    val darkMap = ui.settings.themeMode.isDark(isSystemInDarkTheme())
 
     val engine = remember {
         MapEngine(
@@ -260,28 +260,31 @@ private fun MapScreenContent(
     // ------------------------------------------------------------------ layout
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(factory = { engine.mapView }, modifier = Modifier.fillMaxSize())
-
-        if (ui.settings.tileStyleUrl == AppSettings.DEFAULT_STYLE_URL) {
-            BasemapStatusCard(
-                status = basemapStatus,
-                onRetry = vm::retryBasemap,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 24.dp),
-            )
+        if (ui.settings.themeMode == ThemeMode.NIGHT) {
+            // Night vision: dim the dark chart and wash out its blues. Not clickable, so
+            // touches still reach the map underneath.
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0x8C1A0000)))
         }
 
-        if (!ui.hasLocationPermission) {
-            PermissionCard(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 24.dp),
-                onEnable = {
-                    permissionLauncher.launch(
-                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                    )
-                },
-            )
+        // One centred stack, so the first-launch status and the permission prompt never overlap.
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (ui.settings.tileStyleUrl == AppSettings.DEFAULT_STYLE_URL) {
+                BasemapStatusCard(status = basemapStatus, onRetry = vm::retryBasemap)
+            }
+            if (!ui.hasLocationPermission) {
+                PermissionCard(
+                    onEnable = {
+                        permissionLauncher.launch(
+                            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                        )
+                    },
+                )
+            }
         }
 
         MapTopBar(
@@ -323,10 +326,13 @@ private fun MapScreenContent(
                 .then(if(measurement.active) Modifier.imePadding() else Modifier)
                 .padding(horizontal = 12.dp)
                 .padding(bottom = 10.dp)
-                .onGloballyPositioned { engine.setLabelBottom(it.positionInWindow().y) },
+                .onGloballyPositioned {
+                    engine.setLabelBottom(it.positionInWindow().y)
+                    bottomPanelPx = it.size.height
+                },
         ) {
             if(measurement.active) {
-                MeasurementCard(measurement,ui.settings.distanceUnit,vm::measurementSpeed,vm::swapMeasurement,vm::resetMeasurement,vm::closeMeasurement,vm::moveMeasurement)
+                MeasurementCard(measurement.copy(speedUnit=ui.settings.speedUnit),ui.settings.distanceUnit,vm::measurementSpeed,vm::swapMeasurement,vm::resetMeasurement,vm::closeMeasurement,vm::moveMeasurement)
             }
             if(measurement.active && ui.navState.isRunning) {
                 GlassPanel { Row(Modifier.fillMaxWidth().padding(8.dp)) {
@@ -370,7 +376,7 @@ private fun MapScreenContent(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = 190.dp),
+                .padding(bottom = with(density) { bottomPanelPx.toDp() } + 20.dp),
         )
     }
 

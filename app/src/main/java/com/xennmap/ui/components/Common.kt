@@ -34,7 +34,18 @@ import com.xennmap.ui.theme.CategoryColorFavorite
 import com.xennmap.ui.theme.CategoryColorHome
 import com.xennmap.ui.theme.CategoryColorOther
 import com.xennmap.ui.theme.CategoryColorWaypoint
+import com.xennmap.ui.theme.XennPalette
+import com.xennmap.ui.theme.XennSpacing
 import com.xennmap.ui.theme.XennThemeExtended
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.TextStyle
 
 /** Translucent "glass" panel used for floating map chrome. */
 @Composable
@@ -183,7 +194,13 @@ fun ConfirmDialog(
     )
 }
 
-fun categoryColor(category: PlaceCategory): Color = when (category) {
+/** Category color tuned for the active theme (legible on light cards and in Night mode). */
+@Composable
+fun categoryColor(category: PlaceCategory): Color =
+    XennThemeExtended.colors.categories[category] ?: rawCategoryColor(category)
+
+/** Theme-independent category hue (map bitmaps drawn outside composition). */
+fun rawCategoryColor(category: PlaceCategory): Color = when (category) {
     PlaceCategory.FISHING_SPOT -> CategoryColorFishing
     PlaceCategory.HOME_PORT -> CategoryColorHome
     PlaceCategory.DOCK -> CategoryColorDock
@@ -192,3 +209,98 @@ fun categoryColor(category: PlaceCategory): Color = when (category) {
     PlaceCategory.FAVORITE -> CategoryColorFavorite
     PlaceCategory.OTHER -> CategoryColorOther
 }
+
+/** Standard card surface used by every screen. */
+@Composable
+fun XennCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    contentPadding: androidx.compose.ui.unit.Dp = XennSpacing.card,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    val border = if (XennThemeExtended.palette == XennPalette.SUN) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = colors, border = border) {
+            Column(Modifier.padding(contentPadding), content = content)
+        }
+    } else {
+        Card(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = colors, border = border) {
+            Column(Modifier.padding(contentPadding), content = content)
+        }
+    }
+}
+
+/** A value with its caption underneath: the building block of every readout. */
+@Composable
+fun StatValue(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    valueStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    valueColor: Color = Color.Unspecified,
+) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(value, style = valueStyle, color = valueColor, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary, maxLines = 1)
+    }
+}
+
+/** Large, glanceable helm number (distance, bearing, speed) with an uppercase caption. */
+@Composable
+fun HelmValue(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    valueColor: Color = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+) {
+    val helm = XennThemeExtended.helm
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(label.uppercase(), style = helm.caption, color = XennThemeExtended.colors.textSecondary, maxLines = 1)
+        Text(value, style = if (primary) helm.display else helm.large, color = valueColor, maxLines = 1)
+    }
+}
+
+/** Search box with a search icon and a clear button. */
+@Composable
+fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            { IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Rounded.Close, contentDescription = "Clear search") } }
+        } else null,
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+/** The single safety disclaimer, worded identically everywhere. */
+@Composable
+fun Disclaimer(modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Rounded.Warning,
+            contentDescription = null,
+            tint = XennThemeExtended.colors.warning,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = DISCLAIMER_TEXT,
+            style = MaterialTheme.typography.bodySmall,
+            color = XennThemeExtended.colors.textSecondary,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
+const val DISCLAIMER_TEXT = "Navigation assistance only — not a substitute for official charts or safe watchkeeping."

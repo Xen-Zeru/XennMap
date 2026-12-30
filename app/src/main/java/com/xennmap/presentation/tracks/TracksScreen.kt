@@ -120,7 +120,10 @@ fun TracksScreen(
         }
     }
 
-    SnackbarHost(hostState = snackbar)
+    // Bottom-anchored like every other screen (it previously covered the title).
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        SnackbarHost(hostState = snackbar, modifier = Modifier.padding(16.dp))
+    }
 
     ui.deleteCandidate?.let { track ->
         ConfirmDialog(

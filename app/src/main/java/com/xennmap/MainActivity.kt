@@ -12,6 +12,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import com.xennmap.ui.theme.palette
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,19 +75,19 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            val settings by appViewModel.settings.collectAsStateWithLifecycle()
-            val darkTheme = when (settings.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.DARK -> true
-                ThemeMode.LIGHT -> false
-            }
+            // Only the theme matters here; camera saves and other settings must not recompose the root.
+            val themeMode by remember { appViewModel.settings.map { it.themeMode }.distinctUntilChanged() }
+                .collectAsStateWithLifecycle(appViewModel.settings.value.themeMode)
+            val systemDark = isSystemInDarkTheme()
+            val palette = themeMode.palette(systemDark)
+            val darkTheme = palette.isDark
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !darkTheme
                     isAppearanceLightNavigationBars = !darkTheme
                 }
             }
-            XennTheme(darkTheme = darkTheme) {
+            XennTheme(palette = palette) {
                 XennApp(
                     viewModel = appViewModel,
                     notificationPermissionGranted = notificationPermissionGranted,

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -200,8 +201,8 @@ private fun RoundControlButton(
 ) {
     GlassPanel {
         Box(contentAlignment = Alignment.Center) {
-            IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
-                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface)
+            IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
+                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp))
             }
             if (badge != null) {
                 Text(
@@ -242,7 +243,7 @@ fun LocationCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleCollapse, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onToggleCollapse, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
                         contentDescription = if (collapsed) "Expand location card" else "Collapse location card",
@@ -254,7 +255,7 @@ fun LocationCard(
             if (fix == null) {
                 Text(
                     text = if (gps.isStarted) "Waiting for GPS fix…" else "Location is off",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = XennThemeExtended.colors.textSecondary,
                 )
                 if (!collapsed && FeatureAvailability.numericDepthEnabled) {
@@ -262,64 +263,46 @@ fun LocationCard(
                     CompactDepthRow(reading, depthUnit)
                 }
             } else {
+                // Helm readouts: speed and heading are what a skipper glances at.
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+                    com.xennmap.ui.components.HelmValue(
+                        value = FormatUtils.speed(fix.speedMps, speedUnit),
+                        label = "Speed",
+                        primary = true,
+                    )
+                    com.xennmap.ui.components.HelmValue(
+                        value = heading?.let {
+                            GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
+                        } ?: "—",
+                        label = if (compassUnreliable) "Heading · calibrate" else "Heading",
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 if (!collapsed) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        Column {
-                            Text(GeoUtils.formatLatitude(fix.latitude), style = MaterialTheme.typography.titleMedium)
-                            Text("Latitude", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                        }
-                        Column {
-                            Text(GeoUtils.formatLongitude(fix.longitude), style = MaterialTheme.typography.titleMedium)
-                            Text("Longitude", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                        }
-                    }
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Column {
-                            Text(
-                                "${fix.accuracyMeters.roundToInt()} m",
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text("Accuracy", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                        }
-                        Column {
-                            Text(FormatUtils.speed(fix.speedMps, speedUnit), style = MaterialTheme.typography.bodyLarge)
-                            Text("Speed", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                        }
-                        Column {
-                            Text(
-                                heading?.let { GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else "" } ?: "—",
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text("Heading", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        com.xennmap.ui.components.StatValue("±${fix.accuracyMeters.roundToInt()} m", "Accuracy")
                         gps.satelliteCount?.let { sats ->
-                            Column {
-                                Text("$sats", style = MaterialTheme.typography.bodyLarge)
-                                Text("Satellites", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                            }
+                            com.xennmap.ui.components.StatValue("$sats", "Satellites")
                         }
                     }
                     if (FeatureAvailability.numericDepthEnabled) {
                         Spacer(Modifier.height(12.dp))
                         CompactDepthRow(reading, depthUnit)
                     }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${GeoUtils.formatLatitude(fix.latitude)}   ${GeoUtils.formatLongitude(fix.longitude)}",
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-
-                    }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onMarkLocation, enabled = fix != null) {
-                        Icon(Icons.Rounded.NearMe, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Mark Location")
-                    }
+                Button(
+                    onClick = onMarkLocation,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) {
+                    Icon(Icons.Rounded.NearMe, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Mark Location", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
@@ -373,7 +356,7 @@ fun SelectedPointSheet(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    "${GeoUtils.formatLatitude(point.latitude)}, ${GeoUtils.formatLongitude(point.longitude)}",
+                    GeoUtils.formatCoordinate(point.latitude, point.longitude),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -549,37 +532,27 @@ fun NavigationCard(
                 )
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
-                    Column {
-                        Text(
-                            FormatUtils.distance(plan.distanceMeters, distanceUnit),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text("Distance", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                    }
-                    Column {
-                        Text(
-                            FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Text("Est. travel time", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                    }
+                    com.xennmap.ui.components.HelmValue(
+                        value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
+                        label = "Distance",
+                        primary = true,
+                    )
                     Spacer(Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(GeoUtils.formatBearing(plan.bearingDeg), style = MaterialTheme.typography.titleMedium)
-                        Text("Bearing", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                    }
+                    com.xennmap.ui.components.HelmValue(
+                        value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
+                        label = "Bearing",
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    Column {
-                        Text(
-                            "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.compassLabel(plan.bearingDeg)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        Text("Direction", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
-                    }
+                    com.xennmap.ui.components.StatValue(
+                        value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
+                        label = "Est. travel time",
+                    )
+                    com.xennmap.ui.components.StatValue(
+                        value = GeoUtils.compassLabel(plan.bearingDeg),
+                        label = "Direction",
+                    )
                     if (FeatureAvailability.bathymetryControlsEnabled) {
                         Column {
                             Text(
@@ -611,7 +584,7 @@ fun NavigationCard(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onPauseResume) {
+                    OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Icon(
                             imageVector = if (phase == NavPhase.ACTIVE) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = null,
@@ -620,7 +593,7 @@ fun NavigationCard(
                         Spacer(Modifier.width(6.dp))
                         Text(if (phase == NavPhase.ACTIVE) "Pause" else "Resume")
                     }
-                    OutlinedButton(onClick = onEnd) {
+                    OutlinedButton(onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Text("End")
                     }
                 }
@@ -635,7 +608,7 @@ fun NavigationCard(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Assistance only — not a substitute for official charts.",
+                    text = com.xennmap.ui.components.DISCLAIMER_TEXT,
                     style = MaterialTheme.typography.bodySmall,
                     color = XennThemeExtended.colors.textSecondary,
                 )
@@ -800,7 +773,7 @@ fun PlaceSheet(
             }
             Text(place.name, style = MaterialTheme.typography.headlineSmall)
             Text(
-                "${GeoUtils.formatLatitude(place.latitude)}  ${GeoUtils.formatLongitude(place.longitude)}",
+                GeoUtils.formatCoordinate(place.latitude, place.longitude),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (place.note.isNotBlank()) {
@@ -812,19 +785,21 @@ fun PlaceSheet(
                 color = XennThemeExtended.colors.textSecondary,
             )
             Spacer(Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onNavigate) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Navigate")
+                    Text("Navigate", maxLines = 1)
                 }
-                OutlinedButton(onClick = onOpenOnMap) {
-                    Text("Open on Map")
+                OutlinedButton(onClick = onOpenOnMap, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Text("Open on Map", maxLines = 1)
                 }
-                OutlinedButton(onClick = onEdit) {
-                    Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Edit, contentDescription = "Edit place", modifier = Modifier.size(18.dp))
                 }
-                OutlinedButton(onClick = onToggleFavorite) {
+                OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
                         imageVector = if (place.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         contentDescription = if (place.isFavorite) "Remove from favorites" else "Add to favorites",
@@ -832,7 +807,7 @@ fun PlaceSheet(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                OutlinedButton(onClick = onDelete) {
+                OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
                         Icons.Rounded.Delete,
                         contentDescription = "Delete place",

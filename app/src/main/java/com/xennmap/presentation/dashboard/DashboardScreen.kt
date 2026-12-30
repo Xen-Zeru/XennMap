@@ -103,7 +103,7 @@ fun DashboardScreen(
                 val fix = ui.gps.fix
                 if (fix != null) {
                     Text(
-                        "${GeoUtils.formatLatitude(fix.latitude)}  ${GeoUtils.formatLongitude(fix.longitude)}",
+                        GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 } else if (ui.gps.permissionDenied) {
@@ -152,20 +152,13 @@ fun DashboardScreen(
 
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onOpenLocations, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onOpenLocations, modifier = Modifier.weight(1f).height(48.dp)) {
                 Text("Locations")
             }
-            OutlinedButton(onClick = onOpenTracks, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onOpenTracks, modifier = Modifier.weight(1f).height(48.dp)) {
                 Text("Tracks")
             }
         }
-
-        Spacer(Modifier.height(24.dp))
-        Text(
-            "XennMap is navigation assistance only. It does not replace official nautical charts or safety equipment.",
-            style = MaterialTheme.typography.bodySmall,
-            color = XennThemeExtended.colors.textSecondary,
-        )
 
         // ------------------------------------------------- notify locations
         Spacer(Modifier.height(24.dp))
@@ -208,6 +201,8 @@ fun DashboardScreen(
             }
         }
         Spacer(Modifier.height(24.dp))
+        com.xennmap.ui.components.Disclaimer()
+        Spacer(Modifier.height(24.dp))
     }
 
     deleteCandidate?.let { candidate ->
@@ -244,14 +239,14 @@ private fun NotifyCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(item.place.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onRemoveNotify, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onRemoveNotify, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Rounded.NotificationsOff,
                         contentDescription = "Remove ${item.place.name} from notify list",
                         tint = XennThemeExtended.colors.textSecondary,
                     )
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Rounded.Delete,
                         contentDescription = "Delete ${item.place.name}",
