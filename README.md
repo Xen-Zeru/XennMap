@@ -4,10 +4,10 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.5 (code 7) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
-or later**. See [release notes](RELEASE_NOTES.md) and
-[v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md). Local release gates and source-hygiene checks are in
-[release preparation](docs/RELEASE_PREPARATION_1.0.5.md).
+XennMap v1.0.6 (code 8) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+or later**. See [release notes](RELEASE_NOTES.md). Local release gates and source-hygiene checks are in
+[release preparation](docs/RELEASE_PREPARATION_1.0.5.md) and
+[v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md).
 
 ## Current features
 
@@ -92,14 +92,15 @@ Offline Maps and download controls remain absent. The nationwide base map is
 bundled and provisioned on first launch; there is no in-app map downloader. Old
 offline destinations return to Map. Previously stored maps/files/records are retained.
 
-## Known recording limitation
+## Recording distance accuracy
 
-**Known issue in v1.0.5:** The physical Samsung stationary test
-accumulated 885 m over about 28 minutes from GPS drift. The retained 4 m movement
-filter can count position changes smaller than the reported GPS uncertainty.
-Trip-distance accuracy needs further work; this stable release retains the known defect. See the
+**Fixed in v1.0.6:** The v1.0.5 physical Samsung stationary test accumulated 885 m
+over about 28 minutes from GPS drift. v1.0.6 drops fixes worse than 30 m, counts
+movement only when it exceeds both fixes' combined accuracy, rejects implied
+speeds above 25 m/s, and re-anchors the track after five rejected fixes in a row.
+See the
 [release preparation report](docs/RELEASE_PREPARATION_1.0.5.md); existing trips are
-preserved. Background continuity tests do not prove distance accuracy.
+preserved. Background continuity tests do not prove real-world distance accuracy.
 
 ## Measure distance
 
@@ -107,9 +108,10 @@ Use the ruler-shaped **Measure distance** map control. Tap A — Start and B —
 then drag either marker; drag elsewhere to pan. **A Start/B End** open compact
 coordinate dialogs. Distance follows your kilometre/nautical-mile preference.
 Initial true bearing is rounded into 0–359° with a compass direction; coincident
-and antipodal bearings are unavailable. Enter a positive finite speed in **km/h**
-for duration—there is no assumed speed and GPS speed is not substituted.
-Duration is distance metres / (speed km/h / 3.6): 10 km at 20 km/h is 30 minutes.
+and antipodal bearings are unavailable. Enter a positive finite speed in the
+selected speed unit (**km/h** or **kn**) for duration—there is no assumed speed
+and GPS speed is not substituted. Duration is distance metres / (speed m/s):
+10 km at 20 km/h is 30 minutes.
 Updating from the unpublished knots prototype clears its temporary measurement.
 
 Swap exchanges endpoints; Reset clears both points and speed; Close/Back exits.
@@ -124,7 +126,7 @@ estimate, not surveyed distance or obstacle-aware routing:
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.5.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.0.6.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
@@ -143,15 +145,15 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Local v1.0.5 metadata: `versionName=1.0.5`, `versionCode=7`. The prepared signed APK
+Local v1.0.6 metadata: `versionName=1.0.6`, `versionCode=8`. The prepared signed APK
 and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
-v1.0.3 remains unchanged.
+v1.0.3–v1.0.5 remain unchanged.
 
 ## GPS, maps and guidance limitations
 
 GPS positioning can work without internet, subject to hardware, permission,
-location settings and satellite reception. The bundled v1.0.5 base map includes
+location settings and satellite reception. The bundled v1.0.6 base map includes
 whole-Philippines OpenStreetMap-derived tiles at zoom 0–14, with styles, glyphs,
 sprites and notices stored in the APK. First launch copies the 563,662,848-byte
 map database into private storage; after that no network is required for the
@@ -307,9 +309,10 @@ safe recovery limitation, not a promise of hot replacement of an in-use database
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 Without local release credentials, Release produces
 `app/build/outputs/apk/release/app-release-unsigned.apk`, which is **not
-installable or ready for public distribution**. The JVM test task currently has
-no test sources; this is not a passing executed test suite. The pipeline guide
-describes the seven Android instrumented asset/provisioning regressions. Map
+installable or ready for public distribution**. `./gradlew :app:testDebugUnitTest`
+runs the JVM unit tests for geodesy, track filtering, active time, ETA/VMG,
+compass maths and measurement units. The pipeline guide describes the seven
+Android instrumented asset/provisioning regressions. Map
 checks are also available through that platform-only runner's `stage` argument;
 run UI tests only on an authorized isolated emulator with test saved places.
 Background stages include `background-run`, `background-notifications-denied`,
@@ -359,7 +362,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.5.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.0.6.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text
