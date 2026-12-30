@@ -67,6 +67,15 @@ class BasemapAssetProvisioner internal constructor(
             return@withLock true
         }
 
+        // Cold start: a map fully verified earlier and untouched since (same size and
+        // modification time) is trusted without re-hashing ~540 MB on every launch.
+        if (trustsVerificationStamp(destination, expectedMarker)) {
+            cacheValidated(destination, expectedMarker)
+            _status.value = BasemapStatus.Ready
+            Log.i("XennMap/Basemap", "Bundled base map trusted from verification stamp (${destination.length()} bytes)")
+            return@withLock true
+        }
+
         _status.value = BasemapStatus.Provisioning
         try {
             if (validateInstalled(manifest, destination, expectedMarker)) {
@@ -140,6 +149,7 @@ class BasemapAssetProvisioner internal constructor(
         }
         lastValidationMillis = (System.nanoTime() - started) / 1_000_000
         writeMarkerBestEffort(expectedMarker)
+        writeStampBestEffort(destination)
         return true
     }
 
@@ -179,6 +189,7 @@ class BasemapAssetProvisioner internal constructor(
             Log.i("XennMap/Basemap", "Replacing validated base map after reader release")
             Os.rename(staging.absolutePath, destination.absolutePath)
             writeMarkerBestEffort(expectedMarker)
+            writeStampBestEffort(destination)
         } finally {
             staging.delete()
         }
@@ -223,6 +234,36 @@ class BasemapAssetProvisioner internal constructor(
         }
     }
 
+    /** Size + mtime of the file at its last full verification, kept beside the marker. */
+    private val verificationStamp: File
+        get() = File(assets.verificationMarker.parentFile, assets.verificationMarker.name + ".stamp")
+
+    private fun trustsVerificationStamp(destination: File, expectedMarker: String): Boolean = try {
+        val parts = verificationStamp.takeIf { it.isFile }?.readText()?.trim()?.split(':').orEmpty()
+        val verifiedAt = parts.getOrNull(2)?.toLongOrNull() ?: 0L
+        readMarker() == expectedMarker && parts.size == 3 &&
+            destination.isFile && destination.length() == assets.manifest.database.bytes &&
+            parts[0].toLongOrNull() == destination.length() && parts[1].toLongOrNull() == destination.lastModified() &&
+            System.currentTimeMillis() - verifiedAt in 0..STAMP_MAX_AGE_MILLIS
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun writeStampBestEffort(destination: File) {
+        try {
+            val stamp = verificationStamp
+            val staging = File(stamp.parentFile, stamp.name + ".provisioning")
+            try {
+                staging.writeText("${destination.length()}:${destination.lastModified()}:${System.currentTimeMillis()}")
+                Os.rename(staging.absolutePath, stamp.absolutePath)
+            } finally {
+                staging.delete()
+            }
+        } catch (error: Exception) {
+            Log.w("XennMap/Basemap", "Could not update base-map verification stamp", error)
+        }
+    }
+
     private fun failureMessage(error: Exception): String = when {
         error is BasemapStorageException -> error.message ?: "Not enough free storage to prepare the offline map."
         error.message?.contains("ENOSPC", ignoreCase = true) == true ->
@@ -230,5 +271,8 @@ class BasemapAssetProvisioner internal constructor(
         else -> error.message ?: "The offline map could not be prepared."
     }
 }
+
+/** A full re-verification still happens at least monthly. */
+private const val STAMP_MAX_AGE_MILLIS = 30L * 24 * 60 * 60 * 1000
 
 private class BasemapStorageException(message: String) : IOException(message)

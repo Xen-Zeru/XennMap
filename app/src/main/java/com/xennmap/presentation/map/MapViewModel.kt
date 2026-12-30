@@ -164,11 +164,15 @@ class MapViewModel @Inject constructor(
 
     /** Breadcrumbs of the live recording, or of the track selected for viewing. */
     val trackPoints: StateFlow<List<TrackPoint>> = trackingController.state
-        .flatMapLatest { tracking ->
-            when (tracking) {
-                is TrackingController.State.Recording ->
-                    trackRepository.observeTrackPoints(tracking.trackId)
-                TrackingController.State.Idle ->
+        // Recording state changes with every appended point; re-subscribing on each one made
+        // breadcrumb loading O(n²) over a trip. Room already re-emits when points are added.
+        .map { (it as? TrackingController.State.Recording)?.trackId }
+        .distinctUntilChanged()
+        .flatMapLatest { recordingId ->
+            when (recordingId) {
+                is Long ->
+                    trackRepository.observeTrackPoints(recordingId)
+                null ->
                     viewedTrackId.flatMapLatest { id ->
                         if (id == null) flowOf(emptyList())
                         else trackRepository.observeTrackPoints(id)
@@ -219,9 +223,9 @@ class MapViewModel @Inject constructor(
         }
         viewModelScope.launch {
             runCatching {
+                // The 188 KB coastline GeoJSON is not rendered (the base map owns coastlines); skip loading it.
                 val data = bathymetryRepository.data()
-                val coastline = bathymetryRepository.coastlineGeoJson()
-                _uiState.update { it.copy(bathymetry = data, coastline = coastline) }
+                _uiState.update { it.copy(bathymetry = data) }
             }.onFailure { error ->
                 android.util.Log.e("XennMap", "bathymetry load failed", error)
             }

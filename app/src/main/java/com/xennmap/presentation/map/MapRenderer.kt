@@ -117,6 +117,8 @@ class MapRenderer(private val context: Context) {
 
     fun onStyleLoaded(style: org.maplibre.android.maps.Style, dark: Boolean) {
         this.style = style
+        pushedGeoJson.clear()
+        pushedVisibility.clear()
         depthDark = dark
         depthImageIds = emptySet()
         install(style, dark)
@@ -128,6 +130,8 @@ class MapRenderer(private val context: Context) {
     /** Called before a style (re)load starts: the old style must not be touched. */
     fun invalidateStyle() {
         style = null
+        pushedGeoJson.clear()
+        pushedVisibility.clear()
     }
 
     fun apply(state: MapRenderState) {
@@ -379,8 +383,13 @@ class MapRenderer(private val context: Context) {
                 )
             },
         )
-        setGeoJson(style, SRC_TRACK, trackLine(state.trackPoints))
-        setGeoJson(style, SRC_TRACK_POINTS, trackPoints(state.trackPoints))
+        if (state.trackPoints !== trackJsonFor) {
+            trackJsonFor = state.trackPoints
+            trackLineJson = trackLine(state.trackPoints)
+            trackPointsJson = trackPoints(thinned(state.trackPoints))
+        }
+        setGeoJson(style, SRC_TRACK, trackLineJson)
+        setGeoJson(style, SRC_TRACK_POINTS, trackPointsJson)
         setGeoJson(style, SRC_NAV, navLine(state))
         setGeoJson(style, SRC_ACCURACY, accuracyPolygon(state.fix))
         setGeoJson(style, SRC_LOCATION, locationPoint(state.fix, state.heading))
@@ -426,18 +435,26 @@ class MapRenderer(private val context: Context) {
         setVisible(style, L_PRESET_LINE, FeatureAvailability.offlineDownloadsEnabled && state.presetOutline != null)
     }
 
+    /** Last payload pushed per source; MapLibre re-parses and re-tiles on every setGeoJson. */
+    private val pushedGeoJson = HashMap<String, String>()
+    private val pushedVisibility = HashMap<String, Boolean>()
+
     private fun setGeoJson(style: org.maplibre.android.maps.Style, sourceId: String, json: String?) {
+        val payload = json ?: EMPTY_COLLECTION
+        if (pushedGeoJson[sourceId] == payload) return
         val source = style.getSource(sourceId) as? GeoJsonSource
         if (source == null) {
             android.util.Log.w("XennMap", "setGeoJson: source $sourceId missing from style")
             return
         }
-        runCatching { source.setGeoJson(json ?: EMPTY_COLLECTION) }
+        runCatching { source.setGeoJson(payload); pushedGeoJson[sourceId] = payload }
             .onFailure { android.util.Log.e("XennMap", "setGeoJson $sourceId failed", it) }
     }
 
     private fun setVisible(style: org.maplibre.android.maps.Style, layerId: String, visible: Boolean) {
+        if (pushedVisibility[layerId] == visible) return
         val layer = style.getLayer(layerId) ?: return
+        pushedVisibility[layerId] = visible
         layer.setProperties(
             PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE)
         )
@@ -500,6 +517,18 @@ class MapRenderer(private val context: Context) {
         )
     }
 
+    // Track JSON is rebuilt only when the breadcrumb list itself changes, not on every GPS tick.
+    private var trackJsonFor: List<TrackPoint>? = null
+    private var trackLineJson: String = EMPTY_COLLECTION
+    private var trackPointsJson: String = EMPTY_COLLECTION
+
+    /** Breadcrumb dots are decoration: cap them so long trips stay cheap to draw. */
+    private fun thinned(points: List<TrackPoint>): List<TrackPoint> {
+        if (points.size <= MAX_TRACK_DOTS) return points
+        val step = (points.size + MAX_TRACK_DOTS - 1) / MAX_TRACK_DOTS
+        return points.filterIndexed { i, _ -> i % step == 0 || i == points.lastIndex }
+    }
+
     private fun locationPoint(fix: GpsFix?, heading: Float?): String {
         fix ?: return EMPTY_COLLECTION
         val props = if (heading != null) {
@@ -547,6 +576,7 @@ class MapRenderer(private val context: Context) {
     }
 
     companion object {
+        private const val MAX_TRACK_DOTS = 400
         const val SRC_LAND = "xenn-land"
         const val SRC_PLACES = "xenn-places"
         const val SRC_PLACE_SELECTED = "xenn-place-selected"

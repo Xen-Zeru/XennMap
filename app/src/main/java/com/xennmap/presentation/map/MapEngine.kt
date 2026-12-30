@@ -75,17 +75,22 @@ class MapEngine(
     private var labelTop=120*context.resources.displayMetrics.density
     fun setLabelTop(windowY: Float?) {
         val offset=IntArray(2);mapView.getLocationInWindow(offset)
-        labelTop=windowY?.minus(offset[1]) ?: (120*context.resources.displayMetrics.density)
+        val next=windowY?.minus(offset[1]) ?: (120*context.resources.displayMetrics.density)
+        if(next==labelTop) return
+        labelTop=next
         refreshLabelObstacles()
     }
     private var labelBottom = Float.POSITIVE_INFINITY
     fun setLabelBottom(windowY: Float) {
         val offset=IntArray(2); mapView.getLocationInWindow(offset)
-        labelBottom=windowY-offset[1]; refreshLabelObstacles()
+        val next=windowY-offset[1]
+        if(next==labelBottom) return
+        labelBottom=next; refreshLabelObstacles()
     }
     private var labelsEnabled=false
     private var labelUnit=DepthUnit.METERS
     private var currentSamples: List<DepthLabelSample> = emptyList()
+    private var labelsCleared=false
     fun setDepthLabels(enabled: Boolean, unit: DepthUnit) {
         val changed=labelsEnabled!=enabled
         labelsEnabled=enabled; labelUnit=unit
@@ -96,7 +101,12 @@ class MapEngine(
     /** Marker-only refresh: bounded projection work, no feature queries or grid reads. */
     fun refreshLabelObstacles() {
         val map=mapLibre ?: return
-        if(currentSamples.isEmpty()) { renderer.applyDepthLabels(emptyList(),labelUnit); return }
+        if(currentSamples.isEmpty()) {
+            // Labels off/none: push the empty set once, not on every layout pass or GPS fix.
+            if(!labelsCleared) { renderer.applyDepthLabels(emptyList(),labelUnit); labelsCleared=true }
+            return
+        }
+        labelsCleared=false
         val obstacles=renderer.labelObstacles().map { map.projection.toScreenLocation(LatLng(it.first,it.second)) }
         val radius=48*context.resources.displayMetrics.density
         val visible=currentSamples.filter { sample ->

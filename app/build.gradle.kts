@@ -47,6 +47,9 @@ android {
 
     buildTypes {
         release {
+            // Phones and tablets only: drops ~23 MB of x86/x86_64 MapLibre natives.
+            // Debug builds keep every ABI so emulators still work.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

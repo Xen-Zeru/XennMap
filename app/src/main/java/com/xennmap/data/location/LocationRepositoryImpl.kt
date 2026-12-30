@@ -15,6 +15,8 @@ import com.xennmap.domain.model.CompassHeading
 import com.xennmap.domain.model.GpsFix
 import com.xennmap.domain.model.GpsSignalState
 import com.xennmap.domain.model.GpsState
+import com.xennmap.domain.model.LocationAccuracyMode
+import com.xennmap.domain.repository.PreferencesRepository
 import com.xennmap.domain.repository.LocationRepository
 import com.xennmap.domain.usecase.CompassMath
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,8 +44,28 @@ class LocationRepositoryImpl @Inject constructor(
     private val aospLocationDataSource: AospLocationDataSource,
     private val compassDataSource: CompassDataSource,
     private val userLocationDao: UserLocationDao,
+    private val preferences: PreferencesRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) : LocationRepository {
+    init {
+        // Re-subscribe the provider when the user switches High accuracy / Battery saver.
+        scope.launch {
+            var previous: LocationAccuracyMode? = null
+            preferences.settingsState.collect { settings ->
+                val mode = settings.accuracyMode
+                if (previous != null && mode != previous) restartProvider()
+                previous = mode
+            }
+        }
+    }
+
+    private fun restartProvider() {
+        scope.launch {
+            engineMutex.withLock { collectJob?.cancelAndJoin(); collectJob = null }
+            refresh()
+        }
+    }
+
     private val mutableGps = MutableStateFlow(GpsState())
     override val gpsState: StateFlow<GpsState> = mutableGps.asStateFlow()
     private val owners = mutableSetOf<String>()
@@ -107,7 +129,8 @@ class LocationRepositoryImpl @Inject constructor(
                 collectJob = scope.launch {
                     try {
                         supervisorScope {
-                            source.fixes().collect { onRawFix(it) }
+                            val saver = preferences.settingsState.value.accuracyMode == LocationAccuracyMode.BALANCED
+                            source.fixes(saver).collect { onRawFix(it) }
                         }
                         invalidateFix { it.copy(fix = null, signal = GpsSignalState.NO_FIX,
                             isStarted = false, error = "Location provider stopped; retrying") }

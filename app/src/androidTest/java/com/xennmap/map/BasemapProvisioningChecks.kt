@@ -187,9 +187,15 @@ class BasemapProvisioningChecks(private val instrumentation: Instrumentation) {
         val restarted = BasemapAssetProvisioner(fixture.assets, AndroidBasemapDatabaseValidator())
         runBlocking { check(restarted.provision()) }
         check(restarted.status.value is BasemapStatus.Ready)
-        check(restarted.hashCount == 1) { "A new process must hash the existing map once" }
+        check(restarted.hashCount == 0) { "An untouched, stamped map must not be re-hashed on a new process" }
         check(restarted.copyCount == 0) { "A valid existing map must not be copied again" }
         check(restarted.lastValidationMillis >= 0)
+        // Without the verification stamp a new process falls back to one full hash.
+        check(File(fixture.assets.verificationMarker.parentFile, fixture.assets.verificationMarker.name + ".stamp").delete())
+        val unstamped = BasemapAssetProvisioner(fixture.assets, AndroidBasemapDatabaseValidator())
+        runBlocking { check(unstamped.provision()) }
+        check(unstamped.hashCount == 1) { "A new process without a stamp must hash the existing map once" }
+        check(unstamped.copyCount == 0)
     }
 
     private inner class Fixture(root: File, name: String, readers: BasemapReaderCoordinator = BasemapReaderCoordinator()) {

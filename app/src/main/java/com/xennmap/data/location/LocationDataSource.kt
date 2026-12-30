@@ -37,8 +37,16 @@ data class RawFix(
  * no internet connectivity.
  */
 interface LocationDataSource {
-    fun fixes(): Flow<RawFix>
+    /**
+     * @param batterySaver keeps satellite GPS (network-only positions are useless at sea)
+     *   but requests fixes less often and only after a few metres of movement.
+     */
+    fun fixes(batterySaver: Boolean = false): Flow<RawFix>
 }
+
+internal const val NORMAL_INTERVAL_MS = 1_000L
+internal const val SAVER_INTERVAL_MS = 3_000L
+internal const val SAVER_MIN_DISTANCE_M = 5f
 
 /** Google Play Services fused provider (preferred when available). */
 class FusedLocationDataSource(context: Context) : LocationDataSource {
@@ -46,10 +54,17 @@ class FusedLocationDataSource(context: Context) : LocationDataSource {
     private val client = LocationServices.getFusedLocationProviderClient(context)
 
     @SuppressLint("MissingPermission")
-    override fun fixes(): Flow<RawFix> = callbackFlow {
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000L)
-            .setMinUpdateIntervalMillis(500L)
-            .build()
+    override fun fixes(batterySaver: Boolean): Flow<RawFix> = callbackFlow {
+        val request = if (batterySaver) {
+            LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, SAVER_INTERVAL_MS)
+                .setMinUpdateIntervalMillis(SAVER_INTERVAL_MS)
+                .setMinUpdateDistanceMeters(SAVER_MIN_DISTANCE_M)
+                .build()
+        } else {
+            LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, NORMAL_INTERVAL_MS)
+                .setMinUpdateIntervalMillis(500L)
+                .build()
+        }
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 result.locations.forEach { location -> trySend(location.toRawFix(null)) }
@@ -68,7 +83,7 @@ class FusedLocationDataSource(context: Context) : LocationDataSource {
 class AospLocationDataSource(private val locationManager: LocationManager) : LocationDataSource {
 
     @SuppressLint("MissingPermission")
-    override fun fixes(): Flow<RawFix> = callbackFlow {
+    override fun fixes(batterySaver: Boolean): Flow<RawFix> = callbackFlow {
         val mainHandler = Handler(Looper.getMainLooper())
         var satelliteCount: Int? = null
 
@@ -88,8 +103,8 @@ class AospLocationDataSource(private val locationManager: LocationManager) : Loc
         try {
             locationManager.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER,
-                1_000L,
-                0f,
+                if (batterySaver) SAVER_INTERVAL_MS else NORMAL_INTERVAL_MS,
+                if (batterySaver) SAVER_MIN_DISTANCE_M else 0f,
                 listener,
                 Looper.getMainLooper(),
             )

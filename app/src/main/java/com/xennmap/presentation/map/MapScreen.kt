@@ -201,6 +201,7 @@ private fun MapScreenContent(
         engine.onMapLongTapped = { lat, lng -> vm.selectPoint(lat, lng) }
     }
 
+    val latestFix = rememberUpdatedState(ui.gps.fix)
     LaunchedEffect(Unit) {
         vm.commandBus.commands.collect { command ->
             when (command) {
@@ -210,7 +211,7 @@ private fun MapScreenContent(
                 }
                 is MapCommand.FlyTo -> engine.flyTo(command.latitude, command.longitude, command.zoom)
                 is MapCommand.CenterOnMe -> {
-                    val fix = ui.gps.fix
+                    val fix = latestFix.value
                     if (fix != null) engine.flyTo(fix.latitude, fix.longitude, 14.5)
                 }
                 is MapCommand.ShowTrack -> vm.showTrack(command.trackId)
@@ -222,11 +223,11 @@ private fun MapScreenContent(
     LaunchedEffect(ui.settings.layers.depthLabelsEnabled, ui.settings.depthUnit) {
         engine.setDepthLabels(ui.settings.layers.depthLabelsEnabled, ui.settings.depthUnit)
     }
-    LaunchedEffect(ui, trackPoints, darkMap) {
-        engine.renderer.apply(
-            MapRenderState(
+    // Keyed on the render inputs only: snackbars, sheets, depth text, camera saves and
+    // other UI-state churn no longer rebuild every map source.
+    val renderState = MapRenderState(
                 dark = darkMap,
-                coastlineJson = ui.coastline,
+                coastlineJson = null,
                 layers = ui.settings.layers,
                 places = ui.places,
                 selectedPlaceId = ui.selectedPlace?.id,
@@ -239,8 +240,7 @@ private fun MapScreenContent(
                 presetOutline = ui.presetOutline,
                 bathymetryRegionId = if (ui.depthDownloaded) "gebco2024_ph_whole" else null,
             )
-        )
-    }
+    LaunchedEffect(renderState) { engine.renderer.apply(renderState) }
 
     LaunchedEffect(ui.gps.fix?.latitude, ui.gps.fix?.longitude, ui.places, ui.navState.destination, ui.settings.layers.savedPlacesVisible) {
         engine.refreshLabelObstacles()

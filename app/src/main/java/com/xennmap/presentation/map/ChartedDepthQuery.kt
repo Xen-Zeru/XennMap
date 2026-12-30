@@ -51,7 +51,13 @@ class ChartedDepthQuery(
         position = next
         val request = ++generation
         job?.cancel()
-        mutable.value = ChartedDepthState(latitude, longitude, if (next == null) "GPS position unavailable" else "Loading charted depth…")
+        val previous = mutable.value
+        val nearby = next != null && previous.meters != null && previous.latitude != null && previous.longitude != null &&
+            com.xennmap.utils.GeoUtils.distanceMeters(previous.latitude, previous.longitude, next.first, next.second) < KEEP_WITHIN_METERS
+        // Small GPS moves stay inside the same ~450 m GEBCO cell: keep showing the reading
+        // instead of flashing "Loading…" on every fix; the fresh result replaces it shortly.
+        mutable.value = if (nearby) previous.copy(latitude = next!!.first, longitude = next.second)
+            else ChartedDepthState(latitude, longitude, if (next == null) "GPS position unavailable" else "Loading charted depth…")
         if (next == null) return
         job = scope.launch {
             delay(150) // Coalesce fast GPS updates; unchanged coordinates reuse the existing result.
@@ -61,5 +67,9 @@ class ChartedDepthQuery(
             ensureActive()
             if (request == generation) mutable.value = ChartedDepthState.from(result).copy(latitude = next.first, longitude = next.second)
         }
+    }
+
+    private companion object {
+        const val KEEP_WITHIN_METERS = 100.0
     }
 }

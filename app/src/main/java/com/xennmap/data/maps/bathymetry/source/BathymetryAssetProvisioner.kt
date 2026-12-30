@@ -31,14 +31,21 @@ class BathymetryAssetProvisioner(
     }
 
     fun provisionBlocking(): Boolean = synchronized(lock) {
-        _isProvisioned.value = false
         try {
             // Grids are independent of the raster: an unavailable overlay must not prevent queries.
             var complete = true
+            val stamps = readStamps()
+            val verified = HashMap<String, String>()
             bundled.entries.forEach { entry ->
                 try {
                     val destination = BundledBathymetryAssets.installedFile(context, entry.path)
-                    if (!entry.matches(destination)) copyVerified(entry, destination)
+                    // Files fully hashed on an earlier launch and untouched since (same size and
+                    // mtime) are trusted; only new, changed or unstamped files are re-hashed.
+                    val stamp = stampFor(entry, destination)
+                    if (stamps[entry.path] != stamp) {
+                        if (!entry.matches(destination)) copyVerified(entry, destination)
+                    }
+                    verified[entry.path] = stampFor(entry, destination)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -46,6 +53,7 @@ class BathymetryAssetProvisioner(
                     Log.e("XennMap/Bathymetry", "Provisioning failed: ${entry.path}", error)
                 }
             }
+            writeStamps(verified)
             _isProvisioned.value = complete
             Log.i("XennMap/Bathymetry", "Bundled GEBCO provisioning complete=$complete")
             complete
@@ -54,6 +62,32 @@ class BathymetryAssetProvisioner(
         } catch (error: Exception) {
             Log.e("XennMap/Bathymetry", "Cannot provision bundled GEBCO assets", error)
             false
+        }
+    }
+
+    private val stampFile: File get() = File(context.filesDir, "bathymetry/bundled/.verified")
+
+    private fun stampFor(entry: BundledBathymetryAssets.Entry, file: File): String =
+        "${entry.sha256}:${file.length()}:${file.lastModified()}"
+
+    private fun readStamps(): Map<String, String> = try {
+        stampFile.takeIf { it.isFile }?.readLines()?.mapNotNull { line ->
+            val tab = line.indexOf('\t')
+            if (tab > 0) line.substring(0, tab) to line.substring(tab + 1) else null
+        }?.toMap().orEmpty()
+    } catch (_: Exception) { emptyMap() }
+
+    private fun writeStamps(stamps: Map<String, String>) {
+        try {
+            val parent = stampFile.parentFile ?: return
+            check(parent.isDirectory || parent.mkdirs())
+            val staging = File(parent, stampFile.name + ".provisioning")
+            try {
+                staging.writeText(stamps.entries.joinToString("\n") { "${it.key}\t${it.value}" })
+                Os.rename(staging.absolutePath, stampFile.absolutePath)
+            } finally { staging.delete() }
+        } catch (error: Exception) {
+            Log.w("XennMap/Bathymetry", "Could not write verification stamps", error)
         }
     }
 
