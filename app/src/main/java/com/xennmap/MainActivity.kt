@@ -74,10 +74,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        val initialThemeMode = appViewModel.settings.value.themeMode
         setContent {
             // Only the theme matters here; camera saves and other settings must not recompose the root.
             val themeMode by remember { appViewModel.settings.map { it.themeMode }.distinctUntilChanged() }
-                .collectAsStateWithLifecycle(appViewModel.settings.value.themeMode)
+                .collectAsStateWithLifecycle(initialThemeMode)
             val systemDark = isSystemInDarkTheme()
             val palette = themeMode.palette(systemDark)
             val darkTheme = palette.isDark
