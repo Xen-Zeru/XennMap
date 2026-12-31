@@ -1,5 +1,6 @@
 package com.xennmap.presentation.tracks
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,13 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Route
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -117,7 +111,7 @@ fun RecordsList(
     if (ui.tracks.isEmpty()) {
         Column(modifier) {
             EmptyState(
-                icon = Icons.Rounded.Route,
+                icon = XennIcons.Route,
                 title = "No records yet",
                 message = "Navigate to a saved place, or tap Record trip, and your trail is saved here.",
             )
@@ -228,7 +222,7 @@ private fun TrackingControlCard(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { if (state.isPaused) onResume() else onPause() }) {
                             Icon(
-                                imageVector = if (state.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                imageVector = if (state.isPaused) XennIcons.PlayArrow else XennIcons.Pause,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -236,7 +230,7 @@ private fun TrackingControlCard(
                             Text(if (state.isPaused) "Resume" else "Pause")
                         }
                         OutlinedButton(onClick = onStop) {
-                            Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(XennIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("Stop")
                         }
@@ -251,7 +245,7 @@ private fun TrackingControlCard(
                     )
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onStart) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(XennIcons.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Record trip")
                     }
@@ -289,7 +283,7 @@ private fun TrackCard(
                 }
                 IconButton(onClick = onDelete, enabled = canDelete) {
                     Icon(
-                        Icons.Rounded.Delete,
+                        XennIcons.Delete,
                         contentDescription = "Delete ${track.name}",
                         tint = XennThemeExtended.colors.danger,
                     )
@@ -312,7 +306,7 @@ private fun TrackCard(
             }
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = onViewOnMap) {
-                Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("View on Map")
             }

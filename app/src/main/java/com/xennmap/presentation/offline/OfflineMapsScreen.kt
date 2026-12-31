@@ -1,5 +1,6 @@
 package com.xennmap.presentation.offline
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,16 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.CropFree
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.OfflineBolt
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -105,7 +96,7 @@ private fun OfflineMapsContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Offline Maps", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, contentDescription = "Close")
+                Icon(XennIcons.Close, contentDescription = "Close")
             }
         }
         Text(
@@ -124,7 +115,7 @@ private fun OfflineMapsContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Rounded.OfflineBolt,
+                    XennIcons.OfflineBolt,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(28.dp),
@@ -146,7 +137,7 @@ private fun OfflineMapsContent(
 
         Spacer(Modifier.height(12.dp))
         Button(onClick = { vm.setPresetsSheet(true) }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(XennIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("Download New Area")
         }
@@ -155,7 +146,7 @@ private fun OfflineMapsContent(
             vm.startCustomPicker()
             onOpenMap()
         }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.CropFree, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(XennIcons.CropFree, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("Custom Area — frame it on the map")
         }
@@ -166,7 +157,7 @@ private fun OfflineMapsContent(
 
         if (ui.regions.isEmpty()) {
             EmptyState(
-                icon = Icons.Rounded.Download,
+                icon = XennIcons.Download,
                 title = "No offline areas yet",
                 message = "Before you sail out, download your home waters so the map works without signal.",
             )
@@ -261,13 +252,13 @@ private fun RegionCard(
                 if (region.status == RegionStatus.COMPLETED) {
                     IconButton(onClick = onAdjust) {
                         Icon(
-                            Icons.Rounded.Edit,
+                            XennIcons.Edit,
                             contentDescription = "Adjust ${region.name}",
                         )
                     }
                     IconButton(onClick = onDelete) {
                         Icon(
-                            Icons.Rounded.Delete,
+                            XennIcons.Delete,
                             contentDescription = "Delete ${region.name}",
                             tint = XennThemeExtended.colors.danger,
                         )
@@ -284,7 +275,7 @@ private fun RegionCard(
             if (region.status == RegionStatus.FAILED) {
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(onClick = onRetry) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(XennIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Try again")
                 }
@@ -374,7 +365,7 @@ private fun PresetsSheet(
                                 Spacer(Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(onClick = { onShowOnMap(preset) }) {
-                                        Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("Show on map")
                                     }
@@ -387,7 +378,7 @@ private fun PresetsSheet(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Warning,
+                    XennIcons.Warning,
                     contentDescription = null,
                     tint = XennThemeExtended.colors.warning,
                     modifier = Modifier.size(14.dp),

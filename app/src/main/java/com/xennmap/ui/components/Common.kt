@@ -1,5 +1,6 @@
 package com.xennmap.ui.components
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,10 +38,6 @@ import com.xennmap.ui.theme.CategoryColorWaypoint
 import com.xennmap.ui.theme.XennPalette
 import com.xennmap.ui.theme.XennSpacing
 import com.xennmap.ui.theme.XennThemeExtended
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
@@ -274,9 +271,9 @@ fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         placeholder = { Text(placeholder) },
-        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        leadingIcon = { Icon(XennIcons.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) {
-            { IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Rounded.Close, contentDescription = "Clear search") } }
+            { IconButton(onClick = { onQueryChange("") }) { Icon(XennIcons.Close, contentDescription = "Clear search") } }
         } else null,
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
@@ -289,7 +286,7 @@ fun SearchField(
 fun Disclaimer(modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            imageVector = Icons.Rounded.Warning,
+            imageVector = XennIcons.Warning,
             contentDescription = null,
             tint = XennThemeExtended.colors.warning,
             modifier = Modifier.size(16.dp),

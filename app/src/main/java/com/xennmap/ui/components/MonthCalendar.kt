@@ -1,5 +1,6 @@
 package com.xennmap.ui.components
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -78,7 +76,7 @@ fun MonthCalendar(
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { shownMonth = month.minusMonths(1).toString() }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month")
+                    Icon(XennIcons.ChevronLeft, contentDescription = "Previous month")
                 }
                 Text(
                     CalendarGrid.title(month),
@@ -87,7 +85,7 @@ fun MonthCalendar(
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
                 IconButton(onClick = { shownMonth = month.plusMonths(1).toString() }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month")
+                    Icon(XennIcons.ChevronRight, contentDescription = "Next month")
                 }
             }
             Row(Modifier.fillMaxWidth()) {

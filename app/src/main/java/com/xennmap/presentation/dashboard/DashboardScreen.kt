@@ -1,5 +1,6 @@
 package com.xennmap.presentation.dashboard
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.layout.Arrangement
@@ -14,11 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Anchor
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,7 +52,7 @@ fun DashboardScreen(
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Rounded.Anchor,
+                XennIcons.Anchor,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(34.dp),
@@ -118,13 +114,13 @@ fun DashboardScreen(
             StatCard(
                 value = "${ui.placeCount}",
                 label = "Saved locations",
-                icon = Icons.Rounded.Place,
+                icon = XennIcons.Place,
                 modifier = Modifier.weight(1f),
             )
             StatCard(
                 value = ui.lastTrip?.let { FormatUtils.distance(it.distanceMeters, ui.distanceUnit) } ?: "—",
                 label = ui.lastTrip?.destination?.let { "Last trip · To ${it.name}" } ?: "Last trip",
-                icon = Icons.Rounded.Route,
+                icon = XennIcons.Route,
                 modifier = Modifier.weight(1f),
                 onClick = onOpenRecords,
             )
@@ -137,7 +133,7 @@ fun DashboardScreen(
                 .fillMaxWidth()
                 .height(56.dp),
         ) {
-            Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text("OPEN MAP", style = MaterialTheme.typography.titleMedium)
         }

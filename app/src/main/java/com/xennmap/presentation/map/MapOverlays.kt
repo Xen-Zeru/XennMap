@@ -1,5 +1,6 @@
 package com.xennmap.presentation.map
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,26 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.NearMe
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.Water
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -90,11 +71,11 @@ fun MapControls(
     modifier: Modifier = Modifier,
 ) {
     val buttons: @Composable () -> Unit = {
-        if(!measuring) RoundControlButton(icon = Icons.Rounded.Straighten, description = "Measure distance", onClick = onMeasure)
-        RoundControlButton(icon = Icons.Rounded.Layers, description = "Map layers", onClick = onLayers)
-        RoundControlButton(icon = Icons.Rounded.MyLocation, description = "Center on me", onClick = onMyLocation)
+        if(!measuring) RoundControlButton(icon = XennIcons.Straighten, description = "Measure distance", onClick = onMeasure)
+        RoundControlButton(icon = XennIcons.Layers, description = "Map layers", onClick = onLayers)
+        RoundControlButton(icon = XennIcons.MyLocation, description = "Center on me", onClick = onMyLocation)
         RoundControlButton(
-            icon = Icons.Rounded.Explore,
+            icon = XennIcons.Explore,
             description = "Compass — reset north",
             onClick = onCompass,
             badge = if (bearing % 360.0 == 0.0) null else "${bearing.roundToInt().mod(360)}°",
@@ -161,7 +142,7 @@ fun LocationCard(
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onToggleCollapse, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                        imageVector = if (collapsed) XennIcons.ExpandMore else XennIcons.ExpandLess,
                         contentDescription = if (collapsed) "Expand location card" else "Collapse location card",
                         tint = XennThemeExtended.colors.textSecondary,
                     )
@@ -242,7 +223,7 @@ fun LocationCard(
                     onClick = onMarkLocation,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) {
-                    Icon(Icons.Rounded.NearMe, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(XennIcons.NearMe, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Mark Location", style = MaterialTheme.typography.titleSmall)
                 }
@@ -255,7 +236,7 @@ fun LocationCard(
 @Composable
 private fun CompactDepthRow(reading: ChartedDepthState, unit: DepthUnit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.Water, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+        Icon(XennIcons.Water, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
         if (reading.meters != null) {
             Text(FormatUtils.depth(reading.meters, unit), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
         }
@@ -292,7 +273,7 @@ fun SelectedPointSheet(
             Text("Selected Location", style = MaterialTheme.typography.titleLarge)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.Place,
+                    imageVector = XennIcons.Place,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
@@ -314,18 +295,18 @@ fun SelectedPointSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Button(onClick = onSave, modifier = Modifier.weight(1.2f)) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Save", maxLines = 1)
                 }
                 OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1.2f)) {
-                    Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Navigate", maxLines = 1)
                 }
                 OutlinedButton(onClick = onCancel, modifier = Modifier.weight(0.6f)) {
                     Icon(
-                        Icons.Rounded.Close,
+                        XennIcons.Close,
                         contentDescription = "Cancel",
                         modifier = Modifier.size(18.dp),
                     )
@@ -448,7 +429,7 @@ fun NavigationCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.Navigation,
+                    imageVector = XennIcons.Navigation,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(18.dp),
@@ -555,7 +536,7 @@ fun NavigationCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Icon(
-                            imageVector = if (phase == NavPhase.ACTIVE) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            imageVector = if (phase == NavPhase.ACTIVE) XennIcons.Pause else XennIcons.PlayArrow,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -629,7 +610,7 @@ fun LayersSheet(
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.Warning,
+                        imageVector = XennIcons.Warning,
                         contentDescription = null,
                         tint = XennThemeExtended.colors.warning,
                         modifier = Modifier.size(14.dp),
@@ -741,7 +722,7 @@ fun PlaceSheet(
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                    Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Navigate", maxLines = 1)
                 }
@@ -751,11 +732,11 @@ fun PlaceSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Edit place", modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Edit, contentDescription = "Edit place", modifier = Modifier.size(18.dp))
                 }
                 OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
-                        imageVector = if (place.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        imageVector = if (place.isFavorite) XennIcons.Star else XennIcons.StarBorder,
                         contentDescription = if (place.isFavorite) "Remove from favorites" else "Add to favorites",
                         tint = if (place.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
@@ -763,7 +744,7 @@ fun PlaceSheet(
                 }
                 OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
-                        Icons.Rounded.Delete,
+                        XennIcons.Delete,
                         contentDescription = "Delete place",
                         tint = XennThemeExtended.colors.danger,
                         modifier = Modifier.size(18.dp),

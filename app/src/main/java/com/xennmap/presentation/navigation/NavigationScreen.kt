@@ -1,5 +1,6 @@
 package com.xennmap.presentation.navigation
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.heightIn
@@ -18,11 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -123,7 +119,7 @@ fun NavigationScreen(
 
         if (ui.places.isEmpty()) {
             EmptyState(
-                icon = Icons.Rounded.Place,
+                icon = XennIcons.Place,
                 title = if (ui.query.isBlank()) "No saved places yet" else "No matching places",
                 message = if (ui.query.isBlank()) "Save places from the map or Locations tab, then navigate back to them here."
                     else "Try another search.",
@@ -215,7 +211,7 @@ private fun DestinationCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Place,
+                    XennIcons.Place,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
@@ -224,7 +220,7 @@ private fun DestinationCard(
                 Text(place.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (place.isFavorite) {
                     Icon(
-                        Icons.Rounded.Star,
+                        XennIcons.Star,
                         contentDescription = "Favorite",
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(16.dp),
@@ -263,7 +259,7 @@ private fun DestinationCard(
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                        Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Start", maxLines = 1)
                     }
@@ -294,7 +290,7 @@ private fun ActiveSessionCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Navigation,
+                    XennIcons.Navigation,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(18.dp),

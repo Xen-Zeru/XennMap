@@ -1,15 +1,10 @@
 package com.xennmap.presentation
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -48,11 +43,11 @@ object Routes {
 private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
 private val bottomTabs = listOf(
-    BottomTab(Routes.DASHBOARD, "Home", Icons.Rounded.Home),
-    BottomTab(Routes.MAP, "Map", Icons.Rounded.Map),
-    BottomTab(Routes.NAVIGATION, "Navigate", Icons.Rounded.Navigation),
-    BottomTab(Routes.LOCATIONS, "Locations", Icons.Rounded.Place),
-    BottomTab(Routes.PROFILE, "Settings", Icons.Rounded.Settings),
+    BottomTab(Routes.DASHBOARD, "Home", XennIcons.Home),
+    BottomTab(Routes.MAP, "Map", XennIcons.Map),
+    BottomTab(Routes.NAVIGATION, "Navigate", XennIcons.Navigation),
+    BottomTab(Routes.LOCATIONS, "Locations", XennIcons.Place),
+    BottomTab(Routes.PROFILE, "Settings", XennIcons.Settings),
 )
 
 @Composable
