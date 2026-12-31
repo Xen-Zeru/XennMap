@@ -19,28 +19,24 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Anchor
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Water
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,85 +76,6 @@ import com.xennmap.ui.theme.XennThemeExtended
 import com.xennmap.utils.FormatUtils
 import com.xennmap.utils.GeoUtils
 import kotlin.math.roundToInt
-
-// ------------------------------------------------------------------- top bar
-
-@Composable
-fun MapTopBar(
-    online: Boolean,
-    gps: GpsState,
-    onSearch: () -> Unit,
-    onOpenDashboard: () -> Unit,
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    GlassPanel(modifier = modifier) {
-        Row(
-            modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Anchor,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = "XennMap",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.width(10.dp))
-            StatusChip(
-                label = if (online) "Online" else "Offline",
-                tone = if (online) StatusTone.SAFE else StatusTone.WARNING,
-            )
-            Spacer(Modifier.width(6.dp))
-            StatusChip(
-                label = gpsLabel(gps),
-                tone = gpsTone(gps),
-            )
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onSearch) {
-                Icon(Icons.Rounded.Search, contentDescription = "Search locations")
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Menu")
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Settings") },
-                        onClick = { menuOpen = false; onOpenSettings() },
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun gpsLabel(gps: GpsState): String = when {
-    !gps.isStarted -> "GPS Off"
-    else -> when (gps.signal) {
-        com.xennmap.domain.model.GpsSignalState.NO_FIX -> "No Signal"
-        com.xennmap.domain.model.GpsSignalState.ACQUIRING -> "Searching"
-        com.xennmap.domain.model.GpsSignalState.GOOD -> "GPS Strong"
-        com.xennmap.domain.model.GpsSignalState.FAIR -> "GPS Fair"
-        com.xennmap.domain.model.GpsSignalState.POOR -> "GPS Weak"
-    }
-}
-
-private fun gpsTone(gps: GpsState): StatusTone = when {
-    !gps.isStarted -> StatusTone.NEUTRAL
-    else -> when (gps.signal) {
-        com.xennmap.domain.model.GpsSignalState.NO_FIX -> StatusTone.DANGER
-        com.xennmap.domain.model.GpsSignalState.ACQUIRING -> StatusTone.WARNING
-        com.xennmap.domain.model.GpsSignalState.GOOD -> StatusTone.SAFE
-        com.xennmap.domain.model.GpsSignalState.FAIR -> StatusTone.WARNING
-        com.xennmap.domain.model.GpsSignalState.POOR -> StatusTone.DANGER
-    }
-}
 
 // ------------------------------------------------------------------ controls
 

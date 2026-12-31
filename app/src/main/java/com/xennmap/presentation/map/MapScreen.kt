@@ -287,19 +287,6 @@ private fun MapScreenContent(
             }
         }
 
-        MapTopBar(
-            online = ui.online,
-            gps = ui.gps,
-            onSearch = onOpenLocations,
-            onOpenDashboard = onOpenDashboard,
-            onOpenSettings = onOpenProfile,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .fillMaxWidth(),
-        )
-
         MapControls(
             bearing = ui.camera.bearing,
             measuring = measurement.active,
