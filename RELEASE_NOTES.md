@@ -51,8 +51,7 @@ target API 35. Same production signing identity.
 - Slimmer tab bar, smaller map buttons and tighter card padding; records show their stats
   and View on Map on one row.
 - New app icon: the XennMap navigator robot with a map pin and compass.
-- Home no longer shows the Notify Locations list or the safety notice (the notice stays on
-  Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
+- Home no longer shows the Notify Locations list or the safety notice. The Notify feature is hidden for now: its buttons are gone from
   Navigate; the stored flag is kept so it can return without a migration.
 
 ## Saved locations
