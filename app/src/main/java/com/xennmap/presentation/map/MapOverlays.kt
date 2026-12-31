@@ -534,21 +534,6 @@ fun NavigationCard(
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = XennThemeExtended.colors.warning,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = com.xennmap.ui.components.DISCLAIMER_TEXT,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = XennThemeExtended.colors.textSecondary,
-                )
-            }
         }
     }
 }

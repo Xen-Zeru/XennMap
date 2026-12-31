@@ -91,8 +91,6 @@ fun NavigationScreen(
             com.xennmap.presentation.tracks.RecordsList(vm = recordsVm, onGoToMap = onGoToMap, modifier = Modifier.weight(1f))
             return@Column
         }
-        com.xennmap.ui.components.Disclaimer()
-        Spacer(Modifier.height(12.dp))
         com.xennmap.ui.components.SearchField(
             query = ui.query,
             onQueryChange = vm::setQuery,
