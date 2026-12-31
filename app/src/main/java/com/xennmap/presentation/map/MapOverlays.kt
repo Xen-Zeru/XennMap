@@ -138,6 +138,8 @@ fun LocationCard(
     gps: GpsState,
     heading: Float? = gps.fix?.bearingDeg,
     compassUnreliable: Boolean = false,
+    /** Drives the compass dial: the phone's compass, so it turns as the phone turns. */
+    dialHeadingDeg: Float? = heading,
     distanceUnit: DistanceUnit,
     speedUnit: SpeedUnit,
     reading: ChartedDepthState,
@@ -215,7 +217,7 @@ fun LocationCard(
                             coordinates()
                         }
                         Spacer(Modifier.width(8.dp))
-                        com.xennmap.ui.components.CompassDial(headingDeg = heading, unreliable = compassUnreliable)
+                        com.xennmap.ui.components.CompassDial(headingDeg = dialHeadingDeg, unreliable = compassUnreliable)
                     }
                 }
                 if (recording != null) {

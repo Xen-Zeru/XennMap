@@ -344,13 +344,15 @@ private fun MapScreenContent(
                     onEnd = { vm.endNavigation() },
                     recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                     speedMps = ui.gps.fix?.speedMps,
-                    headingDeg = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    // The dial follows the phone like a handheld compass; GPS course only without a magnetometer.
+                    headingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
                     compassUnreliable = ui.compass?.unreliable == true,
                 )
             } else if(!measurement.active) {
                 LocationCard(
                     gps = ui.gps,
                     heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    dialHeadingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
                     compassUnreliable = ui.compass?.unreliable == true,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,

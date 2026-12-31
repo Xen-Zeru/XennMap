@@ -38,6 +38,8 @@ target API 35. Same production signing identity.
 - The map's Current Location and navigation cards show a compass dial (true north) that
   turns with your heading; while navigating it adds a red arrow to the destination and a
   red arc for how far off course you are. The map buttons moved to the top right.
+  The dial follows the phone's compass, so it turns as you turn the phone, even while
+  moving; the Heading number still uses the GPS course while moving.
 - Small stats (Speed, Est. travel time, Direction, Accuracy, REC) are larger and darker.
 - Home no longer shows the Notify Locations list or the safety notice (the notice stays on
   Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
