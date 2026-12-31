@@ -141,6 +141,8 @@ fun DashboardScreen(
             Spacer(Modifier.width(8.dp))
             Text("OPEN MAP", style = MaterialTheme.typography.titleMedium)
         }
+        Spacer(Modifier.height(16.dp))
+        com.xennmap.ui.components.MonthCalendar()
         Spacer(Modifier.height(24.dp))
     }
 }
