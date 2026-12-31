@@ -91,38 +91,55 @@ fun TracksScreen(
         Spacer(Modifier.height(16.dp))
         Text("History", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-
-        if (ui.tracks.isEmpty()) {
-            EmptyState(
-                icon = Icons.Rounded.Route,
-                title = "No trips recorded yet",
-                message = "Tap Start Tracking before you leave the dock — XennMap will draw your trail on the map.",
-            )
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
-            ) {
-                items(ui.tracks, key = { it.id }) { track ->
-                    TrackCard(
-                        track = track,
-                        distanceUnit = ui.distanceUnit,
-                        onViewOnMap = {
-                            vm.viewOnMap(track)
-                            onGoToMap()
-                        },
-                        canDelete = !ui.isDeleting &&
-                            (ui.tracking as? TrackingController.State.Recording)?.trackId != track.id,
-                        onDelete = { vm.requestDelete(track) },
-                    )
-                }
-            }
-        }
+        RecordsList(vm = vm, onGoToMap = onGoToMap, modifier = Modifier.weight(1f))
     }
 
     // Bottom-anchored like every other screen (it previously covered the title).
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         SnackbarHost(hostState = snackbar, modifier = Modifier.padding(16.dp))
+    }
+}
+
+/**
+ * Navigate Records: every recorded trip, newest first. Navigation records are titled by their
+ * destination; trips recorded without one (and every trip before v1.0.7) are "Free trip".
+ * Also owns the delete confirmation.
+ */
+@Composable
+fun RecordsList(
+    vm: TracksViewModel,
+    onGoToMap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ui by vm.uiState.collectAsStateWithLifecycle()
+    if (ui.tracks.isEmpty()) {
+        Column(modifier) {
+            EmptyState(
+                icon = Icons.Rounded.Route,
+                title = "No records yet",
+                message = "Navigate to a saved place, or tap Record trip, and your trail is saved here.",
+            )
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
+        ) {
+            items(ui.tracks, key = { it.id }) { track ->
+                TrackCard(
+                    track = track,
+                    distanceUnit = ui.distanceUnit,
+                    onViewOnMap = {
+                        vm.viewOnMap(track)
+                        onGoToMap()
+                    },
+                    canDelete = !ui.isDeleting &&
+                        (ui.tracking as? TrackingController.State.Recording)?.trackId != track.id,
+                    onDelete = { vm.requestDelete(track) },
+                )
+            }
+        }
     }
 
     ui.deleteCandidate?.let { track ->
@@ -137,6 +154,20 @@ fun TracksScreen(
             dismissOnConfirm = false,
         )
     }
+}
+
+/** Free-trip controls (no destination): Record trip when idle, live stats with Pause/Stop while recording. */
+@Composable
+fun FreeTripCard(vm: TracksViewModel) {
+    val ui by vm.uiState.collectAsStateWithLifecycle()
+    TrackingControlCard(
+        tracking = ui.tracking,
+        distanceUnit = ui.distanceUnit,
+        onStart = vm::startTracking,
+        onPause = vm::pauseTracking,
+        onResume = vm::resumeTracking,
+        onStop = vm::stopTracking,
+    )
 }
 
 @Composable
@@ -163,7 +194,7 @@ private fun TrackingControlCard(
                         now = System.currentTimeMillis()
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Recording trip", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(state.destinationName?.let { "Recording · To $it" } ?: "Recording free trip", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         StatusChip(
                             label = if (state.interrupted) "Interrupted" else if (state.isPaused) "Paused" else "Recording",
                             tone = if (state.interrupted || state.isPaused) StatusTone.WARNING else StatusTone.SAFE,
@@ -203,9 +234,9 @@ private fun TrackingControlCard(
                     }
                 }
                 TrackingController.State.Idle -> {
-                    Text("Ready to record", style = MaterialTheme.typography.titleMedium)
+                    Text("Free trip", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Your trail is drawn behind your position marker while tracking.",
+                        "Record a trail without a destination. Navigating to a place records automatically.",
                         style = MaterialTheme.typography.bodySmall,
                         color = XennThemeExtended.colors.textSecondary,
                     )
@@ -213,7 +244,7 @@ private fun TrackingControlCard(
                     Button(onClick = onStart) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Start Tracking")
+                        Text("Record trip")
                     }
                 }
             }
@@ -237,9 +268,12 @@ private fun TrackCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(track.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        FormatUtils.shortDate(track.startedAt),
+                        track.destination?.let { "To ${it.name}" } ?: "Free trip",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        FormatUtils.dateTime(track.startedAt),
                         style = MaterialTheme.typography.bodySmall,
                         color = XennThemeExtended.colors.textSecondary,
                     )

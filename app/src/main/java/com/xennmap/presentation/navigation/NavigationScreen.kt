@@ -33,8 +33,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -47,11 +50,18 @@ import com.xennmap.ui.theme.XennThemeExtended
 import com.xennmap.utils.FormatUtils
 import com.xennmap.utils.GeoUtils
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun NavigationScreen(
     onGoToMap: () -> Unit,
+    initialTab: NavigateTab = NavigateTab.GO,
     vm: NavigationViewModel = hiltViewModel(),
+    recordsVm: com.xennmap.presentation.tracks.TracksViewModel = hiltViewModel(),
 ) {
+    var tab by androidx.compose.runtime.saveable.rememberSaveable(initialTab) { androidx.compose.runtime.mutableStateOf(initialTab) }
+    val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val recording by vm.recording.collectAsStateWithLifecycle()
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val selectedDepth by vm.selectedDepth.collectAsStateWithLifecycle()
     val sessionDepth by vm.sessionDestinationDepth.collectAsStateWithLifecycle()
@@ -65,11 +75,25 @@ fun NavigationScreen(
         Spacer(Modifier.height(12.dp))
         Text("Navigate", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Pick a saved place and follow the bearing.",
+            "Follow the bearing to a saved place. Every trip is recorded to Records.",
             style = MaterialTheme.typography.bodyMedium,
             color = XennThemeExtended.colors.textSecondary,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
+        androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            NavigateTab.entries.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = tab == option,
+                    onClick = { tab = option },
+                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, NavigateTab.entries.size),
+                ) { Text(option.label) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        if (tab == NavigateTab.RECORDS) {
+            com.xennmap.presentation.tracks.RecordsList(vm = recordsVm, onGoToMap = onGoToMap, modifier = Modifier.weight(1f))
+            return@Column
+        }
         com.xennmap.ui.components.Disclaimer()
         Spacer(Modifier.height(12.dp))
         com.xennmap.ui.components.SearchField(
@@ -83,6 +107,8 @@ fun NavigationScreen(
         if (session.isRunning && session.destination != null) {
             ActiveSessionCard(
                 viewModel = vm,
+                recording = recording as? com.xennmap.data.tracking.TrackingController.State.Recording,
+                onEnded = { scope.launch { snackbar.showSnackbar("Saved to Records") } },
                 plan = ui.active,
                 distanceUnit = ui.settings.distanceUnit,
                 destinationDepth = sessionDepth,
@@ -90,6 +116,10 @@ fun NavigationScreen(
                 isNotify = session.destination?.let { dest -> notifyIds.contains(dest.id) } == true,
                 onGoToMap = onGoToMap,
             )
+            Spacer(Modifier.height(12.dp))
+        } else {
+            // No navigation: free-trip recording (Record trip / live stats).
+            com.xennmap.presentation.tracks.FreeTripCard(recordsVm)
             Spacer(Modifier.height(12.dp))
         }
 
@@ -132,6 +162,40 @@ fun NavigationScreen(
                 }
             }
         }
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        androidx.compose.material3.SnackbarHost(hostState = snackbar, modifier = Modifier.padding(16.dp))
+    }
+}
+
+/** Within this distance the destination counts as reached (nothing stops automatically). */
+internal const val ARRIVAL_RADIUS_METERS = 50.0
+
+/** The two halves of the Navigate tab. */
+enum class NavigateTab(val label: String) { GO("Go"), RECORDS("Records") }
+
+/** "● REC 2.3 km · 0:12:40": the live Navigate Record, ticking each second while active. */
+@Composable
+internal fun RecordingLine(
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording,
+    distanceUnit: com.xennmap.domain.model.DistanceUnit,
+) {
+    var now by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(recording.isPaused, recording.activeSince) {
+        while (!recording.isPaused) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1_000) }
+        now = System.currentTimeMillis()
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (recording.isPaused) "❚❚ REC" else "● REC",
+            style = MaterialTheme.typography.labelLarge,
+            color = if (recording.isPaused) XennThemeExtended.colors.warning else XennThemeExtended.colors.danger,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "${FormatUtils.distance(recording.distanceMeters, distanceUnit)} · ${FormatUtils.duration(recording.elapsedMillis(now))}",
+            style = MaterialTheme.typography.titleSmall,
+        )
     }
 }
 
@@ -231,6 +295,8 @@ private fun DestinationCard(
 @Composable
 private fun ActiveSessionCard(
     viewModel: NavigationViewModel,
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording?,
+    onEnded: () -> Unit,
     plan: com.xennmap.domain.model.NavigationPlan?,
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
     destinationDepth: Double?,
@@ -294,6 +360,18 @@ private fun ActiveSessionCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
             }
+            if (recording != null && recording.linked) {
+                Spacer(Modifier.height(8.dp))
+                RecordingLine(recording, distanceUnit)
+            }
+            if (plan != null && plan.distanceMeters <= ARRIVAL_RADIUS_METERS) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Arrived — tap End to save this record",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = XennThemeExtended.colors.safe,
+                )
+            }
             Spacer(Modifier.height(8.dp))
             if (FeatureAvailability.bathymetryControlsEnabled) {
                 Text(
@@ -308,7 +386,7 @@ private fun ActiveSessionCard(
                 OutlinedButton(onClick = { if (session.isActive) viewModel.pause() else viewModel.resume() }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(if (session.isActive) "Pause" else "Resume", maxLines = 1)
                 }
-                OutlinedButton(onClick = { viewModel.end() }, modifier = Modifier.weight(0.8f).heightIn(min = 52.dp)) { Text("End", maxLines = 1) }
+                OutlinedButton(onClick = { val saved = recording?.linked == true; viewModel.end(); if (saved) onEnded() }, modifier = Modifier.weight(0.8f).heightIn(min = 52.dp)) { Text("End", maxLines = 1) }
                 OutlinedButton(onClick = onGoToMap, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Map", maxLines = 1) }
             }
             Spacer(Modifier.height(8.dp))

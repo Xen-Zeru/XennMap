@@ -52,11 +52,20 @@ fun PlaceEditorSheet(
     title: String = "Save Location",
     estimatedDepth: ChartDepth? = null,
     depthUnit: DepthUnit = DepthUnit.METERS,
-    onSave: (name: String, category: PlaceCategory, note: String) -> Unit,
+    /** When editing: the place's original save time (0 when creating a new place). */
+    createdAt: Long = 0,
+    updatedAt: Long = 0,
+    onSave: (name: String, category: PlaceCategory, note: String, savedAt: Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var name by remember { mutableStateOf(initialName) }
+    val creating = createdAt <= 0
+    // The save time is fixed when the sheet opens: it is shown, used in the default name and stored.
+    val savedAt = remember { System.currentTimeMillis() }
+    var name by remember {
+        mutableStateOf(if (creating && initialName.isBlank()) PlaceDefaults.defaultName(initialCategory, savedAt) else initialName)
+    }
+    var nameEdited by remember { mutableStateOf(!creating || initialName.isNotBlank()) }
     var note by remember { mutableStateOf(initialNote) }
     var category by remember { mutableStateOf(initialCategory) }
     var nameError by remember { mutableStateOf(false) }
@@ -83,6 +92,12 @@ fun PlaceEditorSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
+            Text(
+                text = if (creating) "Saved: ${FormatUtils.dateTime(savedAt)}"
+                    else PlaceDefaults.savedLine(createdAt, updatedAt),
+                style = MaterialTheme.typography.bodyMedium,
+                color = XennThemeExtended.colors.textSecondary,
+            )
             if (FeatureAvailability.bathymetryControlsEnabled) {
                 Text(
                     text = estimatedDepth?.let {
@@ -95,7 +110,7 @@ fun PlaceEditorSheet(
             }
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it; nameError = false },
+                onValueChange = { name = it; nameEdited = true; nameError = false },
                 label = { Text("Location name") },
                 isError = nameError,
                 supportingText = if (nameError) {
@@ -112,7 +127,11 @@ fun PlaceEditorSheet(
                 PlaceCategory.entries.forEach { candidate ->
                     FilterChip(
                         selected = category == candidate,
-                        onClick = { category = candidate },
+                        onClick = {
+                            category = candidate
+                            // Keep the automatic name in step until the user types their own.
+                            if (creating && !nameEdited) name = PlaceDefaults.defaultName(candidate, savedAt)
+                        },
                         label = { Text(candidate.label) },
                     )
                 }
@@ -138,7 +157,7 @@ fun PlaceEditorSheet(
                         if (name.isBlank()) {
                             nameError = true
                         } else {
-                            onSave(name.trim(), category, note.trim())
+                            onSave(name.trim(), category, note.trim(), savedAt)
                             onDismiss()
                         }
                     },

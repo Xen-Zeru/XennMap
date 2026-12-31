@@ -52,7 +52,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
                 runner.sendStatus(0,Bundle().apply { putString("stream","Actual renderer emits separate lines, no gap bridge\n") })
             }
             runner.finish(Activity.RESULT_OK, Bundle().apply {
-                putString("stream", "Room v1→v4/v2→v4, v4 reopen, unknown-path preservation, and session transaction checks passed\n")
+                putString("stream", "Room v1→v5/v2→v5, v5 reopen, unknown-path preservation, and session transaction checks passed\n")
             })
         } catch (error: Throwable) {
             runner.finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream", error.stackTraceToString()) })
@@ -93,7 +93,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
             db.beginTransaction()
             try {
                 db.execSQL("DROP TABLE session_state")
-                // v4 added tracks.activeMillis: rebuild tracks with only the legacy columns.
+                // v4/v5 added tracks.activeMillis and destination columns: rebuild tracks with only the legacy columns.
                 db.execSQL("""CREATE TABLE new_tracks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, startedAt INTEGER NOT NULL,
                     endedAt INTEGER NOT NULL, pointCount INTEGER NOT NULL, distanceMeters REAL NOT NULL
@@ -159,7 +159,9 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
             trackId = 41, recordingPhase = "INTERRUPTED", segment = 2, ownerToken = "old-process", updatedAt = 4321,
         )
         current(context).use { db ->
-            check(db.openHelper.writableDatabase.version == 4)
+            check(db.openHelper.writableDatabase.version == 5)
+            // v5: legacy trips become Free trips (no destination snapshot).
+            check(db.trackDao().byId(41)?.destinationName == null)
             check(SessionStore(db).load() == SessionEntity())
             check(snapshot(context, legacyColumns = version == 1) == before)
             check(db.trackDao().points(41).map { it.segmentId } == listOf(0, 0))
@@ -173,7 +175,7 @@ class MigrationSessionChecks(private val runner: Instrumentation) {
         }
         check(preferenceFile.readBytes().contentEquals(preferenceBytes))
         check(withPreferences(preferenceFile) { it.data.first().asMap() } == settings)
-        log("v$version→v4 and reopen preserve all legacy rows, point values, and isolated DataStore bytes/values")
+        log("v$version→v5 and reopen preserve all legacy rows, point values, and isolated DataStore bytes/values")
     }
 
     /** The production Context delegate caches one instance globally, so each fixture owns its factory and scope. */

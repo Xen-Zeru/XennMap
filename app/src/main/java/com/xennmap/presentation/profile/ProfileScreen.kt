@@ -67,7 +67,7 @@ fun ProfileScreen(
             .padding(horizontal = 16.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        Text("Settings", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Appearance, units, location and your offline data",
             style = MaterialTheme.typography.bodyMedium,

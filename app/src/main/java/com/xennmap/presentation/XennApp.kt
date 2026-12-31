@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -33,7 +33,7 @@ import com.xennmap.presentation.locations.LocationsScreen
 import com.xennmap.presentation.map.MapScreen
 import com.xennmap.presentation.navigation.NavigationScreen
 import com.xennmap.presentation.profile.ProfileScreen
-import com.xennmap.presentation.tracks.TracksScreen
+import com.xennmap.presentation.navigation.NavigateTab
 
 object Routes {
     const val DASHBOARD = "dashboard"
@@ -48,11 +48,11 @@ object Routes {
 private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
 private val bottomTabs = listOf(
+    BottomTab(Routes.DASHBOARD, "Home", Icons.Rounded.Home),
     BottomTab(Routes.MAP, "Map", Icons.Rounded.Map),
-    BottomTab(Routes.LOCATIONS, "Locations", Icons.Rounded.Place),
     BottomTab(Routes.NAVIGATION, "Navigate", Icons.Rounded.Navigation),
-    BottomTab(Routes.TRACKS, "Tracks", Icons.Rounded.Route),
-    BottomTab(Routes.PROFILE, "Profile", Icons.Rounded.Person),
+    BottomTab(Routes.LOCATIONS, "Locations", Icons.Rounded.Place),
+    BottomTab(Routes.PROFILE, "Settings", Icons.Rounded.Settings),
 )
 
 @Composable
@@ -65,9 +65,9 @@ fun XennApp(
     onOpenNotificationSettings: () -> Unit = {},
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    // Dashboard is the home screen: keep the tabs visible there (none selected) so it is never a dead end.
-    val showBottomBar = currentRoute == Routes.DASHBOARD || bottomTabs.any { it.route == currentRoute }
+    // Strip optional arguments ("navigation?tab={tab}") so the tab matches its base route.
+    val currentRoute = backStackEntry?.destination?.route?.substringBefore('?')
+    val showBottomBar = bottomTabs.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -113,7 +113,7 @@ fun XennApp(
                     DashboardScreen(
                         onOpenMap = { navController.navigateTo(Routes.MAP) },
                         onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
-                        onOpenTracks = { navController.navigateTo(Routes.TRACKS) },
+                        onOpenRecords = { navController.openRecords() },
                     )
                 }
                 composable(Routes.MAP) {
@@ -126,11 +126,26 @@ fun XennApp(
                 composable(Routes.LOCATIONS) {
                     LocationsScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
                 }
-                composable(Routes.NAVIGATION) {
-                    NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                composable(
+                    route = Routes.NAVIGATION + "?tab={tab}",
+                    arguments = listOf(androidx.navigation.navArgument("tab") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = NavigateTab.GO.name
+                    }),
+                ) { entry ->
+                    val tab = entry.arguments?.getString("tab")
+                        ?.let { name -> NavigateTab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) } }
+                        ?: NavigateTab.GO
+                    NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) }, initialTab = tab)
                 }
                 composable(Routes.TRACKS) {
-                    TracksScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                    // Tracks merged into Navigate → Records (v1.0.7); a restored old destination redirects there.
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Routes.NAVIGATION + "?tab=" + NavigateTab.RECORDS.name) {
+                            popUpTo(Routes.TRACKS) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
                 }
                 composable(Routes.PROFILE) {
                     ProfileScreen()
@@ -146,6 +161,14 @@ fun XennApp(
                 }
             }
         }
+    }
+}
+
+/** Navigate tab opened on Records (fresh args, so it is not overridden by restored state). */
+private fun androidx.navigation.NavController.openRecords() {
+    navigate(Routes.NAVIGATION + "?tab=" + NavigateTab.RECORDS.name) {
+        launchSingleTop = true
+        popUpTo(graph.findStartDestination().id)
     }
 }
 

@@ -14,4 +14,9 @@ data class TrackEntity(
     val distanceMeters: Double = 0.0,
     /** Recording time excluding pauses and interruptions. 0 for trips recorded before v1.0.6. */
     @ColumnInfo(defaultValue = "0") val activeMillis: Long = 0,
+    /** Navigate Record destination snapshot (v1.0.7). Null for free trips and legacy tracks. No FK: places can be deleted. */
+    val destinationPlaceId: Long? = null,
+    val destinationName: String? = null,
+    val destinationLat: Double? = null,
+    val destinationLon: Double? = null,
 )

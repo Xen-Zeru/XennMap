@@ -17,4 +17,6 @@ data class SessionEntity(
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
     /** Wall-clock start of the current ACTIVE recording stretch; 0 while paused/idle. */
     @ColumnInfo(defaultValue = "0") val activeSince: Long = 0,
+    /** True when the recording belongs to the active guidance (a Navigate Record): commands act on both. */
+    @ColumnInfo(defaultValue = "0") val linked: Boolean = false,
 )

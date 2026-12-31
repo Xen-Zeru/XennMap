@@ -86,6 +86,7 @@ class BackgroundSessionChecks(private val runner: Instrumentation) {
                 await("visible Activity") { field(sessions, "appVisible") == true }
                 when (stage) {
                     "background-run", "background-notifications-denied" -> lifecycle(stage)
+                    "background-linked" -> linkedNavigation()
                     "background-interrupt-start" -> interruptStart()
                     "background-interrupt-live" -> { interruptStart(); kotlinx.coroutines.awaitCancellation() }
                     "background-recover" -> recover()
@@ -281,6 +282,61 @@ class BackgroundSessionChecks(private val runner: Instrumentation) {
         awaitStopped()
         finishProof(proof)
         log("Real FGS guidance-only/recording-only/both, Home/display-off, recreation, independent controls, GPS-off and cleanup passed")
+    }
+
+    /**
+     * Navigate Record (v1.0.7): startNavigation starts guidance and a linked recording together;
+     * the linked notification's Pause/Resume/End act on both, and End saves a track with its destination.
+     */
+    private suspend fun linkedNavigation() {
+        requireIdle()
+        check(hasLocationPermission()) { "Host must grant fine/coarse location before background-linked" }
+        val notifications = notificationsAllowed()
+        ownsGuidance = true
+        val place = destination()
+        sessions.startNavigation(place)
+        await("linked navigation started") {
+            sessions.guidance.value.isActive && sessions.recording.value?.linked == true && sessions.recording.value?.isPaused == false
+        }
+        val id = requireNotNull(sessions.recording.value).trackId
+        check(owned.add(id))
+        awaitOwnedService()
+        check(store.load().linked) { "Session must persist the link" }
+        check(tracks.byIdOrNull(id)?.destination?.name == place.name) { "Record must carry its destination" }
+        background()
+        morePoints(id, "linked-home")
+        movingPlan("linked-home")
+
+        if (notifications) notificationAction("Pause navigation") else sessions.pauseGuidance()
+        await("linked pause pauses both") { sessions.guidance.value.isPaused && sessions.recording.value?.isPaused == true }
+        val paused = tracks.points(id).size; delay(1500); check(tracks.points(id).size == paused) { "Appended while paused" }
+        if (notifications) notificationAction("Resume navigation") else sessions.resumeRecording()
+        await("linked resume resumes both") { sessions.guidance.value.isActive && sessions.recording.value?.isPaused == false }
+        morePoints(id, "linked-resumed")
+
+        if (notifications) notificationAction("End navigation") else sessions.endRecording()
+        await("linked end ends both") { !sessions.guidance.value.isRunning && sessions.recording.value == null }
+        ownsGuidance = false
+        val saved = requireNotNull(tracks.byIdOrNull(id))
+        check(saved.endedAt > 0 && saved.destination?.name == place.name && saved.name.startsWith("To ${place.name}")) { "Record not finalized: $saved" }
+        check(!store.load().linked)
+        awaitStopped()
+        foreground()
+
+        // A free trip in progress is adopted by navigation instead of starting a second recording.
+        val free = startRecording("linked-adopt")
+        check(sessions.recording.value?.linked == false)
+        ownsGuidance = true
+        sessions.startNavigation(place)
+        await("free trip adopted") { sessions.guidance.value.isActive && sessions.recording.value?.trackId == free && sessions.recording.value?.linked == true }
+        check(tracks.byIdOrNull(free)?.destination?.name == place.name)
+        sessions.endGuidance()
+        await("adopted record ended with guidance") { !sessions.guidance.value.isRunning && sessions.recording.value == null }
+        check(tracks.byIdOrNull(free)?.endedAt?.let { it > 0 } == true)
+        ownsGuidance = false
+        background() // The visible UI legitimately holds GPS; the lease check needs Home.
+        awaitStopped()
+        log("Linked Navigate Record: start, notification pause/resume/end on both, destination snapshot and free-trip adoption passed")
     }
 
     private suspend fun interruptStart() {

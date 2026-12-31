@@ -173,7 +173,7 @@ fun LocationsScreen(
             latitude = target.latitude,
             longitude = target.longitude,
             title = "Mark Location",
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissSheets() },
         )
     }
@@ -185,8 +185,10 @@ fun LocationsScreen(
             initialName = editing.name,
             initialCategory = editing.category,
             initialNote = editing.note,
+            createdAt = editing.createdAt,
+            updatedAt = editing.updatedAt,
             title = "Edit Place",
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissSheets() },
         )
     }
@@ -271,7 +273,7 @@ private fun PlaceCard(
                 )
             }
             Text(
-                "${place.category.label} · Saved ${FormatUtils.shortDate(place.updatedAt)}, ${FormatUtils.clockTime(place.updatedAt)}",
+                "${place.category.label} · Saved ${FormatUtils.dateTime(place.createdAt)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = XennThemeExtended.colors.textSecondary,
             )

@@ -1,5 +1,7 @@
 package com.xennmap.presentation.dashboard
 
+import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +51,7 @@ import com.xennmap.utils.GeoUtils
 fun DashboardScreen(
     onOpenMap: () -> Unit,
     onOpenLocations: () -> Unit,
-    onOpenTracks: () -> Unit,
+    onOpenRecords: () -> Unit,
     vm: DashboardViewModel = hiltViewModel(),
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
@@ -132,9 +134,10 @@ fun DashboardScreen(
             )
             StatCard(
                 value = ui.lastTrip?.let { FormatUtils.distance(it.distanceMeters, ui.distanceUnit) } ?: "—",
-                label = "Last trip",
+                label = ui.lastTrip?.destination?.let { "Last trip · To ${it.name}" } ?: "Last trip",
                 icon = Icons.Rounded.Route,
                 modifier = Modifier.weight(1f),
+                onClick = onOpenRecords,
             )
         }
 
@@ -155,8 +158,8 @@ fun DashboardScreen(
             OutlinedButton(onClick = onOpenLocations, modifier = Modifier.weight(1f).height(48.dp)) {
                 Text("Locations")
             }
-            OutlinedButton(onClick = onOpenTracks, modifier = Modifier.weight(1f).height(48.dp)) {
-                Text("Tracks")
+            OutlinedButton(onClick = onOpenRecords, modifier = Modifier.weight(1f).height(48.dp)) {
+                Text("Records")
             }
         }
 
@@ -284,17 +287,18 @@ private fun StatCard(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = modifier,
+        modifier = if (onClick != null) modifier.clickable(onClickLabel = "Open Records", onClick = onClick) else modifier,
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(8.dp))
             Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary, maxLines = 1)
         }
     }
 }

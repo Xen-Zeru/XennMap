@@ -1,3 +1,46 @@
+# XennMap v1.0.7
+
+Stable release: **1.0.7 / code 9**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity.
+
+## Navigate Records (Navigate and Tracks merged)
+
+- Navigating to a place now records the trip automatically. The trail is saved as a
+  **Navigate Record** titled by its destination ("To Home Dock · Dec 31, 11:40 AM").
+- Pause and Resume act on guidance and recording together. **End** stops both and
+  saves the record. Nothing stops automatically; within 50 m the cards show
+  "Arrived — tap End to save this record".
+- The navigation cards (map and Navigate tab) show a live "● REC distance · time" line.
+  The notification offers "Pause navigation" / "End navigation" for a Navigate Record.
+- The Navigate tab has **Go** (destinations, active navigation, Record trip) and
+  **Records** (every trip, newest first, with View on Map and Delete).
+- **Record trip** still records a free trip with no destination. Starting navigation
+  during a free trip turns it into that navigation's record instead of starting a second one.
+- Trips recorded before 1.0.7 appear in Records as "Free trip". No data is lost.
+  Room migrates to v5, adding columns only.
+- Renaming a trip no longer resets its active time.
+
+## Tab bar
+
+- Tabs are now **Home, Map, Navigate, Locations, Settings**. The Dashboard is Home; the
+  Profile tab is now Settings. The Dashboard's Records button and Last trip card open
+  Navigate → Records.
+
+## Saved locations
+
+- The save sheet shows the date and time ("Saved: Dec 31, 2026 · 11:40 AM") and fills in
+  an editable name such as "Fishing Spot · Dec 31, 11:40 AM". Until you type a name, changing
+  the category updates it.
+- Locations and the place sheet show when a place was first saved (favoriting or editing
+  no longer changes it). Edited places also show when they were edited.
+
+## Tests
+
+- New JVM tests for linked commands, record naming, default place names and the
+  date/time format (48 in total). New instrumentation stage `background-linked`.
+
+---
+
 # XennMap v1.0.6
 
 Stable release: **1.0.6 / code 8**, `com.xennmap`, Android 8.0 (API 26) or later,

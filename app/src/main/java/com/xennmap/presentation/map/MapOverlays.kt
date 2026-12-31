@@ -129,10 +129,6 @@ fun MapTopBar(
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("Dashboard") },
-                        onClick = { menuOpen = false; onOpenDashboard() },
-                    )
-                    DropdownMenuItem(
                         text = { Text("Settings") },
                         onClick = { menuOpen = false; onOpenSettings() },
                     )
@@ -233,6 +229,7 @@ fun LocationCard(
     onToggleCollapse: () -> Unit,
     onMarkLocation: () -> Unit,
     modifier: Modifier = Modifier,
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -282,6 +279,10 @@ fun LocationCard(
                     GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                if (recording != null) {
+                    Spacer(Modifier.height(6.dp))
+                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
+                }
                 if (!collapsed) {
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -497,6 +498,7 @@ fun NavigationCard(
     onPauseResume: () -> Unit,
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -581,6 +583,18 @@ fun NavigationCard(
                             }
                         }
                     }
+                }
+                if (recording != null && recording.linked) {
+                    Spacer(Modifier.height(8.dp))
+                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
+                }
+                if (plan.distanceMeters <= com.xennmap.presentation.navigation.ARRIVAL_RADIUS_METERS) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Arrived — tap End to save this record",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = XennThemeExtended.colors.safe,
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -780,7 +794,7 @@ fun PlaceSheet(
                 Text(place.note, style = MaterialTheme.typography.bodyMedium, color = XennThemeExtended.colors.textSecondary)
             }
             Text(
-                "Saved ${FormatUtils.clockTime(place.createdAt)} · ${FormatUtils.shortDate(place.createdAt)}",
+                com.xennmap.ui.components.PlaceDefaults.savedLine(place.createdAt, place.updatedAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )

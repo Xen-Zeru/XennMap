@@ -17,6 +17,10 @@ data class RuntimeRecording(
     val activeMillis: Long = 0,
     /** Start of the current active stretch (wall clock), 0 while paused. */
     val activeSince: Long = 0,
+    /** Part of a Navigate Record: it follows the guidance's pause/resume/end. */
+    val linked: Boolean = false,
+    /** Destination name for a Navigate Record; null for a free trip. */
+    val destinationName: String? = null,
 ) {
     fun elapsedMillis(now: Long): Long = activeMillis + if (activeSince > 0 && !isPaused) (now - activeSince).coerceAtLeast(0) else 0
 }

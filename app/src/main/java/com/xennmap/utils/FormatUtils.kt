@@ -65,13 +65,14 @@ object FormatUtils {
         return when {
             days > 0 -> "$days d $hours h"
             hours > 0 -> if (mins > 0) "$hours h $mins min" else "$hours h"
+            minutes == 0 -> "<1 min"
             else -> "$minutes min"
         }
     }
 
     /** ETA with an explicit marker when it is based on an assumed speed. */
     fun eta(minutes: Int?, assumed: Boolean): String =
-        if (assumed && minutes != null) "~${eta(minutes)} @8 kn" else eta(minutes)
+        if (assumed && minutes != null) (if (minutes == 0) "<1 min @8 kn" else "~${eta(minutes)} @8 kn") else eta(minutes)
 
     fun bytes(bytes: Long): String = when {
         bytes >= 1_000_000_000 -> String.format(Locale.US, "%.1f GB", bytes / 1_000_000_000.0)
@@ -95,6 +96,10 @@ object FormatUtils {
         val fmt = java.text.SimpleDateFormat("MMM d, yyyy", Locale.US)
         return fmt.format(java.util.Date(epochMillis))
     }
+
+    /** "Dec 31, 2026 · 11:40 AM": the one format for when places and records were saved. */
+    fun dateTime(epochMillis: Long): String =
+        if (epochMillis <= 0) "—" else "${shortDate(epochMillis)} · ${clockTime(epochMillis)}"
 
     fun greeting(): String {
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)

@@ -354,6 +354,7 @@ private fun MapScreenContent(
                         if (ui.navState.isActive) vm.pauseNavigation() else vm.resumeNavigation()
                     },
                     onEnd = { vm.endNavigation() },
+                    recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                 )
             } else if(!measurement.active) {
                 LocationCard(
@@ -367,6 +368,7 @@ private fun MapScreenContent(
                     collapsed = ui.cardCollapsed,
                     onToggleCollapse = { vm.setCardCollapsed(!ui.cardCollapsed) },
                     onMarkLocation = { vm.openMarkSheet() },
+                    recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                 )
             }
         }
@@ -428,7 +430,7 @@ private fun MapScreenContent(
             title = "Save Location",
             estimatedDepth = ui.markDepth,
             depthUnit = ui.settings.depthUnit,
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissMarkSheet() },
         )
     }
@@ -440,10 +442,12 @@ private fun MapScreenContent(
             initialName = editing.name,
             initialCategory = editing.category,
             initialNote = editing.note,
+            createdAt = editing.createdAt,
+            updatedAt = editing.updatedAt,
             title = "Edit Place",
             estimatedDepth = ui.markDepth,
             depthUnit = ui.settings.depthUnit,
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissMarkSheet() },
         )
     }

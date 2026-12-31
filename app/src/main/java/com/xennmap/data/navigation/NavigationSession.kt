@@ -11,7 +11,8 @@ class NavigationSession @Inject constructor(private val coordinator: SessionCoor
     val state = coordinator.guidance
     val plan = coordinator.plan
 
-    fun start(place: SavedPlace) = coordinator.startGuidance(place)
+    /** Starts guidance and its Navigate Record (a linked recording). */
+    fun start(place: SavedPlace) = coordinator.startNavigation(place)
     fun pause() = coordinator.pauseGuidance()
     fun resume() = coordinator.resumeGuidance()
     fun end() = coordinator.endGuidance()
