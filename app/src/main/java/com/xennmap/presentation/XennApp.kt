@@ -78,15 +78,7 @@ fun XennApp(
                     bottomTabs.forEach { tab ->
                         NavigationBarItem(
                             selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    launchSingleTop = true
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navController.navigateTo(tab.route) },
                             // The label already names the tab; a description would be read twice.
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
@@ -174,6 +166,14 @@ private fun androidx.navigation.NavController.openRecords() {
 }
 
 private fun androidx.navigation.NavController.navigateTo(route: String) {
+    // Home is the start destination. Restoring its saved state would bring back the tab that
+    // was saved under it (e.g. Navigate), so the Home tab would appear to do nothing. Pop instead.
+    if (route == Routes.DASHBOARD) {
+        if (!popBackStack(Routes.DASHBOARD, inclusive = false)) {
+            navigate(Routes.DASHBOARD) { launchSingleTop = true }
+        }
+        return
+    }
     navigate(route) {
         launchSingleTop = true
         popUpTo(graph.findStartDestination().id) { saveState = true }
