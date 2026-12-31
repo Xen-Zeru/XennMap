@@ -153,15 +153,6 @@ fun DashboardScreen(
             Text("OPEN MAP", style = MaterialTheme.typography.titleMedium)
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onOpenLocations, modifier = Modifier.weight(1f).height(48.dp)) {
-                Text("Locations")
-            }
-            OutlinedButton(onClick = onOpenRecords, modifier = Modifier.weight(1f).height(48.dp)) {
-                Text("Records")
-            }
-        }
 
         // ------------------------------------------------- notify locations
         Spacer(Modifier.height(24.dp))

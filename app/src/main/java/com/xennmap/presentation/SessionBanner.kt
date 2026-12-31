@@ -45,14 +45,22 @@ fun SessionBanner(
     Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            if (guidance.interrupted) {
+            // A Navigate Record pauses/ends both together, so it gets one row instead of two.
+            val linked = recording?.linked == true && guidance.isRunning
+            if (linked && (guidance.interrupted || recording?.interrupted == true)) {
+                Text("Navigation interrupted · ${guidance.destination?.name.orEmpty()}. Resume to keep recording this trip.", style = MaterialTheme.typography.bodyMedium)
+                Row {
+                    TextButton(onClick = viewModel::resumeGuidance) { Text("Resume navigation") }
+                    TextButton(onClick = viewModel::endGuidance) { Text("End navigation") }
+                }
+            } else if (guidance.interrupted) {
                 Text("Guidance interrupted · ${guidance.destination?.name.orEmpty()}", style = MaterialTheme.typography.bodyMedium)
                 Row {
                     TextButton(onClick = viewModel::resumeGuidance) { Text("Resume guidance") }
                     TextButton(onClick = viewModel::endGuidance) { Text("End guidance") }
                 }
             }
-            if (recording?.interrupted == true) {
+            if (!linked && recording?.interrupted == true) {
                 Text("Recording interrupted. Resume to continue this track.", style = MaterialTheme.typography.bodyMedium)
                 Row {
                     TextButton(onClick = viewModel::resumeRecording) { Text("Resume recording") }

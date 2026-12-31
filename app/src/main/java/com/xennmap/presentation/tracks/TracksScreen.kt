@@ -79,9 +79,11 @@ fun TracksScreen(
         )
         Spacer(Modifier.height(12.dp))
 
+        val speed by vm.speedText.collectAsStateWithLifecycle()
         TrackingControlCard(
             tracking = ui.tracking,
             distanceUnit = ui.distanceUnit,
+            speed = speed,
             onStart = vm::startTracking,
             onPause = vm::pauseTracking,
             onResume = vm::resumeTracking,
@@ -160,9 +162,11 @@ fun RecordsList(
 @Composable
 fun FreeTripCard(vm: TracksViewModel) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
+    val speed by vm.speedText.collectAsStateWithLifecycle()
     TrackingControlCard(
         tracking = ui.tracking,
         distanceUnit = ui.distanceUnit,
+        speed = speed,
         onStart = vm::startTracking,
         onPause = vm::pauseTracking,
         onResume = vm::resumeTracking,
@@ -174,6 +178,7 @@ fun FreeTripCard(vm: TracksViewModel) {
 private fun TrackingControlCard(
     tracking: TrackingController.State,
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
+    speed: String? = null,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
@@ -202,6 +207,10 @@ private fun TrackingControlCard(
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        Column {
+                            Text(speed ?: "—", style = MaterialTheme.typography.titleMedium)
+                            Text("Speed", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
+                        }
                         Column {
                             Text(FormatUtils.distance(state.distanceMeters, distanceUnit), style = MaterialTheme.typography.titleMedium)
                             Text("Distance", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)

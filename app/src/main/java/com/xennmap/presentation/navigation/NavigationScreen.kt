@@ -110,6 +110,7 @@ fun NavigationScreen(
                 recording = recording as? com.xennmap.data.tracking.TrackingController.State.Recording,
                 onEnded = { scope.launch { snackbar.showSnackbar("Saved to Records") } },
                 plan = ui.active,
+                speed = ui.gps.fix?.let { FormatUtils.speed(it.speedMps, ui.settings.speedUnit) },
                 distanceUnit = ui.settings.distanceUnit,
                 destinationDepth = sessionDepth,
                 depthUnit = ui.settings.depthUnit,
@@ -298,6 +299,7 @@ private fun ActiveSessionCard(
     recording: com.xennmap.data.tracking.TrackingController.State.Recording?,
     onEnded: () -> Unit,
     plan: com.xennmap.domain.model.NavigationPlan?,
+    speed: String?,
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
     destinationDepth: Double?,
     depthUnit: com.xennmap.domain.model.DepthUnit,
@@ -350,6 +352,7 @@ private fun ActiveSessionCard(
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    com.xennmap.ui.components.StatValue(speed ?: "—", "Speed")
                     com.xennmap.ui.components.StatValue(FormatUtils.eta(plan.etaMinutes, plan.etaAssumed), "Est. travel time")
                     com.xennmap.ui.components.StatValue(GeoUtils.compassLabel(plan.bearingDeg), "Direction")
                 }

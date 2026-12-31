@@ -65,6 +65,11 @@ class TracksViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
+    /** Live GPS speed in the user's unit, for the recording card. */
+    val speedText: StateFlow<String?> = combine(locationRepository.gpsState, preferencesRepository.settings) { gps, settings ->
+        gps.fix?.let { com.xennmap.utils.FormatUtils.speed(it.speedMps, settings.speedUnit) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun startTracking() = trackingController.start()
 
     fun pauseTracking() = trackingController.pause()

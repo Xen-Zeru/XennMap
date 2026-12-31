@@ -499,6 +499,7 @@ fun NavigationCard(
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
     recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
+    speedMps: Float? = null,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -547,6 +548,10 @@ fun NavigationCard(
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    com.xennmap.ui.components.StatValue(
+                        value = speedMps?.let { FormatUtils.speed(it, speedUnit) } ?: "—",
+                        label = "Speed",
+                    )
                     com.xennmap.ui.components.StatValue(
                         value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
                         label = "Est. travel time",

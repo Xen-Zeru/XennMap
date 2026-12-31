@@ -355,6 +355,7 @@ private fun MapScreenContent(
                     },
                     onEnd = { vm.endNavigation() },
                     recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
+                    speedMps = ui.gps.fix?.speedMps,
                 )
             } else if(!measurement.active) {
                 LocationCard(

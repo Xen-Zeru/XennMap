@@ -67,7 +67,8 @@ fun XennApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     // Strip optional arguments ("navigation?tab={tab}") so the tab matches its base route.
     val currentRoute = backStackEntry?.destination?.route?.substringBefore('?')
-    val showBottomBar = bottomTabs.any { it.route == currentRoute }
+    // Home is a launch pad with its own buttons, so the tab bar shows on the other tabs only.
+    val showBottomBar = currentRoute != Routes.DASHBOARD && bottomTabs.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

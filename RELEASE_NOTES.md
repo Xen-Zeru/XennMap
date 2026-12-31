@@ -10,7 +10,10 @@ target API 35. Same production signing identity.
 - Pause and Resume act on guidance and recording together. **End** stops both and
   saves the record. Nothing stops automatically; within 50 m the cards show
   "Arrived — tap End to save this record".
-- The navigation cards (map and Navigate tab) show a live "● REC distance · time" line.
+- The navigation cards (map and Navigate tab) show live **Speed** and a "● REC distance ·
+  time" line; the free-trip card shows Speed too.
+- After an interruption, a Navigate Record shows a single "Resume navigation" /
+  "End navigation" row instead of separate guidance and recording rows.
   The notification offers "Pause navigation" / "End navigation" for a Navigate Record.
 - The Navigate tab has **Go** (destinations, active navigation, Record trip) and
   **Records** (every trip, newest first, with View on Map and Delete).
@@ -23,8 +26,9 @@ target API 35. Same production signing identity.
 ## Tab bar
 
 - Tabs are now **Home, Map, Navigate, Locations, Settings**. The Dashboard is Home; the
-  Profile tab is now Settings. The Dashboard's Records button and Last trip card open
-  Navigate → Records.
+  Profile tab is now Settings.
+- Home is the launch screen and hides the tab bar: it keeps Open Map (the tab bar appears
+  from there) and its Last trip card opens Navigate → Records.
 
 ## Saved locations
 
