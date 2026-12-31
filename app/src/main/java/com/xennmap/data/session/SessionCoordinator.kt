@@ -148,13 +148,38 @@ class SessionCoordinator @Inject constructor(
     fun endGuidance() = command(SessionCommand.STOP_GUIDANCE)
     fun startRecording() = userCommand {
         if (session.trackId != null) return@userCommand
-        val created = store.createRecording("Trip " + SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date()),
-            session.copy(ownerToken = service?.sessionOwnerToken))
+        beginRecording(LinkedSession.freeTripName(System.currentTimeMillis()), destination = null, linked = false)
+        ensureService(); publish()
+    }
+
+    /**
+     * Navigate Record: guidance plus a linked recording, started together. A running free trip is
+     * adopted (renamed and linked) instead of starting a second recording; a record already linked to
+     * another destination is saved first and a new one begins.
+     */
+    fun startNavigation(place: SavedPlace) = userCommand {
+        val target = TrackDestination.of(place)
+        val name = LinkedSession.recordName(place.name, System.currentTimeMillis())
+        if (session.trackId != null && session.linked) applyCommand(SessionCommand.STOP_RECORDING, allowed = true)
+        persist(session.copy(guidanceJson = encode(place), guidancePhase = ACTIVE))
+        destination = place
+        guidanceNonce = UUID.randomUUID().toString()
+        if (session.trackId == null) {
+            beginRecording(name, target, linked = true)
+        } else {
+            session = store.adoptRecording(name, target, session)
+            track = session.trackId?.let { tracks.byIdOrNull(it) } ?: track
+            if (session.recordingPhase != ACTIVE) applyCommand(SessionCommand.RESUME_RECORDING, allowed = true)
+        }
+        ensureService(); publish()
+    }
+
+    private suspend fun beginRecording(name: String, destination: TrackDestination?, linked: Boolean) {
+        val created = store.createRecording(name, session.copy(ownerToken = service?.sessionOwnerToken), destination, linked)
         session = created
         admitRecordingFromNow()
-        track = tracks.observeTracks().first().firstOrNull { it.id == created.trackId }
+        track = created.trackId?.let { tracks.byIdOrNull(it) }
         lastPoint = null; gapPending = false; lastObservedTimestamp = 0; lastObservedNanos = 0; lastFreshFixTimestamp = 0; lastFreshFixNanos = 0; lastPointNanos = 0
-        ensureService(); publish()
     }
     fun pauseRecording() = command(SessionCommand.PAUSE_RECORDING)
     fun resumeRecording() = command(SessionCommand.RESUME_RECORDING)
@@ -186,33 +211,36 @@ class SessionCoordinator @Inject constructor(
                 if (!accepted) return@submit
             }
             operationError = null
-            when (command) {
-                SessionCommand.PAUSE_GUIDANCE -> if (session.guidancePhase == ACTIVE) persist(session.copy(guidancePhase = PAUSED))
-                SessionCommand.RESUME_GUIDANCE -> if (destination != null && allowed) {
-                    val interrupted = session.guidancePhase == INTERRUPTED
-                    persist(session.copy(guidancePhase = ACTIVE))
-                    if (interrupted) guidanceNonce = UUID.randomUUID().toString()
-                    ensureService()
-                }
-                SessionCommand.STOP_GUIDANCE -> { persist(session.copy(guidanceJson = null, guidancePhase = IDLE)); destination = null }
-                SessionCommand.PAUSE_RECORDING -> if (session.recordingPhase == ACTIVE) {
-                    persist(session.copy(recordingPhase = PAUSED)); lastPoint = null; gapPending = false
-                }
-                SessionCommand.RESUME_RECORDING -> if (session.trackId != null && allowed && session.recordingPhase != ACTIVE) {
-                    persist(session.copy(recordingPhase = ACTIVE, segment = session.segment + 1))
-                    admitRecordingFromNow()
-                    lastPoint = null; gapPending = false; ensureService()
-                }
-                SessionCommand.STOP_RECORDING -> session.trackId?.let { id ->
-                    val now = System.currentTimeMillis()
-                    val change = ActiveTime.transition(session, session.copy(trackId = null, recordingPhase = IDLE, segment = 0), now)
-                    val next = stamped(change.next)
-                    store.finalizeTrack(id, now, next, change.bankMillis)
-                    session = next; track = null; lastPoint = null; gapPending = false
-                }
-                else -> Unit
-            }
+            LinkedSession.targets(command, session.linked).forEach { applyCommand(it, allowed) }
             publish()
+        }
+    }
+
+    private suspend fun applyCommand(command: SessionCommand, allowed: Boolean) {
+        when (command) {
+            SessionCommand.PAUSE_GUIDANCE -> if (session.guidancePhase == ACTIVE) persist(session.copy(guidancePhase = PAUSED))
+            SessionCommand.RESUME_GUIDANCE -> if (destination != null && allowed) {
+                val interrupted = session.guidancePhase == INTERRUPTED
+                persist(session.copy(guidancePhase = ACTIVE))
+                if (interrupted) guidanceNonce = UUID.randomUUID().toString()
+                ensureService()
+            }
+            SessionCommand.STOP_GUIDANCE -> { persist(session.copy(guidanceJson = null, guidancePhase = IDLE, linked = false)); destination = null }
+            SessionCommand.PAUSE_RECORDING -> if (session.recordingPhase == ACTIVE) {
+                persist(session.copy(recordingPhase = PAUSED)); lastPoint = null; gapPending = false
+            }
+            SessionCommand.RESUME_RECORDING -> if (session.trackId != null && allowed && session.recordingPhase != ACTIVE) {
+                persist(session.copy(recordingPhase = ACTIVE, segment = session.segment + 1))
+                admitRecordingFromNow()
+                lastPoint = null; gapPending = false; ensureService()
+            }
+            SessionCommand.STOP_RECORDING -> session.trackId?.let { id ->
+                val now = System.currentTimeMillis()
+                val change = ActiveTime.transition(session, session.copy(trackId = null, recordingPhase = IDLE, segment = 0, linked = false), now)
+                val next = stamped(change.next)
+                store.finalizeTrack(id, now, next, change.bankMillis)
+                session = next; track = null; lastPoint = null; gapPending = false
+            }
         }
     }
 
@@ -305,8 +333,8 @@ class SessionCoordinator @Inject constructor(
         session = store.load()
         destination = session.guidanceJson?.let { runCatching { decode(it) }.getOrNull() }
         if (destination == null && session.guidancePhase != IDLE) session = session.copy(guidanceJson = null, guidancePhase = IDLE)
-        track = session.trackId?.let { id -> tracks.observeTracks().first().firstOrNull { it.id == id && it.endedAt == 0L } }
-        if (session.trackId != null && track == null) session = session.copy(trackId = null, recordingPhase = IDLE)
+        track = session.trackId?.let { id -> tracks.byIdOrNull(id)?.takeIf { it.endedAt == 0L } }
+        if (session.trackId != null && track == null) session = session.copy(trackId = null, recordingPhase = IDLE, linked = false)
         if (hasSessions()) {
             // After process death the last durable write (each breadcrumb stamps it) is the
             // best estimate of when recording actually stopped.
@@ -358,7 +386,8 @@ class SessionCoordinator @Inject constructor(
             interrupted = session.guidancePhase == INTERRUPTED)
         mutableRecording.value = session.trackId?.let { id -> RuntimeRecording(id, track?.startedAt ?: session.updatedAt,
             session.recordingPhase != ACTIVE, track?.pointCount ?: 0, track?.distanceMeters ?: 0.0,
-            session.recordingPhase == INTERRUPTED, track?.activeMillis ?: 0, session.activeSince) }
+            session.recordingPhase == INTERRUPTED, track?.activeMillis ?: 0, session.activeSince,
+            linked = session.linked, destinationName = track?.destination?.name) }
         val active = session.guidancePhase == ACTIVE || session.recordingPhase == ACTIVE
         if (service != null && active) locations.acquire(LOCATION_OWNER) else locations.release(LOCATION_OWNER)
         val gps = locations.gpsState.value

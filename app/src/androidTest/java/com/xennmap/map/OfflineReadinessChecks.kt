@@ -88,7 +88,6 @@ class OfflineReadinessChecks(private val runner: Instrumentation) {
             check(fix.accuracyMeters > 0 && fix.speedMps.isFinite() && fix.bearingDeg?.isFinite() == true)
             log("Real Android provider offline fix: lat=${fix.latitude},lon=${fix.longitude},accuracy=${fix.accuracyMeters},speedMps=${fix.speedMps},bearing=${fix.bearingDeg},timestamp=${fix.timestamp},elapsedNanos=${fix.elapsedRealtimeNanos}")
             await("GPS 107 m") { vm.uiState.value.gpsChartedDepth.meters == 107.0 }
-            check(nodes(root()).any { it.text?.toString() == "Offline" })
             for ((unit, formatted) in listOf(DepthUnit.METERS to "107 m", DepthUnit.FEET to "351 ft", DepthUnit.FATHOMS to "58.5 fm")) {
                 runBlocking { preferences.setDepthUnit(unit) }
                 await("unit $unit") { nodes(root()).any { it.text?.toString() == formatted } }

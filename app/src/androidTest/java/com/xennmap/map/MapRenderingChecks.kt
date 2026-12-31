@@ -91,13 +91,13 @@ class MapRenderingChecks(private val runner: Instrumentation) {
             if (stage == "attribution") {
                 val original = onMap { map, _ -> map.cameraPosition }
                 for (theme in listOf("Light", "Dark")) {
-                    click("Profile"); click(theme); click("Map"); awaitStyle()
+                    click("Settings"); click(theme); click("Map"); awaitStyle()
                     click("Attribution icon. Activate to show attribution dialog.")
                     check(windowText().contains("OpenStreetMap contributors") && windowText().contains("ODbL 1.0"))
                     runner.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); Thread.sleep(400)
                     onMap { map, _ -> check(map.cameraPosition == original) }
                 }
-                click("Profile"); click("System"); click("Map"); awaitStyle()
+                click("Settings"); click("System"); click("Map"); awaitStyle()
                 runner.finish(Activity.RESULT_OK, Bundle().apply { putString("stream", "Native attribution links and actual dialog passed in both themes\n") })
                 return
             }
@@ -135,7 +135,7 @@ class MapRenderingChecks(private val runner: Instrumentation) {
             ) else poses
             for (theme in themes) {
                 val prior = onMap { map, _ -> map.cameraPosition }
-                click("Profile"); click(theme); click("Map")
+                click("Settings"); click(theme); click("Map")
                 awaitStyle()
                 Thread.sleep(1000)
                 if (stage == "after") onMap { map, _ ->

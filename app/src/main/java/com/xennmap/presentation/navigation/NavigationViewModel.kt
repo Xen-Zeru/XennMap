@@ -39,7 +39,11 @@ class NavigationViewModel @Inject constructor(
     private val navigationSession: NavigationSession,
     private val commandBus: MapCommandBus,
     private val planNavigation: PlanNavigationUseCase,
+    trackingController: com.xennmap.data.tracking.TrackingController,
 ) : ViewModel() {
+
+    /** Live recording: the Navigate Record while navigating, or a free trip. */
+    val recording: StateFlow<com.xennmap.data.tracking.TrackingController.State> = trackingController.state
 
     data class UiState(
         val query: String = "",
@@ -125,18 +129,6 @@ class NavigationViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** Ids of places pinned to the Dashboard notify list. */
-    val notifyIds: StateFlow<Set<Long>> = savedPlaceRepository.observeNotifyPlaces()
-        .map { list -> list.map { it.id }.toSet() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
-
-    /** Pins/unpins a place on the Dashboard notify list. */
-    fun toggleNotify(place: SavedPlace) {
-        viewModelScope.launch {
-            savedPlaceRepository.setNotify(place.id, !place.isNotify)
-        }
-    }
 
     fun setQuery(value: String) {
         query.value = value

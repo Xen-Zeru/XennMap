@@ -287,19 +287,6 @@ private fun MapScreenContent(
             }
         }
 
-        MapTopBar(
-            online = ui.online,
-            gps = ui.gps,
-            onSearch = onOpenLocations,
-            onOpenDashboard = onOpenDashboard,
-            onOpenSettings = onOpenProfile,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .fillMaxWidth(),
-        )
-
         MapControls(
             bearing = ui.camera.bearing,
             measuring = measurement.active,
@@ -315,7 +302,8 @@ private fun MapScreenContent(
             },
             onCompass = { engine.resetNorth() },
             modifier = (if(measurement.active) Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=124.dp,end=12.dp)
-                else Modifier.align(Alignment.CenterEnd).padding(end=12.dp,bottom=200.dp))
+                // The top bar is gone, so the buttons sit top-right, clear of the taller bottom cards.
+                else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=12.dp,end=12.dp))
                 .onGloballyPositioned { engine.setLabelTop(if(measurement.active) it.positionInWindow().y+it.size.height else null) },
         )
 
@@ -324,8 +312,8 @@ private fun MapScreenContent(
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .then(if(measurement.active) Modifier.imePadding() else Modifier)
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 10.dp)
+                .padding(horizontal = com.xennmap.ui.theme.XennSpacing.float)
+                .padding(bottom = com.xennmap.ui.theme.XennSpacing.float)
                 .onGloballyPositioned {
                     engine.setLabelBottom(it.positionInWindow().y)
                     bottomPanelPx = it.size.height
@@ -354,11 +342,17 @@ private fun MapScreenContent(
                         if (ui.navState.isActive) vm.pauseNavigation() else vm.resumeNavigation()
                     },
                     onEnd = { vm.endNavigation() },
+                    recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
+                    speedMps = ui.gps.fix?.speedMps,
+                    // The dial follows the phone like a handheld compass; GPS course only without a magnetometer.
+                    headingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    compassUnreliable = ui.compass?.unreliable == true,
                 )
             } else if(!measurement.active) {
                 LocationCard(
                     gps = ui.gps,
                     heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    dialHeadingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
                     compassUnreliable = ui.compass?.unreliable == true,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,
@@ -367,6 +361,7 @@ private fun MapScreenContent(
                     collapsed = ui.cardCollapsed,
                     onToggleCollapse = { vm.setCardCollapsed(!ui.cardCollapsed) },
                     onMarkLocation = { vm.openMarkSheet() },
+                    recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                 )
             }
         }
@@ -428,7 +423,7 @@ private fun MapScreenContent(
             title = "Save Location",
             estimatedDepth = ui.markDepth,
             depthUnit = ui.settings.depthUnit,
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissMarkSheet() },
         )
     }
@@ -440,10 +435,12 @@ private fun MapScreenContent(
             initialName = editing.name,
             initialCategory = editing.category,
             initialNote = editing.note,
+            createdAt = editing.createdAt,
+            updatedAt = editing.updatedAt,
             title = "Edit Place",
             estimatedDepth = ui.markDepth,
             depthUnit = ui.settings.depthUnit,
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissMarkSheet() },
         )
     }

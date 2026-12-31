@@ -127,7 +127,7 @@ class MapViewModel @Inject constructor(
         val markTarget: MarkTarget? = null,
         val editingPlace: SavedPlace? = null,
         val deleteCandidate: SavedPlace? = null,
-        val cardCollapsed: Boolean = false,
+        val cardCollapsed: Boolean = true,
         val camera: MapCamera = MapCamera(),
         val online: Boolean = true,
         val bathymetry: BathymetryData? = null,
@@ -358,7 +358,7 @@ class MapViewModel @Inject constructor(
         _uiState.update { it.copy(editingPlace = place, placeSheetVisible = false) }
     }
 
-    fun savePlace(name: String, category: PlaceCategory, note: String) {
+    fun savePlace(name: String, category: PlaceCategory, note: String, savedAt: Long = System.currentTimeMillis()) {
         val editing = _uiState.value.editingPlace
         val target = _uiState.value.markTarget
         viewModelScope.launch {
@@ -368,7 +368,7 @@ class MapViewModel @Inject constructor(
                 )
                 _uiState.update { it.copy(message = "\"$name\" updated", editingPlace = null) }
             } else if (target != null) {
-                val now = System.currentTimeMillis()
+                val now = savedAt // the time shown in the sheet
                 savedPlaceRepository.save(
                     SavedPlace(
                         name = name,
@@ -506,7 +506,11 @@ class MapViewModel @Inject constructor(
 
     fun resumeNavigation() = navigationSession.resume()
 
-    fun endNavigation() = navigationSession.end()
+    fun endNavigation() {
+        val savesRecord = (_uiState.value.tracking as? TrackingController.State.Recording)?.linked == true
+        navigationSession.end()
+        if (savesRecord) _uiState.update { it.copy(message = "Saved to Records") }
+    }
 
     // --------------------------------------------------------------- tracks
 

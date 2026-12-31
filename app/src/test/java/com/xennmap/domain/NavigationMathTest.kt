@@ -37,7 +37,8 @@ class NavigationMathTest {
     @Test fun `stopped boat falls back to the assumed 8 knots and says so`() {
         val plan = PlanNavigationUseCase()(fix(0.1f, null), destination)!!
         assertTrue(plan.etaAssumed)
-        assertTrue(FormatUtils.eta(plan.etaMinutes, plan.etaAssumed).endsWith("@8 kn"))
+        val text = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed)
+        assertTrue(text.startsWith("~") && !text.contains("kn"))
     }
 
     @Test fun `ETA is smoothed against a single speed spike`() {

@@ -1,19 +1,28 @@
 package com.xennmap.presentation
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +42,7 @@ import com.xennmap.presentation.locations.LocationsScreen
 import com.xennmap.presentation.map.MapScreen
 import com.xennmap.presentation.navigation.NavigationScreen
 import com.xennmap.presentation.profile.ProfileScreen
-import com.xennmap.presentation.tracks.TracksScreen
+import com.xennmap.presentation.navigation.NavigateTab
 
 object Routes {
     const val DASHBOARD = "dashboard"
@@ -48,11 +57,11 @@ object Routes {
 private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
 private val bottomTabs = listOf(
-    BottomTab(Routes.MAP, "Map", Icons.Rounded.Map),
-    BottomTab(Routes.LOCATIONS, "Locations", Icons.Rounded.Place),
-    BottomTab(Routes.NAVIGATION, "Navigate", Icons.Rounded.Navigation),
-    BottomTab(Routes.TRACKS, "Tracks", Icons.Rounded.Route),
-    BottomTab(Routes.PROFILE, "Profile", Icons.Rounded.Person),
+    BottomTab(Routes.DASHBOARD, "Home", XennIcons.Home),
+    BottomTab(Routes.MAP, "Map", XennIcons.Map),
+    BottomTab(Routes.NAVIGATION, "Navigate", XennIcons.Navigation),
+    BottomTab(Routes.LOCATIONS, "Locations", XennIcons.Place),
+    BottomTab(Routes.PROFILE, "Settings", XennIcons.Settings),
 )
 
 @Composable
@@ -65,33 +74,20 @@ fun XennApp(
     onOpenNotificationSettings: () -> Unit = {},
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    // Dashboard is the home screen: keep the tabs visible there (none selected) so it is never a dead end.
-    val showBottomBar = currentRoute == Routes.DASHBOARD || bottomTabs.any { it.route == currentRoute }
+    // Strip optional arguments ("navigation?tab={tab}") so the tab matches its base route.
+    val currentRoute = backStackEntry?.destination?.route?.substringBefore('?')
+    // Home is a launch pad with its own buttons, so the tab bar shows on the other tabs only.
+    val showBottomBar = currentRoute != Routes.DASHBOARD && bottomTabs.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    bottomTabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    launchSingleTop = true
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    restoreState = true
-                                }
-                            },
-                            // The label already names the tab; a description would be read twice.
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
-                        )
-                    }
-                }
+                XennTabBar(
+                    tabs = bottomTabs,
+                    currentRoute = currentRoute,
+                    onSelect = { navController.navigateTo(it.route) },
+                )
             }
         },
     ) { padding ->
@@ -113,7 +109,7 @@ fun XennApp(
                     DashboardScreen(
                         onOpenMap = { navController.navigateTo(Routes.MAP) },
                         onOpenLocations = { navController.navigateTo(Routes.LOCATIONS) },
-                        onOpenTracks = { navController.navigateTo(Routes.TRACKS) },
+                        onOpenRecords = { navController.openRecords() },
                     )
                 }
                 composable(Routes.MAP) {
@@ -126,11 +122,26 @@ fun XennApp(
                 composable(Routes.LOCATIONS) {
                     LocationsScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
                 }
-                composable(Routes.NAVIGATION) {
-                    NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                composable(
+                    route = Routes.NAVIGATION + "?tab={tab}",
+                    arguments = listOf(androidx.navigation.navArgument("tab") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = NavigateTab.GO.name
+                    }),
+                ) { entry ->
+                    val tab = entry.arguments?.getString("tab")
+                        ?.let { name -> NavigateTab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) } }
+                        ?: NavigateTab.GO
+                    NavigationScreen(onGoToMap = { navController.navigateTo(Routes.MAP) }, initialTab = tab)
                 }
                 composable(Routes.TRACKS) {
-                    TracksScreen(onGoToMap = { navController.navigateTo(Routes.MAP) })
+                    // Tracks merged into Navigate → Records (v1.0.7); a restored old destination redirects there.
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Routes.NAVIGATION + "?tab=" + NavigateTab.RECORDS.name) {
+                            popUpTo(Routes.TRACKS) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
                 }
                 composable(Routes.PROFILE) {
                     ProfileScreen()
@@ -149,10 +160,79 @@ fun XennApp(
     }
 }
 
+/** Navigate tab opened on Records (fresh args, so it is not overridden by restored state). */
+private fun androidx.navigation.NavController.openRecords() {
+    navigate(Routes.NAVIGATION + "?tab=" + NavigateTab.RECORDS.name) {
+        launchSingleTop = true
+        popUpTo(graph.findStartDestination().id)
+    }
+}
+
 private fun androidx.navigation.NavController.navigateTo(route: String) {
+    // Home is the start destination. Restoring its saved state would bring back the tab that
+    // was saved under it (e.g. Navigate), so the Home tab would appear to do nothing. Pop instead.
+    if (route == Routes.DASHBOARD) {
+        if (!popBackStack(Routes.DASHBOARD, inclusive = false)) {
+            navigate(Routes.DASHBOARD) { launchSingleTop = true }
+        }
+        return
+    }
     navigate(route) {
         launchSingleTop = true
         popUpTo(graph.findStartDestination().id) { saveState = true }
         restoreState = true
+    }
+}
+
+/**
+ * Slim bottom tab bar (64 dp instead of Material's 80 dp) so the map keeps more room.
+ * Each tab is a selectable Tab with its label, which also names it for TalkBack.
+ */
+@Composable
+private fun XennTabBar(tabs: List<BottomTab>, currentRoute: String?, onSelect: (BottomTab) -> Unit) {
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surface) {
+        Column {
+        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        androidx.compose.foundation.layout.Row(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(64.dp)
+                .selectableGroup(),
+        ) {
+            tabs.forEach { tab ->
+                val selected = currentRoute == tab.route
+                val tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else com.xennmap.ui.theme.XennThemeExtended.colors.textSecondary
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(width = 56.dp, height = 30.dp)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tab.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else tint,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        }
     }
 }

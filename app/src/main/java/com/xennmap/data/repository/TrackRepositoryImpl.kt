@@ -31,22 +31,15 @@ class TrackRepositoryImpl @Inject constructor(
     override suspend fun points(trackId: Long): List<TrackPoint> =
         dao.points(trackId).map { it.toDomain() }
 
+    override suspend fun byIdOrNull(id: Long): Track? = dao.byId(id)?.toDomain()
+
     override suspend fun createTrack(name: String): Long =
         dao.insertTrack(TrackEntity(name = name, startedAt = System.currentTimeMillis()))
 
     override suspend fun addPoint(point: TrackPoint) = dao.insertPoint(point.toEntity())
 
-    override suspend fun updateTrack(track: Track) =
-        dao.updateTrack(
-            TrackEntity(
-                id = track.id,
-                name = track.name,
-                startedAt = track.startedAt,
-                endedAt = track.endedAt,
-                pointCount = track.pointCount,
-                distanceMeters = track.distanceMeters,
-            )
-        )
+    // Full mapping: a rename must not reset active time or drop the destination.
+    override suspend fun updateTrack(track: Track) = dao.updateTrack(track.toEntity())
 
     override suspend fun finishTrack(trackId: Long, endedAt: Long, distanceMeters: Double, pointCount: Int) =
         dao.finishTrack(trackId, endedAt, distanceMeters, pointCount)

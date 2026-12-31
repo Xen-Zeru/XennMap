@@ -1,3 +1,75 @@
+# XennMap v1.0.7
+
+Stable release: **1.0.7 / code 9**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity.
+
+## Navigate Records (Navigate and Tracks merged)
+
+- Navigating to a place now records the trip automatically. The trail is saved as a
+  **Navigate Record** titled by its destination ("To Home Dock · Dec 31, 11:40 AM").
+- Pause and Resume act on guidance and recording together. **End** stops both and
+  saves the record. Nothing stops automatically; within 50 m the cards show
+  "Arrived — tap End to save this record".
+- The navigation cards (map and Navigate tab) show live **Speed** and a "● REC distance ·
+  time" line; the free-trip card shows Speed too.
+- After an interruption, a Navigate Record shows a single "Resume navigation" /
+  "End navigation" row instead of separate guidance and recording rows.
+  The notification offers "Pause navigation" / "End navigation" for a Navigate Record.
+- The Navigate tab has **Go** (destinations, active navigation, Record trip) and
+  **Records** (every trip, newest first, with View on Map and Delete).
+- **Record trip** still records a free trip with no destination. Starting navigation
+  during a free trip turns it into that navigation's record instead of starting a second one.
+- Trips recorded before 1.0.7 appear in Records as "Free trip". No data is lost.
+  Room migrates to v5, adding columns only.
+- Renaming a trip no longer resets its active time.
+
+## Tab bar
+
+- Tabs are now **Home, Map, Navigate, Locations, Settings**. The Dashboard is Home; the
+  Profile tab is now Settings.
+- Home is the launch screen and hides the tab bar: it keeps Open Map (the tab bar appears
+  from there) and its Last trip card opens Navigate → Records.
+- Home has a month calendar below Open Map: today is highlighted, arrows change the
+  month, and "Today" jumps back.
+- The map no longer has a top bar (title, Online/GPS chips, search and menu); Locations
+  and Settings are reached from the tab bar.
+- The "Navigation assistance only" notice is removed from the Navigate tab and the map's
+  navigation card to save space.
+- The map's Current Location and navigation cards show a compass dial (true north) that
+  turns with your heading; while navigating it adds a red arrow to the destination and a
+  red arc for how far off course you are. The map buttons moved to the top right.
+  The dial follows the phone's compass, so it turns as you turn the phone, even while
+  moving; the Heading number still uses the GPS course while moving.
+- Small stats (Speed, Est. travel time, Direction, Accuracy, REC) are larger and darker.
+
+### Redesign
+- New look: Lucide line icons throughout, Nunito for titles and the big helm numbers, Inter
+  for text and labels. Both fonts and the icons are bundled, so everything works offline.
+- More map: the Current Location and navigation cards start compact (speed or distance,
+  heading or bearing, a small compass, and Mark Location or Pause/End). Tap the card header
+  to expand it for coordinates, accuracy, depth, speed, travel time and the trip record.
+- Slimmer tab bar, smaller map buttons and tighter card padding; records show their stats
+  and View on Map on one row.
+- New app icon: the XennMap navigator robot with a map pin and compass.
+- Home no longer shows the Notify Locations list or the safety notice (the notice stays on
+  Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
+  Navigate; the stored flag is kept so it can return without a migration.
+
+## Saved locations
+
+- The save sheet shows the date and time ("Saved: Dec 31, 2026 · 11:40 AM") and fills in
+  an editable name such as "Fishing Spot · Dec 31, 11:40 AM". Until you type a name, changing
+  the category updates it.
+- Locations and the place sheet show when a place was first saved (favoriting or editing
+  no longer changes it). Edited places also show when they were edited.
+
+## Tests
+
+- New JVM tests for linked commands, record naming, default place names and the
+  date/time format (48 in total). New instrumentation stage `background-linked`.
+
+---
+
 # XennMap v1.0.6
 
 Stable release: **1.0.6 / code 8**, `com.xennmap`, Android 8.0 (API 26) or later,

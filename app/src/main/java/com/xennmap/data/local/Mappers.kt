@@ -9,6 +9,7 @@ import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.domain.model.RegionStatus
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.model.Track
+import com.xennmap.domain.model.TrackDestination
 import com.xennmap.domain.model.TrackPoint
 
 fun SavedPlaceEntity.toDomain(): SavedPlace = SavedPlace(
@@ -45,6 +46,23 @@ fun TrackEntity.toDomain(): Track = Track(
     pointCount = pointCount,
     distanceMeters = distanceMeters,
     activeMillis = activeMillis,
+    destination = if (destinationName != null && destinationLat != null && destinationLon != null) {
+        TrackDestination(destinationPlaceId, destinationName, destinationLat, destinationLon)
+    } else null,
+)
+
+fun Track.toEntity(): TrackEntity = TrackEntity(
+    id = id,
+    name = name,
+    startedAt = startedAt,
+    endedAt = endedAt,
+    pointCount = pointCount,
+    distanceMeters = distanceMeters,
+    activeMillis = activeMillis,
+    destinationPlaceId = destination?.placeId,
+    destinationName = destination?.name,
+    destinationLat = destination?.latitude,
+    destinationLon = destination?.longitude,
 )
 
 fun TrackPointEntity.toDomain(): TrackPoint = TrackPoint(

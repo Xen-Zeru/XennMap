@@ -1,5 +1,6 @@
 package com.xennmap.presentation.profile
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -67,7 +65,7 @@ fun ProfileScreen(
             .padding(horizontal = 16.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        Text("Settings", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Appearance, units, location and your offline data",
             style = MaterialTheme.typography.bodyMedium,
@@ -212,7 +210,7 @@ fun ProfileScreen(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Info,
+                    XennIcons.Info,
                     contentDescription = null,
                     tint = XennThemeExtended.colors.textSecondary,
                     modifier = Modifier.size(14.dp),
@@ -238,7 +236,7 @@ fun ProfileScreen(
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Warning,
+                    XennIcons.Warning,
                     contentDescription = null,
                     tint = XennThemeExtended.colors.warning,
                     modifier = Modifier.size(16.dp),
@@ -290,7 +288,7 @@ private fun SettingsCard(content: @Composable () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) { content() }
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) { content() }
     }
 }
 

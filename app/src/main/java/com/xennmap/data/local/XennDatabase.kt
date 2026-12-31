@@ -25,7 +25,7 @@ import com.xennmap.data.local.entity.UserLocationEntity
         UserLocationEntity::class,
         SessionEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class XennDatabase : RoomDatabase() {
@@ -68,6 +68,17 @@ abstract class XennDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE tracks ADD COLUMN activeMillis INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE session_state ADD COLUMN activeSince INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_track_points_trackId_timestamp ON track_points(trackId, timestamp)")
+            }
+        }
+
+        /** v5: Navigate Records — a track's destination snapshot, and a session flag linking recording to guidance. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tracks ADD COLUMN destinationPlaceId INTEGER")
+                db.execSQL("ALTER TABLE tracks ADD COLUMN destinationName TEXT")
+                db.execSQL("ALTER TABLE tracks ADD COLUMN destinationLat REAL")
+                db.execSQL("ALTER TABLE tracks ADD COLUMN destinationLon REAL")
+                db.execSQL("ALTER TABLE session_state ADD COLUMN linked INTEGER NOT NULL DEFAULT 0")
             }
         }
     }

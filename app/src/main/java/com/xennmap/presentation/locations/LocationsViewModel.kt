@@ -198,7 +198,7 @@ class LocationsViewModel @Inject constructor(
         editingPlace.value = null
     }
 
-    fun savePlace(name: String, category: PlaceCategory, note: String) {
+    fun savePlace(name: String, category: PlaceCategory, note: String, savedAt: Long = System.currentTimeMillis()) {
         val editing = editingPlace.value
         val target = markTarget.value
         viewModelScope.launch {
@@ -206,7 +206,7 @@ class LocationsViewModel @Inject constructor(
                 savedPlaceRepository.save(editing.copy(name = name, category = category, note = note))
                 message.value = "\"$name\" updated"
             } else if (target != null) {
-                val now = System.currentTimeMillis()
+                val now = savedAt // the time shown in the sheet
                 savedPlaceRepository.save(
                     SavedPlace(
                         name = name,

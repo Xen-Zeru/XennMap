@@ -37,6 +37,7 @@ class SessionForegroundService : Service() {
         val recordingInterrupted: Boolean?,
         val actionTokens: Map<SessionCommand, String>,
         val status: String?,
+        val linked: Boolean = false,
     )
 
     override fun onCreate() {
@@ -96,6 +97,7 @@ class SessionForegroundService : Service() {
     private fun notificationKey(guidance: NavigationSessionState, recording: RuntimeRecording?) = NotificationKey(
         guidance.phase, guidance.interrupted, recording?.trackId, recording?.isPaused, recording?.interrupted,
         coordinator.notificationTokensSnapshot(), coordinator.status.value,
+        linked = recording?.linked == true && guidance.phase != NavPhase.IDLE,
     )
 
     internal fun finishSessionService() {
@@ -122,6 +124,7 @@ class SessionForegroundService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(when {
+                key.linked -> if (guidancePaused) "Navigation paused · recording" else "Navigating · recording"
                 both -> "Guidance and recording"
                 hasRecording -> if (key.recordingPaused == true) "Recording paused" else "Recording trip"
                 hasGuidance -> if (guidancePaused) "Guidance paused" else "Guidance active"
@@ -133,6 +136,13 @@ class SessionForegroundService : Service() {
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        if (key.linked) {
+            // A Navigate Record: one control set acts on guidance and recording together.
+            builder.addAction(0, if (guidancePaused) "Resume navigation" else "Pause navigation",
+                action(if (guidancePaused) SessionCommand.RESUME_GUIDANCE else SessionCommand.PAUSE_GUIDANCE, key))
+            builder.addAction(0, "End navigation", action(SessionCommand.STOP_GUIDANCE, key))
+            return builder.build()
+        }
         if (hasRecording) {
             builder.addAction(0, if (key.recordingPaused == true) "Resume recording" else "Pause recording",
                 action(if (key.recordingPaused == true) SessionCommand.RESUME_RECORDING else SessionCommand.PAUSE_RECORDING, key))

@@ -1,5 +1,6 @@
 package com.xennmap.presentation.locations
 
+import com.xennmap.ui.icons.XennIcons
 import com.xennmap.presentation.common.FeatureAvailability
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,15 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.PinDrop
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -82,7 +74,7 @@ fun LocationsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.openMarkSheet() },
-                icon = { Icon(Icons.Rounded.PinDrop, contentDescription = null) },
+                icon = { Icon(XennIcons.PinDrop, contentDescription = null) },
                 text = { Text("Mark Location") },
             )
         },
@@ -123,7 +115,7 @@ fun LocationsScreen(
             Spacer(Modifier.height(6.dp))
             if (ui.places.isEmpty()) {
                 EmptyState(
-                    icon = Icons.Rounded.Place,
+                    icon = XennIcons.Place,
                     title = if (ui.totalPlaceCount == 0) "No saved places yet" else "No matching places",
                     message = if (ui.totalPlaceCount == 0)
                         "Save a fishing spot, dock or waypoint. Open the map to mark your GPS position or long-press a place."
@@ -141,7 +133,7 @@ fun LocationsScreen(
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 16.dp, end = 16.dp, bottom = 96.dp, top = 6.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(com.xennmap.ui.theme.XennSpacing.xs),
                 ) {
                     items(ui.places, key = { it.id }) { place ->
                         PlaceCard(
@@ -173,7 +165,7 @@ fun LocationsScreen(
             latitude = target.latitude,
             longitude = target.longitude,
             title = "Mark Location",
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissSheets() },
         )
     }
@@ -185,8 +177,10 @@ fun LocationsScreen(
             initialName = editing.name,
             initialCategory = editing.category,
             initialNote = editing.note,
+            createdAt = editing.createdAt,
+            updatedAt = editing.updatedAt,
             title = "Edit Place",
-            onSave = { name, category, note -> vm.savePlace(name, category, note) },
+            onSave = { name, category, note, savedAt -> vm.savePlace(name, category, note, savedAt) },
             onDismiss = { vm.dismissSheets() },
         )
     }
@@ -220,7 +214,7 @@ private fun PlaceCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -235,7 +229,7 @@ private fun PlaceCard(
                 )
                 IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = if (place.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        imageVector = if (place.isFavorite) XennIcons.Star else XennIcons.StarBorder,
                         contentDescription = if (place.isFavorite) "Remove from favorites" else "Add to favorites",
                         tint = if (place.isFavorite) MaterialTheme.colorScheme.secondary else XennThemeExtended.colors.textSecondary,
                     )
@@ -271,28 +265,28 @@ private fun PlaceCard(
                 )
             }
             Text(
-                "${place.category.label} · Saved ${FormatUtils.shortDate(place.updatedAt)}, ${FormatUtils.clockTime(place.updatedAt)}",
+                "${place.category.label} · Saved ${FormatUtils.dateTime(place.createdAt)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = onOpenOnMap, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
-                    Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Map", maxLines = 1)
                 }
                 OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
-                    Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Navigate", maxLines = 1)
                 }
                 IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Edit ${place.name}", tint = XennThemeExtended.colors.textSecondary)
+                    Icon(XennIcons.Edit, contentDescription = "Edit ${place.name}", tint = XennThemeExtended.colors.textSecondary)
                 }
                 IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        Icons.Rounded.Delete,
+                        XennIcons.Delete,
                         contentDescription = "Delete ${place.name}",
                         tint = XennThemeExtended.colors.danger,
                     )

@@ -1,6 +1,11 @@
 package com.xennmap.presentation.map
 
+import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.Canvas
+import com.xennmap.ui.theme.XennSpacing
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,32 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Anchor
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.NearMe
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.Water
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,89 +62,6 @@ import com.xennmap.utils.FormatUtils
 import com.xennmap.utils.GeoUtils
 import kotlin.math.roundToInt
 
-// ------------------------------------------------------------------- top bar
-
-@Composable
-fun MapTopBar(
-    online: Boolean,
-    gps: GpsState,
-    onSearch: () -> Unit,
-    onOpenDashboard: () -> Unit,
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    GlassPanel(modifier = modifier) {
-        Row(
-            modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Anchor,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = "XennMap",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.width(10.dp))
-            StatusChip(
-                label = if (online) "Online" else "Offline",
-                tone = if (online) StatusTone.SAFE else StatusTone.WARNING,
-            )
-            Spacer(Modifier.width(6.dp))
-            StatusChip(
-                label = gpsLabel(gps),
-                tone = gpsTone(gps),
-            )
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onSearch) {
-                Icon(Icons.Rounded.Search, contentDescription = "Search locations")
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Menu")
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Dashboard") },
-                        onClick = { menuOpen = false; onOpenDashboard() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Settings") },
-                        onClick = { menuOpen = false; onOpenSettings() },
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun gpsLabel(gps: GpsState): String = when {
-    !gps.isStarted -> "GPS Off"
-    else -> when (gps.signal) {
-        com.xennmap.domain.model.GpsSignalState.NO_FIX -> "No Signal"
-        com.xennmap.domain.model.GpsSignalState.ACQUIRING -> "Searching"
-        com.xennmap.domain.model.GpsSignalState.GOOD -> "GPS Strong"
-        com.xennmap.domain.model.GpsSignalState.FAIR -> "GPS Fair"
-        com.xennmap.domain.model.GpsSignalState.POOR -> "GPS Weak"
-    }
-}
-
-private fun gpsTone(gps: GpsState): StatusTone = when {
-    !gps.isStarted -> StatusTone.NEUTRAL
-    else -> when (gps.signal) {
-        com.xennmap.domain.model.GpsSignalState.NO_FIX -> StatusTone.DANGER
-        com.xennmap.domain.model.GpsSignalState.ACQUIRING -> StatusTone.WARNING
-        com.xennmap.domain.model.GpsSignalState.GOOD -> StatusTone.SAFE
-        com.xennmap.domain.model.GpsSignalState.FAIR -> StatusTone.WARNING
-        com.xennmap.domain.model.GpsSignalState.POOR -> StatusTone.DANGER
-    }
-}
-
 // ------------------------------------------------------------------ controls
 
 @Composable
@@ -177,18 +75,18 @@ fun MapControls(
     modifier: Modifier = Modifier,
 ) {
     val buttons: @Composable () -> Unit = {
-        if(!measuring) RoundControlButton(icon = Icons.Rounded.Straighten, description = "Measure distance", onClick = onMeasure)
-        RoundControlButton(icon = Icons.Rounded.Layers, description = "Map layers", onClick = onLayers)
-        RoundControlButton(icon = Icons.Rounded.MyLocation, description = "Center on me", onClick = onMyLocation)
+        if(!measuring) RoundControlButton(icon = XennIcons.Straighten, description = "Measure distance", onClick = onMeasure)
+        RoundControlButton(icon = XennIcons.Layers, description = "Map layers", onClick = onLayers)
+        RoundControlButton(icon = XennIcons.MyLocation, description = "Center on me", onClick = onMyLocation)
         RoundControlButton(
-            icon = Icons.Rounded.Explore,
+            icon = XennIcons.Explore,
             description = "Compass — reset north",
             onClick = onCompass,
             badge = if (bearing % 360.0 == 0.0) null else "${bearing.roundToInt().mod(360)}°",
         )
     }
     if(measuring) Row(modifier,horizontalArrangement=Arrangement.spacedBy(8.dp)) { buttons() }
-    else Column(modifier,verticalArrangement=Arrangement.spacedBy(10.dp)) { buttons() }
+    else Column(modifier,verticalArrangement=Arrangement.spacedBy(XennSpacing.xs)) { buttons() }
 
 }
 
@@ -201,8 +99,8 @@ private fun RoundControlButton(
 ) {
     GlassPanel {
         Box(contentAlignment = Alignment.Center) {
-            IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
-                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp))
+            IconButton(onClick = onClick, modifier = Modifier.size(XennSpacing.touchTarget)) {
+                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
             }
             if (badge != null) {
                 Text(
@@ -225,31 +123,32 @@ fun LocationCard(
     gps: GpsState,
     heading: Float? = gps.fix?.bearingDeg,
     compassUnreliable: Boolean = false,
+    /** Drives the compass dial: the phone's compass, so it turns as the phone turns. */
+    dialHeadingDeg: Float? = heading,
     distanceUnit: DistanceUnit,
     speedUnit: SpeedUnit,
     reading: ChartedDepthState,
     depthUnit: DepthUnit,
+    /** Compact (the default) keeps the map visible: speed, heading, a small dial and Mark Location. */
     collapsed: Boolean,
     onToggleCollapse: () -> Unit,
     onMarkLocation: () -> Unit,
     modifier: Modifier = Modifier,
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(horizontal = XennSpacing.card).padding(bottom = XennSpacing.card)) {
+            MapCardHeader(
+                expanded = !collapsed,
+                expandLabel = "Expand location card",
+                collapseLabel = "Collapse location card",
+                onToggle = onToggleCollapse,
+            ) {
                 Text(
                     text = "CURRENT LOCATION",
                     style = MaterialTheme.typography.labelLarge,
                     color = XennThemeExtended.colors.textSecondary,
                 )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleCollapse, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                        contentDescription = if (collapsed) "Expand location card" else "Collapse location card",
-                        tint = XennThemeExtended.colors.textSecondary,
-                    )
-                }
             }
             val fix = gps.fix
             if (fix == null) {
@@ -259,51 +158,109 @@ fun LocationCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
                 if (!collapsed && FeatureAvailability.numericDepthEnabled) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(XennSpacing.sm))
                     CompactDepthRow(reading, depthUnit)
                 }
             } else {
                 // Helm readouts: speed and heading are what a skipper glances at.
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
-                    com.xennmap.ui.components.HelmValue(
-                        value = FormatUtils.speed(fix.speedMps, speedUnit),
-                        label = "Speed",
-                        primary = true,
-                    )
-                    com.xennmap.ui.components.HelmValue(
-                        value = heading?.let {
-                            GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
-                        } ?: "—",
-                        label = if (compassUnreliable) "Heading · calibrate" else "Heading",
-                    )
+                val headingText = heading?.let {
+                    GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
+                } ?: "—"
+                val headingLabel = if (compassUnreliable) "Heading · calibrate" else "Heading"
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (collapsed) {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                            com.xennmap.ui.components.HelmValue(
+                                value = FormatUtils.speed(fix.speedMps, speedUnit), label = "Speed", primary = true, compact = true,
+                            )
+                            com.xennmap.ui.components.HelmValue(value = headingText, label = headingLabel, compact = true)
+                        }
+                        com.xennmap.ui.components.CompassDial(
+                            headingDeg = dialHeadingDeg, unreliable = compassUnreliable, size = 76.dp,
+                        )
+                    } else {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                            com.xennmap.ui.components.HelmValue(
+                                value = FormatUtils.speed(fix.speedMps, speedUnit), label = "Speed", primary = true,
+                            )
+                            com.xennmap.ui.components.HelmValue(value = headingText, label = headingLabel)
+                        }
+                        Spacer(Modifier.width(XennSpacing.xs))
+                        com.xennmap.ui.components.CompassDial(
+                            headingDeg = dialHeadingDeg, unreliable = compassUnreliable, size = 116.dp,
+                        )
+                    }
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                if (recording != null) {
+                    Spacer(Modifier.height(XennSpacing.xs))
+                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
+                }
                 if (!collapsed) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Spacer(Modifier.height(XennSpacing.sm))
+                    Text(
+                        GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.height(XennSpacing.sm))
+                    Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
                         com.xennmap.ui.components.StatValue("±${fix.accuracyMeters.roundToInt()} m", "Accuracy")
                         gps.satelliteCount?.let { sats ->
                             com.xennmap.ui.components.StatValue("$sats", "Satellites")
                         }
                     }
                     if (FeatureAvailability.numericDepthEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(XennSpacing.sm))
                         CompactDepthRow(reading, depthUnit)
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(XennSpacing.sm))
                 Button(
                     onClick = onMarkLocation,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = XennSpacing.touchTarget),
+                    contentPadding = PaddingValues(horizontal = XennSpacing.md),
                 ) {
-                    Icon(Icons.Rounded.NearMe, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Mark Location", style = MaterialTheme.typography.titleSmall)
+                    Icon(XennIcons.NearMe, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(XennSpacing.xs))
+                    Text("Mark Location", style = MaterialTheme.typography.labelLarge)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Header of a floating map card: a grab handle, a title row and an expand/collapse chevron.
+ * The whole row toggles, so a thumb can hit it anywhere.
+ */
+@Composable
+private fun MapCardHeader(
+    expanded: Boolean,
+    expandLabel: String,
+    collapseLabel: String,
+    onToggle: () -> Unit,
+    title: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = if (expanded) collapseLabel else expandLabel, onClick = onToggle),
+    ) {
+        Box(
+            Modifier
+                .padding(top = 6.dp)
+                .align(Alignment.CenterHorizontally)
+                .size(width = 32.dp, height = 4.dp)
+                .background(XennThemeExtended.colors.textSecondary.copy(alpha = 0.35f), CircleShape),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = title)
+            IconButton(onClick = onToggle, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = if (expanded) XennIcons.ExpandMore else XennIcons.ExpandLess,
+                    contentDescription = if (expanded) collapseLabel else expandLabel,
+                    tint = XennThemeExtended.colors.textSecondary,
+                    modifier = Modifier.size(22.dp),
+                )
             }
         }
     }
@@ -313,7 +270,7 @@ fun LocationCard(
 @Composable
 private fun CompactDepthRow(reading: ChartedDepthState, unit: DepthUnit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.Water, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+        Icon(XennIcons.Water, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
         if (reading.meters != null) {
             Text(FormatUtils.depth(reading.meters, unit), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
         }
@@ -350,7 +307,7 @@ fun SelectedPointSheet(
             Text("Selected Location", style = MaterialTheme.typography.titleLarge)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.Place,
+                    imageVector = XennIcons.Place,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
@@ -372,18 +329,18 @@ fun SelectedPointSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Button(onClick = onSave, modifier = Modifier.weight(1.2f)) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Save", maxLines = 1)
                 }
                 OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1.2f)) {
-                    Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Navigate", maxLines = 1)
                 }
                 OutlinedButton(onClick = onCancel, modifier = Modifier.weight(0.6f)) {
                     Icon(
-                        Icons.Rounded.Close,
+                        XennIcons.Close,
                         contentDescription = "Cancel",
                         modifier = Modifier.size(18.dp),
                     )
@@ -497,23 +454,45 @@ fun NavigationCard(
     onPauseResume: () -> Unit,
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
+    recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
+    speedMps: Float? = null,
+    headingDeg: Float? = null,
+    compassUnreliable: Boolean = false,
 ) {
+    // Compact by default so the route stays visible; expand for speed, ETA and the trip record.
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val recordingLinked = recording != null && recording.linked
     GlassPanel(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(horizontal = XennSpacing.card).padding(bottom = XennSpacing.card)) {
+            MapCardHeader(
+                expanded = expanded,
+                expandLabel = "Expand navigation card",
+                collapseLabel = "Collapse navigation card",
+                onToggle = { expanded = !expanded },
+            ) {
                 Icon(
-                    imageVector = Icons.Rounded.Navigation,
+                    imageVector = XennIcons.Navigation,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(XennSpacing.xs))
                 Text(
                     text = plan?.destination?.name?.uppercase() ?: "NAVIGATION",
                     style = MaterialTheme.typography.labelLarge,
                     color = XennThemeExtended.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.weight(1f))
+                if (recordingLinked && !expanded) {
+                    Text(
+                        "● REC",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = XennThemeExtended.colors.danger,
+                        modifier = Modifier.padding(horizontal = XennSpacing.xs),
+                    )
+                }
                 StatusChip(
                     label = when (phase) {
                         NavPhase.ACTIVE -> "Navigating"
@@ -523,7 +502,6 @@ fun NavigationCard(
                     tone = if (phase == NavPhase.ACTIVE) StatusTone.SAFE else StatusTone.WARNING,
                 )
             }
-            Spacer(Modifier.height(10.dp))
             if (plan == null) {
                 Text(
                     text = if (interrupted) "Guidance interrupted. Resume when ready." else if (phase == NavPhase.PAUSED) "Guidance paused" else "Waiting for GPS fix…",
@@ -531,87 +509,86 @@ fun NavigationCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
-                    com.xennmap.ui.components.HelmValue(
-                        value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
-                        label = "Distance",
-                        primary = true,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    com.xennmap.ui.components.HelmValue(
-                        value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
-                        label = "Bearing",
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val distance = FormatUtils.distance(plan.distanceMeters, distanceUnit)
+                    val bearing = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}"
+                    if (expanded) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                            com.xennmap.ui.components.HelmValue(value = distance, label = "Distance", primary = true)
+                            com.xennmap.ui.components.HelmValue(value = bearing, label = "Bearing")
+                        }
+                    } else {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                            com.xennmap.ui.components.HelmValue(value = distance, label = "Distance", primary = true, compact = true)
+                            com.xennmap.ui.components.HelmValue(value = bearing, label = "Bearing", compact = true)
+                        }
+                    }
+                    Spacer(Modifier.width(XennSpacing.xs))
+                    com.xennmap.ui.components.CompassDial(
+                        headingDeg = headingDeg,
+                        targetBearingDeg = plan.bearingDeg.toFloat(),
+                        unreliable = compassUnreliable,
+                        size = if (expanded) 116.dp else 84.dp,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    com.xennmap.ui.components.StatValue(
-                        value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
-                        label = "Est. travel time",
-                    )
-                    com.xennmap.ui.components.StatValue(
-                        value = GeoUtils.compassLabel(plan.bearingDeg),
-                        label = "Direction",
-                    )
-                    if (FeatureAvailability.bathymetryControlsEnabled) {
-                        Column {
-                            Text(
-                                destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.secondary,
+                if (expanded) {
+                    Spacer(Modifier.height(XennSpacing.sm))
+                    Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                        com.xennmap.ui.components.StatValue(
+                            value = speedMps?.let { FormatUtils.speed(it, speedUnit) } ?: "—",
+                            label = "Speed",
+                        )
+                        com.xennmap.ui.components.StatValue(
+                            value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
+                            label = "Est. travel time",
+                        )
+                        com.xennmap.ui.components.StatValue(
+                            value = GeoUtils.compassLabel(plan.bearingDeg),
+                            label = "Direction",
+                        )
+                        if (FeatureAvailability.bathymetryControlsEnabled) {
+                            com.xennmap.ui.components.StatValue(
+                                value = destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
+                                label = if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
                             )
-                            Text(
-                                if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = XennThemeExtended.colors.textSecondary,
-                            )
-                        }
-                        if (liveDepth != null) {
-                            Column {
-                                Text(
-                                    FormatUtils.depth(liveDepth.meters, depthUnit),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                                Text(
-                                    if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = XennThemeExtended.colors.textSecondary,
+                            if (liveDepth != null) {
+                                com.xennmap.ui.components.StatValue(
+                                    value = FormatUtils.depth(liveDepth.meters, depthUnit),
+                                    label = if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
                                 )
                             }
                         }
                     }
+                    if (recordingLinked) {
+                        Spacer(Modifier.height(XennSpacing.xs))
+                        com.xennmap.presentation.navigation.RecordingLine(recording!!, distanceUnit)
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                if (plan.distanceMeters <= com.xennmap.presentation.navigation.ARRIVAL_RADIUS_METERS) {
+                    Spacer(Modifier.height(XennSpacing.xs))
+                    Text(
+                        "Arrived — tap End to save this record",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = XennThemeExtended.colors.safe,
+                    )
+                }
+                Spacer(Modifier.height(XennSpacing.sm))
+                Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                    OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = XennSpacing.touchTarget)) {
                         Icon(
-                            imageVector = if (phase == NavPhase.ACTIVE) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            imageVector = if (phase == NavPhase.ACTIVE) XennIcons.Pause else XennIcons.PlayArrow,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(if (phase == NavPhase.ACTIVE) "Pause" else "Resume")
                     }
-                    OutlinedButton(onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    OutlinedButton(onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = XennSpacing.touchTarget)) {
+                        Icon(XennIcons.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text("End")
                     }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = XennThemeExtended.colors.warning,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = com.xennmap.ui.components.DISCLAIMER_TEXT,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = XennThemeExtended.colors.textSecondary,
-                )
             }
         }
     }
@@ -675,7 +652,7 @@ fun LayersSheet(
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.Warning,
+                        imageVector = XennIcons.Warning,
                         contentDescription = null,
                         tint = XennThemeExtended.colors.warning,
                         modifier = Modifier.size(14.dp),
@@ -780,14 +757,14 @@ fun PlaceSheet(
                 Text(place.note, style = MaterialTheme.typography.bodyMedium, color = XennThemeExtended.colors.textSecondary)
             }
             Text(
-                "Saved ${FormatUtils.clockTime(place.createdAt)} · ${FormatUtils.shortDate(place.createdAt)}",
+                com.xennmap.ui.components.PlaceDefaults.savedLine(place.createdAt, place.updatedAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = XennThemeExtended.colors.textSecondary,
             )
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                    Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Navigate", maxLines = 1)
                 }
@@ -797,11 +774,11 @@ fun PlaceSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Edit place", modifier = Modifier.size(18.dp))
+                    Icon(XennIcons.Edit, contentDescription = "Edit place", modifier = Modifier.size(18.dp))
                 }
                 OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
-                        imageVector = if (place.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        imageVector = if (place.isFavorite) XennIcons.Star else XennIcons.StarBorder,
                         contentDescription = if (place.isFavorite) "Remove from favorites" else "Add to favorites",
                         tint = if (place.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
@@ -809,7 +786,7 @@ fun PlaceSheet(
                 }
                 OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(
-                        Icons.Rounded.Delete,
+                        XennIcons.Delete,
                         contentDescription = "Delete place",
                         tint = XennThemeExtended.colors.danger,
                         modifier = Modifier.size(18.dp),
