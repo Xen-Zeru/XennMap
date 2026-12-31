@@ -4,20 +4,35 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.6 (code 8) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+XennMap v1.0.7 (code 9) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
 or later**. See [release notes](RELEASE_NOTES.md). Local release gates and source-hygiene checks are in
 [release preparation](docs/RELEASE_PREPARATION_1.0.5.md) and
 [v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md).
 
 ## Current features
 
+- Five tabs: **Home, Map, Navigate, Locations, Settings**. Home is the launch screen
+  (current GPS, saved-place count, last trip, Open Map and a month calendar) and hides
+  the tab bar; the tab bar appears once you open the map.
 - GPS position, accuracy, speed and heading, with a Play Services provider and
   an Android LocationManager fallback.
+- A **compass dial** on the map cards: true north, turning with the phone's compass.
+  While navigating it adds a red arrow to the destination and a red arc showing how
+  far off course you are.
+- Map cards start **compact** so most of the screen stays map (speed or distance,
+  heading or bearing, a small compass and Mark Location or Pause/End). Tap the card
+  header to expand it for coordinates, accuracy, depth, speed, travel time and the
+  trip record.
 - Saved places: Fishing spot, Home port, Dock, Danger, Waypoint, Favorite and
-  Other; search, editing, favorites and dashboard notify list.
-- Distance, bearing and compass direction to a selected destination.
-- Trip recording with breadcrumbs, distance and duration; pause/resume/stop.
-  Deleting a track requires confirmation and removes only that track and its points.
+  Other; search, editing and favorites. Each place records when it was saved (and
+  edited); new places get an editable default name such as "Dock · Dec 31, 11:40 AM".
+- Distance, bearing, compass direction, live speed and estimated travel time to a
+  selected destination.
+- **Navigate Records:** navigating to a place records the trip automatically, titled
+  by its destination. Pause/Resume act on guidance and recording together; End saves
+  the record. **Record trip** records a free trip with no destination. Navigate →
+  Records lists every trip with View on Map and Delete. Deleting a record requires
+  confirmation and removes only that record and its points.
 - Foreground-service guidance and recording through app switches and screen lock,
   with independent notification controls and explicit interrupted-session recovery.
 - Fresh installations start with no saved places; save your own fishing spots,
@@ -39,14 +54,15 @@ existing valid camera positions are retained. The surrounding background matches
 the ocean in Light/Dark mode. Blue beyond the map's coverage is visual context,
 not additional mapped coverage. Source detail still stops at zoom 14.
 
-**Numeric charted depth:** The expanded Current Location card shows estimated depth
+**Numeric charted depth:** The expanded Current Location card (tap its header; it
+starts compact) shows estimated depth
 at the current GPS position below Accuracy/Speed/Heading and above Mark Location. Collapse the card to
 hide its depth details. An inspected point (tap/long-press the map) has its own
 compact depth row in Selected Location. Measuring and guidance have no floating
-GPS-depth banner. Read **Profile → About → About charted depth** for the source
+GPS-depth banner. Read **Settings → About → About charted depth** for the source
 resolution and limitations. GEBCO 2024 signed grid elevations
 below zero are displayed as positive water-depth magnitudes in metres, feet or
-fathoms. Change units in Profile. Land/zero elevation, outside coverage, NoData,
+fathoms. Change units in Settings. Land/zero elevation, outside coverage, NoData,
 loading, unavailable GPS and failed queries have explicit states. Grid reads run
 in the background; obsolete results cannot replace a newer point's reading.
 
@@ -58,7 +74,7 @@ clearance beneath a boat. Source consistency tests do not establish real-world
 accuracy or suitability for navigation.
 
 **Map depth labels (optional, default OFF):** Enable Depth labels in Map layers
-or Profile. Scattered numbers show **GEBCO estimated depths**, with the same
+or Settings. Scattered numbers show **GEBCO estimated depths**, with the same
 metre/feet/fathom preference as the numeric cards. Samples are fixed to real grid
 cell centres; changing units reformats cached elevations rather than reading grids
 again. Labels are hidden below zoom 9 and use sparse, collision-aware placement.
@@ -115,7 +131,7 @@ and GPS speed is not substituted. Duration is distance metres / (speed m/s):
 Updating from the unpublished knots prototype clears its temporary measurement.
 
 Swap exchanges endpoints; Reset clears both points and speed; Close/Back exits.
-State survives theme/style reloads and Profile visits within the running process,
+State survives theme/style reloads and Settings visits within the running process,
 but is not saved to the database and is cleared on process death. Measurement
 works without networking or GPS; A/B letters use local marker images. Detailed
 base maps use the bundled Philippine package; custom online styles still depend on their resources. This is a spherical geographic
@@ -126,10 +142,15 @@ estimate, not surveyed distance or obstacle-aware routing:
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.6.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.0.7.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
+
+The APK is about 580 MB because the whole-Philippines offline map and GEBCO depth
+grids are inside it; keep about **1.3 GB free**, since first launch copies the map
+into app storage. It runs on ARM phones (64- and 32-bit), the processors in practically
+all Android phones, and supports Android 15+ devices with 16 KB memory pages.
 
 This release uses the **same production signing identity as v1.0.3**. Normal
 in-place upgrades preserve existing saved places and app data. Historical
@@ -145,15 +166,15 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Local v1.0.6 metadata: `versionName=1.0.6`, `versionCode=8`. The prepared signed APK
+Local v1.0.7 metadata: `versionName=1.0.7`, `versionCode=9`. The prepared signed APK
 and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
-v1.0.3–v1.0.5 remain unchanged.
+v1.0.3–v1.0.6 remain unchanged.
 
 ## GPS, maps and guidance limitations
 
 GPS positioning can work without internet, subject to hardware, permission,
-location settings and satellite reception. The bundled v1.0.6 base map includes
+location settings and satellite reception. The bundled base map (unchanged since v1.0.6) includes
 whole-Philippines OpenStreetMap-derived tiles at zoom 0–14, with styles, glyphs,
 sprites and notices stored in the APK. First launch copies the 563,662,848-byte
 map database into private storage; after that no network is required for the
@@ -362,7 +383,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.6.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.0.7.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text
@@ -427,6 +448,11 @@ their own terms; the MIT license does not replace them.
   schema; water polygons derived from the same OSM extract. Noto Sans fonts are
   bundled under the SIL Open Font License 1.1. Custom online style URLs use
   [OpenFreeMap](https://openfreemap.org/).
+- App fonts [Nunito](https://fonts.google.com/specimen/Nunito) and
+  [Inter](https://rsms.me/inter/) are bundled under the SIL Open Font License 1.1
+  (static weights instanced and subset to Latin). App icons are
+  [Lucide](https://lucide.dev) icons, ISC license, generated into Kotlin by
+  `tools/lucide_to_vector.py`. License texts are in `app/src/main/assets/licenses/`.
 - [MapLibre Native](https://github.com/maplibre/maplibre-native) renderer, BSD
   2-Clause. Legacy Liberty/Dark style assets remain under
   [map_styles](app/src/main/assets/map_styles/README.md) for custom-style reference,
@@ -448,5 +474,5 @@ zoom the map. API 37 emulator pinch-in/out checks passed in normal and measureme
 modes after correcting a test gesture that was below MapLibre’s minimum speed.
 API 26 normal-mode pinch passed, but its measurement-drag regression remains
 unresolved; full minimum-API interaction acceptance is not established.
-Physical-device gesture testing remains pending. Map layers shows depth-label units, adjustable in Profile. Required
+Physical-device gesture testing remains pending. Map layers shows depth-label units, adjustable in Settings. Required
 map-provider attribution remains available.
