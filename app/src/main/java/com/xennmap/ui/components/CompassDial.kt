@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xennmap.domain.usecase.CompassMath
+import com.xennmap.ui.theme.Inter
 import com.xennmap.ui.theme.XennThemeExtended
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -60,10 +61,12 @@ fun CompassDial(
     val rim = if (unreliable) XennThemeExtended.colors.warning else tick.copy(alpha = 0.25f)
 
     val measurer = rememberTextMeasurer()
-    val numberStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = tick)
-    val cardinalStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = tick)
-    val labels: Map<Int, TextLayoutResult> = remember(tick, red) {
-        (0 until 360 step 30).associateWith { d ->
+    // Small dials (on the compact map cards) drop the 30° numbers and keep N/E/S/W readable.
+    val compact = size < 90.dp
+    val numberStyle = TextStyle(fontFamily = Inter, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = tick)
+    val cardinalStyle = TextStyle(fontFamily = Inter, fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold, color = tick)
+    val labels: Map<Int, TextLayoutResult> = remember(tick, red, compact) {
+        (0 until 360 step if (compact) 90 else 30).associateWith { d ->
             when (d) {
                 0 -> measurer.measure("N", cardinalStyle.copy(color = red))
                 90 -> measurer.measure("E", cardinalStyle)
@@ -107,7 +110,7 @@ fun CompassDial(
         }
 
         // Ticks every 5°, longer every 30°.
-        for (d in 0 until 360 step 5) {
+        for (d in 0 until 360 step if (compact) 10 else 5) {
             val major = d % 30 == 0
             val a = d - heading
             val outer = r * 0.95f
@@ -122,7 +125,7 @@ fun CompassDial(
         }
         // Numbers / cardinal letters, kept upright.
         labels.forEach { (d, layout) ->
-            val p = polar(c, r * 0.66f, d - heading)
+            val p = polar(c, r * if (compact) 0.60f else 0.66f, d - heading)
             drawText(layout, topLeft = Offset(p.x - layout.size.width / 2f, p.y - layout.size.height / 2f))
         }
 

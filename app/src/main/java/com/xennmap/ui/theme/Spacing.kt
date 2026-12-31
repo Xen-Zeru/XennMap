@@ -14,7 +14,7 @@ object XennSpacing {
     /** Horizontal padding of every full-screen page. */
     val screen = 16.dp
     /** Inner padding of cards and panels. */
-    val card = 12.dp
+    val card = 14.dp
     /** Vertical gap between cards and sections on a page. */
     val gap = 12.dp
     /** Margin between floating map panels and the screen edges. */

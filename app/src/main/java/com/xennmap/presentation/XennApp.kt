@@ -1,5 +1,21 @@
 package com.xennmap.presentation
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -7,8 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,17 +83,11 @@ fun XennApp(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    bottomTabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = { navController.navigateTo(tab.route) },
-                            // The label already names the tab; a description would be read twice.
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
-                        )
-                    }
-                }
+                XennTabBar(
+                    tabs = bottomTabs,
+                    currentRoute = currentRoute,
+                    onSelect = { navController.navigateTo(it.route) },
+                )
             }
         },
     ) { padding ->
@@ -173,5 +181,58 @@ private fun androidx.navigation.NavController.navigateTo(route: String) {
         launchSingleTop = true
         popUpTo(graph.findStartDestination().id) { saveState = true }
         restoreState = true
+    }
+}
+
+/**
+ * Slim bottom tab bar (64 dp instead of Material's 80 dp) so the map keeps more room.
+ * Each tab is a selectable Tab with its label, which also names it for TalkBack.
+ */
+@Composable
+private fun XennTabBar(tabs: List<BottomTab>, currentRoute: String?, onSelect: (BottomTab) -> Unit) {
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surface) {
+        Column {
+        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        androidx.compose.foundation.layout.Row(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(64.dp)
+                .selectableGroup(),
+        ) {
+            tabs.forEach { tab ->
+                val selected = currentRoute == tab.route
+                val tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else com.xennmap.ui.theme.XennThemeExtended.colors.textSecondary
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(width = 56.dp, height = 30.dp)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tab.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else tint,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        }
     }
 }

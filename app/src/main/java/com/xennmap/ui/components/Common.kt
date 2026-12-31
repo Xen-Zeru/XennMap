@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.ui.theme.CategoryColorDanger
 import com.xennmap.ui.theme.CategoryColorDock
@@ -251,11 +252,19 @@ fun HelmValue(
     modifier: Modifier = Modifier,
     primary: Boolean = false,
     valueColor: Color = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+    /** Smaller numbers for the compact map cards. */
+    compact: Boolean = false,
 ) {
     val helm = XennThemeExtended.helm
+    val style = when {
+        primary && compact -> helm.display.copy(fontSize = 34.sp, lineHeight = 38.sp)
+        primary -> helm.display
+        compact -> helm.large.copy(fontSize = 24.sp, lineHeight = 28.sp)
+        else -> helm.large
+    }
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(label.uppercase(), style = helm.caption, color = XennThemeExtended.colors.textSecondary, maxLines = 1)
-        Text(value, style = if (primary) helm.display else helm.large, color = valueColor, maxLines = 1)
+        Text(value, style = style, color = valueColor, maxLines = 1)
     }
 }
 

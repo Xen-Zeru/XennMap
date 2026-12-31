@@ -303,7 +303,7 @@ private fun MapScreenContent(
             onCompass = { engine.resetNorth() },
             modifier = (if(measurement.active) Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=124.dp,end=12.dp)
                 // The top bar is gone, so the buttons sit top-right, clear of the taller bottom cards.
-                else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=16.dp,end=12.dp))
+                else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=12.dp,end=12.dp))
                 .onGloballyPositioned { engine.setLabelTop(if(measurement.active) it.positionInWindow().y+it.size.height else null) },
         )
 
@@ -312,8 +312,8 @@ private fun MapScreenContent(
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .then(if(measurement.active) Modifier.imePadding() else Modifier)
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 10.dp)
+                .padding(horizontal = com.xennmap.ui.theme.XennSpacing.float)
+                .padding(bottom = com.xennmap.ui.theme.XennSpacing.float)
                 .onGloballyPositioned {
                     engine.setLabelBottom(it.positionInWindow().y)
                     bottomPanelPx = it.size.height

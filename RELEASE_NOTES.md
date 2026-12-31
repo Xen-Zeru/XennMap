@@ -41,6 +41,15 @@ target API 35. Same production signing identity.
   The dial follows the phone's compass, so it turns as you turn the phone, even while
   moving; the Heading number still uses the GPS course while moving.
 - Small stats (Speed, Est. travel time, Direction, Accuracy, REC) are larger and darker.
+
+### Redesign
+- New look: Lucide line icons throughout, Nunito for titles and the big helm numbers, Inter
+  for text and labels. Both fonts and the icons are bundled, so everything works offline.
+- More map: the Current Location and navigation cards start compact (speed or distance,
+  heading or bearing, a small compass, and Mark Location or Pause/End). Tap the card header
+  to expand it for coordinates, accuracy, depth, speed, travel time and the trip record.
+- Slimmer tab bar, smaller map buttons and tighter card padding; records show their stats
+  and View on Map on one row.
 - Home no longer shows the Notify Locations list or the safety notice (the notice stays on
   Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
   Navigate; the stored flag is kept so it can return without a migration.

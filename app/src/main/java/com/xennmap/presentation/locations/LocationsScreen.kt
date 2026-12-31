@@ -133,7 +133,7 @@ fun LocationsScreen(
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 16.dp, end = 16.dp, bottom = 96.dp, top = 6.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(com.xennmap.ui.theme.XennSpacing.xs),
                 ) {
                     items(ui.places, key = { it.id }) { place ->
                         PlaceCard(
@@ -214,7 +214,7 @@ private fun PlaceCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier

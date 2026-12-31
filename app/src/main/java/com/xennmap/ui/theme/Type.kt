@@ -3,27 +3,30 @@ package com.xennmap.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.xennmap.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
-@OptIn(ExperimentalTextApi::class)
-private fun variable(res: Int, vararg weights: FontWeight) = FontFamily(
-    weights.map { w -> Font(res, w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight))) },
+/**
+ * Static weights (instanced from the variable fonts and subset to Latin) load reliably on every
+ * Android version; some ignore the weight axis of a variable font with several axes.
+ */
+private fun family(regular: Int, medium: Int, semiBold: Int, bold: Int, extraBold: Int) = FontFamily(
+    Font(regular, FontWeight.Normal),
+    Font(medium, FontWeight.Medium),
+    Font(semiBold, FontWeight.SemiBold),
+    Font(bold, FontWeight.Bold),
+    Font(extraBold, FontWeight.ExtraBold),
 )
 
-private val W = arrayOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold)
-
 /** Nunito (SIL OFL): rounded and friendly. Titles, headings and the big helm numbers. */
-val Nunito = variable(R.font.nunito_variable, *W)
+val Nunito = family(R.font.nunito_regular, R.font.nunito_medium, R.font.nunito_semibold, R.font.nunito_bold, R.font.nunito_extrabold)
 
 /** Inter (SIL OFL): highly legible. Body text, labels, buttons and small stats. */
-val Inter = variable(R.font.inter_variable, *W)
+val Inter = family(R.font.inter_regular, R.font.inter_medium, R.font.inter_semibold, R.font.inter_bold, R.font.inter_extrabold)
 
 /** Tabular figures so changing numbers (speed, distance) don't jitter. */
 private const val TNUM = "tnum"

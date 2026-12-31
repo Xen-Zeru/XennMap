@@ -131,7 +131,7 @@ fun NavigationScreen(
             }
         } else {
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(com.xennmap.ui.theme.XennSpacing.xs),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
             ) {
                 items(ui.places, key = { it.id }) { place ->
@@ -208,7 +208,7 @@ private fun DestinationCard(
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     XennIcons.Place,
@@ -287,7 +287,7 @@ private fun ActiveSessionCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     XennIcons.Navigation,

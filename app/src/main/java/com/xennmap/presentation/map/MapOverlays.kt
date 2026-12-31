@@ -2,6 +2,10 @@ package com.xennmap.presentation.map
 
 import com.xennmap.ui.icons.XennIcons
 import androidx.compose.foundation.Canvas
+import com.xennmap.ui.theme.XennSpacing
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +86,7 @@ fun MapControls(
         )
     }
     if(measuring) Row(modifier,horizontalArrangement=Arrangement.spacedBy(8.dp)) { buttons() }
-    else Column(modifier,verticalArrangement=Arrangement.spacedBy(10.dp)) { buttons() }
+    else Column(modifier,verticalArrangement=Arrangement.spacedBy(XennSpacing.xs)) { buttons() }
 
 }
 
@@ -95,8 +99,8 @@ private fun RoundControlButton(
 ) {
     GlassPanel {
         Box(contentAlignment = Alignment.Center) {
-            IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
-                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp))
+            IconButton(onClick = onClick, modifier = Modifier.size(XennSpacing.touchTarget)) {
+                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
             }
             if (badge != null) {
                 Text(
@@ -125,6 +129,7 @@ fun LocationCard(
     speedUnit: SpeedUnit,
     reading: ChartedDepthState,
     depthUnit: DepthUnit,
+    /** Compact (the default) keeps the map visible: speed, heading, a small dial and Mark Location. */
     collapsed: Boolean,
     onToggleCollapse: () -> Unit,
     onMarkLocation: () -> Unit,
@@ -132,21 +137,18 @@ fun LocationCard(
     recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(horizontal = XennSpacing.card).padding(bottom = XennSpacing.card)) {
+            MapCardHeader(
+                expanded = !collapsed,
+                expandLabel = "Expand location card",
+                collapseLabel = "Collapse location card",
+                onToggle = onToggleCollapse,
+            ) {
                 Text(
                     text = "CURRENT LOCATION",
                     style = MaterialTheme.typography.labelLarge,
                     color = XennThemeExtended.colors.textSecondary,
                 )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleCollapse, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = if (collapsed) XennIcons.ExpandMore else XennIcons.ExpandLess,
-                        contentDescription = if (collapsed) "Expand location card" else "Collapse location card",
-                        tint = XennThemeExtended.colors.textSecondary,
-                    )
-                }
             }
             val fix = gps.fix
             if (fix == null) {
@@ -156,77 +158,109 @@ fun LocationCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
                 if (!collapsed && FeatureAvailability.numericDepthEnabled) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(XennSpacing.sm))
                     CompactDepthRow(reading, depthUnit)
                 }
             } else {
                 // Helm readouts: speed and heading are what a skipper glances at.
-                val speedValue: @Composable () -> Unit = {
-                    com.xennmap.ui.components.HelmValue(
-                        value = FormatUtils.speed(fix.speedMps, speedUnit),
-                        label = "Speed",
-                        primary = true,
-                    )
+                val headingText = heading?.let {
+                    GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
+                } ?: "—"
+                val headingLabel = if (compassUnreliable) "Heading · calibrate" else "Heading"
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (collapsed) {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                            com.xennmap.ui.components.HelmValue(
+                                value = FormatUtils.speed(fix.speedMps, speedUnit), label = "Speed", primary = true, compact = true,
+                            )
+                            com.xennmap.ui.components.HelmValue(value = headingText, label = headingLabel, compact = true)
+                        }
+                        com.xennmap.ui.components.CompassDial(
+                            headingDeg = dialHeadingDeg, unreliable = compassUnreliable, size = 76.dp,
+                        )
+                    } else {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                            com.xennmap.ui.components.HelmValue(
+                                value = FormatUtils.speed(fix.speedMps, speedUnit), label = "Speed", primary = true,
+                            )
+                            com.xennmap.ui.components.HelmValue(value = headingText, label = headingLabel)
+                        }
+                        Spacer(Modifier.width(XennSpacing.xs))
+                        com.xennmap.ui.components.CompassDial(
+                            headingDeg = dialHeadingDeg, unreliable = compassUnreliable, size = 116.dp,
+                        )
+                    }
                 }
-                val headingValue: @Composable () -> Unit = {
-                    com.xennmap.ui.components.HelmValue(
-                        value = heading?.let {
-                            GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
-                        } ?: "—",
-                        label = if (compassUnreliable) "Heading · calibrate" else "Heading",
-                    )
+                if (recording != null) {
+                    Spacer(Modifier.height(XennSpacing.xs))
+                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
                 }
-                val coordinates: @Composable () -> Unit = {
+                if (!collapsed) {
+                    Spacer(Modifier.height(XennSpacing.sm))
                     Text(
                         GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                }
-                if (collapsed) {
-                    // Collapsed keeps the compact one-row layout; the dial needs the expanded card.
-                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
-                        speedValue()
-                        headingValue()
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    coordinates()
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            speedValue()
-                            headingValue()
-                            coordinates()
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        com.xennmap.ui.components.CompassDial(headingDeg = dialHeadingDeg, unreliable = compassUnreliable)
-                    }
-                }
-                if (recording != null) {
-                    Spacer(Modifier.height(6.dp))
-                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
-                }
-                if (!collapsed) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Spacer(Modifier.height(XennSpacing.sm))
+                    Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
                         com.xennmap.ui.components.StatValue("±${fix.accuracyMeters.roundToInt()} m", "Accuracy")
                         gps.satelliteCount?.let { sats ->
                             com.xennmap.ui.components.StatValue("$sats", "Satellites")
                         }
                     }
                     if (FeatureAvailability.numericDepthEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(XennSpacing.sm))
                         CompactDepthRow(reading, depthUnit)
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(XennSpacing.sm))
                 Button(
                     onClick = onMarkLocation,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = XennSpacing.touchTarget),
+                    contentPadding = PaddingValues(horizontal = XennSpacing.md),
                 ) {
-                    Icon(XennIcons.NearMe, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Mark Location", style = MaterialTheme.typography.titleSmall)
+                    Icon(XennIcons.NearMe, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(XennSpacing.xs))
+                    Text("Mark Location", style = MaterialTheme.typography.labelLarge)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Header of a floating map card: a grab handle, a title row and an expand/collapse chevron.
+ * The whole row toggles, so a thumb can hit it anywhere.
+ */
+@Composable
+private fun MapCardHeader(
+    expanded: Boolean,
+    expandLabel: String,
+    collapseLabel: String,
+    onToggle: () -> Unit,
+    title: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = if (expanded) collapseLabel else expandLabel, onClick = onToggle),
+    ) {
+        Box(
+            Modifier
+                .padding(top = 6.dp)
+                .align(Alignment.CenterHorizontally)
+                .size(width = 32.dp, height = 4.dp)
+                .background(XennThemeExtended.colors.textSecondary.copy(alpha = 0.35f), CircleShape),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = title)
+            IconButton(onClick = onToggle, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = if (expanded) XennIcons.ExpandMore else XennIcons.ExpandLess,
+                    contentDescription = if (expanded) collapseLabel else expandLabel,
+                    tint = XennThemeExtended.colors.textSecondary,
+                    modifier = Modifier.size(22.dp),
+                )
             }
         }
     }
@@ -425,22 +459,40 @@ fun NavigationCard(
     headingDeg: Float? = null,
     compassUnreliable: Boolean = false,
 ) {
+    // Compact by default so the route stays visible; expand for speed, ETA and the trip record.
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val recordingLinked = recording != null && recording.linked
     GlassPanel(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(horizontal = XennSpacing.card).padding(bottom = XennSpacing.card)) {
+            MapCardHeader(
+                expanded = expanded,
+                expandLabel = "Expand navigation card",
+                collapseLabel = "Collapse navigation card",
+                onToggle = { expanded = !expanded },
+            ) {
                 Icon(
                     imageVector = XennIcons.Navigation,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(XennSpacing.xs))
                 Text(
                     text = plan?.destination?.name?.uppercase() ?: "NAVIGATION",
                     style = MaterialTheme.typography.labelLarge,
                     color = XennThemeExtended.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.weight(1f))
+                if (recordingLinked && !expanded) {
+                    Text(
+                        "● REC",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = XennThemeExtended.colors.danger,
+                        modifier = Modifier.padding(horizontal = XennSpacing.xs),
+                    )
+                }
                 StatusChip(
                     label = when (phase) {
                         NavPhase.ACTIVE -> "Navigating"
@@ -450,7 +502,6 @@ fun NavigationCard(
                     tone = if (phase == NavPhase.ACTIVE) StatusTone.SAFE else StatusTone.WARNING,
                 )
             }
-            Spacer(Modifier.height(10.dp))
             if (plan == null) {
                 Text(
                     text = if (interrupted) "Guidance interrupted. Resume when ready." else if (phase == NavPhase.PAUSED) "Guidance paused" else "Waiting for GPS fix…",
@@ -459,82 +510,71 @@ fun NavigationCard(
                 )
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        com.xennmap.ui.components.HelmValue(
-                            value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
-                            label = "Distance",
-                            primary = true,
-                        )
-                        com.xennmap.ui.components.HelmValue(
-                            value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
-                            label = "Bearing",
-                        )
+                    val distance = FormatUtils.distance(plan.distanceMeters, distanceUnit)
+                    val bearing = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}"
+                    if (expanded) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                            com.xennmap.ui.components.HelmValue(value = distance, label = "Distance", primary = true)
+                            com.xennmap.ui.components.HelmValue(value = bearing, label = "Bearing")
+                        }
+                    } else {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                            com.xennmap.ui.components.HelmValue(value = distance, label = "Distance", primary = true, compact = true)
+                            com.xennmap.ui.components.HelmValue(value = bearing, label = "Bearing", compact = true)
+                        }
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(XennSpacing.xs))
                     com.xennmap.ui.components.CompassDial(
                         headingDeg = headingDeg,
                         targetBearingDeg = plan.bearingDeg.toFloat(),
                         unreliable = compassUnreliable,
+                        size = if (expanded) 116.dp else 84.dp,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    com.xennmap.ui.components.StatValue(
-                        value = speedMps?.let { FormatUtils.speed(it, speedUnit) } ?: "—",
-                        label = "Speed",
-                    )
-                    com.xennmap.ui.components.StatValue(
-                        value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
-                        label = "Est. travel time",
-                    )
-                    com.xennmap.ui.components.StatValue(
-                        value = GeoUtils.compassLabel(plan.bearingDeg),
-                        label = "Direction",
-                    )
-                    if (FeatureAvailability.bathymetryControlsEnabled) {
-                        Column {
-                            Text(
-                                destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.secondary,
+                if (expanded) {
+                    Spacer(Modifier.height(XennSpacing.sm))
+                    Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
+                        com.xennmap.ui.components.StatValue(
+                            value = speedMps?.let { FormatUtils.speed(it, speedUnit) } ?: "—",
+                            label = "Speed",
+                        )
+                        com.xennmap.ui.components.StatValue(
+                            value = FormatUtils.eta(plan.etaMinutes, plan.etaAssumed),
+                            label = "Est. travel time",
+                        )
+                        com.xennmap.ui.components.StatValue(
+                            value = GeoUtils.compassLabel(plan.bearingDeg),
+                            label = "Direction",
+                        )
+                        if (FeatureAvailability.bathymetryControlsEnabled) {
+                            com.xennmap.ui.components.StatValue(
+                                value = destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
+                                label = if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
                             )
-                            Text(
-                                if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = XennThemeExtended.colors.textSecondary,
-                            )
-                        }
-                        if (liveDepth != null) {
-                            Column {
-                                Text(
-                                    FormatUtils.depth(liveDepth.meters, depthUnit),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                                Text(
-                                    if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = XennThemeExtended.colors.textSecondary,
+                            if (liveDepth != null) {
+                                com.xennmap.ui.components.StatValue(
+                                    value = FormatUtils.depth(liveDepth.meters, depthUnit),
+                                    label = if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
                                 )
                             }
                         }
                     }
-                }
-                if (recording != null && recording.linked) {
-                    Spacer(Modifier.height(8.dp))
-                    com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
+                    if (recordingLinked) {
+                        Spacer(Modifier.height(XennSpacing.xs))
+                        com.xennmap.presentation.navigation.RecordingLine(recording!!, distanceUnit)
+                    }
                 }
                 if (plan.distanceMeters <= com.xennmap.presentation.navigation.ARRIVAL_RADIUS_METERS) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(XennSpacing.xs))
                     Text(
                         "Arrived — tap End to save this record",
                         style = MaterialTheme.typography.titleSmall,
                         color = XennThemeExtended.colors.safe,
                     )
                 }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Spacer(Modifier.height(XennSpacing.sm))
+                Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.xs)) {
+                    OutlinedButton(onClick = onPauseResume, modifier = Modifier.weight(1f).heightIn(min = XennSpacing.touchTarget)) {
                         Icon(
                             imageVector = if (phase == NavPhase.ACTIVE) XennIcons.Pause else XennIcons.PlayArrow,
                             contentDescription = null,
@@ -543,7 +583,9 @@ fun NavigationCard(
                         Spacer(Modifier.width(6.dp))
                         Text(if (phase == NavPhase.ACTIVE) "Pause" else "Resume")
                     }
-                    OutlinedButton(onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    OutlinedButton(onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = XennSpacing.touchTarget)) {
+                        Icon(XennIcons.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text("End")
                     }
                 }

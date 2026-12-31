@@ -127,7 +127,7 @@ class MapViewModel @Inject constructor(
         val markTarget: MarkTarget? = null,
         val editingPlace: SavedPlace? = null,
         val deleteCandidate: SavedPlace? = null,
-        val cardCollapsed: Boolean = false,
+        val cardCollapsed: Boolean = true,
         val camera: MapCamera = MapCamera(),
         val online: Boolean = true,
         val bathymetry: BathymetryData? = null,

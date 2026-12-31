@@ -119,7 +119,7 @@ fun RecordsList(
     } else {
         LazyColumn(
             modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(com.xennmap.ui.theme.XennSpacing.xs),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
         ) {
             items(ui.tracks, key = { it.id }) { track ->
@@ -182,7 +182,7 @@ private fun TrackingControlCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             when (val state = tracking) {
                 is TrackingController.State.Recording -> {
                     // Tick once a second so the duration keeps counting even when no new
@@ -268,7 +268,7 @@ private fun TrackCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(com.xennmap.ui.theme.XennSpacing.card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -289,26 +289,27 @@ private fun TrackCard(
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Spacer(Modifier.height(com.xennmap.ui.theme.XennSpacing.xs))
+            // Stats and the map action share one row so each record stays short.
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(FormatUtils.distance(track.distanceMeters, distanceUnit), style = MaterialTheme.typography.bodyLarge)
+                    Text(FormatUtils.distance(track.distanceMeters, distanceUnit), style = MaterialTheme.typography.titleMedium)
                     Text("Distance", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                 }
                 Column {
-                    Text(FormatUtils.duration(track.durationMillis), style = MaterialTheme.typography.bodyLarge)
+                    Text(FormatUtils.duration(track.durationMillis), style = MaterialTheme.typography.titleMedium)
                     Text("Duration", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                 }
                 Column {
-                    Text("${track.pointCount}", style = MaterialTheme.typography.bodyLarge)
+                    Text("${track.pointCount}", style = MaterialTheme.typography.titleMedium)
                     Text("Points", style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary)
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onViewOnMap) {
-                Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("View on Map")
+                Spacer(Modifier.weight(1f))
+                androidx.compose.material3.TextButton(onClick = onViewOnMap) {
+                    Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("View on Map")
+                }
             }
         }
     }
