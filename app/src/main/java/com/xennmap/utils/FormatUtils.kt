@@ -72,7 +72,7 @@ object FormatUtils {
 
     /** ETA with an explicit marker when it is based on an assumed speed. */
     fun eta(minutes: Int?, assumed: Boolean): String =
-        if (assumed && minutes != null) (if (minutes == 0) "<1 min @8 kn" else "~${eta(minutes)} @8 kn") else eta(minutes)
+        if (assumed && minutes != null && minutes > 0) "~${eta(minutes)}" else eta(minutes)
 
     fun bytes(bytes: Long): String = when {
         bytes >= 1_000_000_000 -> String.format(Locale.US, "%.1f GB", bytes / 1_000_000_000.0)
