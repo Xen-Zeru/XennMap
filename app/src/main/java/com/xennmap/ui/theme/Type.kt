@@ -41,5 +41,7 @@ data class HelmTypography(
     /** Secondary helm numbers (bearing, ETA, SOG/COG). */
     val large: TextStyle = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.sp),
     /** Caption under a helm number. */
-    val caption: TextStyle = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.8.sp, textAlign = TextAlign.Start),
+    val caption: TextStyle = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.8.sp, textAlign = TextAlign.Start),
+    /** Small stats under the helm numbers (speed, ETA, direction, accuracy). */
+    val stat: TextStyle = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 24.sp),
 )

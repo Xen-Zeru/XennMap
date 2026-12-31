@@ -34,4 +34,13 @@ class CompassMathTest {
         assertFalse(CompassMath.shouldPublish(10.0, 11.0))
         assertTrue(CompassMath.shouldPublish(359.0, 1.5))
     }
+
+    @Test fun `shortest delta crosses north the short way`() {
+        assertEquals(20.0, CompassMath.shortestDelta(350.0, 10.0), 1e-9)
+        assertEquals(-20.0, CompassMath.shortestDelta(10.0, 350.0), 1e-9)
+        assertEquals(90.0, CompassMath.shortestDelta(0.0, 90.0), 1e-9)
+        assertEquals(0.0, CompassMath.shortestDelta(725.0, 5.0), 1e-9)
+        assertEquals(180.0, CompassMath.shortestDelta(0.0, 180.0), 1e-9)
+        assertEquals(180.0, CompassMath.shortestDelta(180.0, 0.0), 1e-9)
+    }
 }

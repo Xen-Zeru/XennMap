@@ -302,7 +302,8 @@ private fun MapScreenContent(
             },
             onCompass = { engine.resetNorth() },
             modifier = (if(measurement.active) Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=124.dp,end=12.dp)
-                else Modifier.align(Alignment.CenterEnd).padding(end=12.dp,bottom=200.dp))
+                // The top bar is gone, so the buttons sit top-right, clear of the taller bottom cards.
+                else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top=16.dp,end=12.dp))
                 .onGloballyPositioned { engine.setLabelTop(if(measurement.active) it.positionInWindow().y+it.size.height else null) },
         )
 
@@ -343,6 +344,8 @@ private fun MapScreenContent(
                     onEnd = { vm.endNavigation() },
                     recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                     speedMps = ui.gps.fix?.speedMps,
+                    headingDeg = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    compassUnreliable = ui.compass?.unreliable == true,
                 )
             } else if(!measurement.active) {
                 LocationCard(

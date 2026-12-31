@@ -178,12 +178,14 @@ fun LocationCard(
                 }
             } else {
                 // Helm readouts: speed and heading are what a skipper glances at.
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+                val speedValue: @Composable () -> Unit = {
                     com.xennmap.ui.components.HelmValue(
                         value = FormatUtils.speed(fix.speedMps, speedUnit),
                         label = "Speed",
                         primary = true,
                     )
+                }
+                val headingValue: @Composable () -> Unit = {
                     com.xennmap.ui.components.HelmValue(
                         value = heading?.let {
                             GeoUtils.formatBearing(it.toDouble()) + if (compassUnreliable) " ⚠" else ""
@@ -191,11 +193,31 @@ fun LocationCard(
                         label = if (compassUnreliable) "Heading · calibrate" else "Heading",
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                val coordinates: @Composable () -> Unit = {
+                    Text(
+                        GeoUtils.formatCoordinate(fix.latitude, fix.longitude),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                if (collapsed) {
+                    // Collapsed keeps the compact one-row layout; the dial needs the expanded card.
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+                        speedValue()
+                        headingValue()
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    coordinates()
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            speedValue()
+                            headingValue()
+                            coordinates()
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        com.xennmap.ui.components.CompassDial(headingDeg = heading, unreliable = compassUnreliable)
+                    }
+                }
                 if (recording != null) {
                     Spacer(Modifier.height(6.dp))
                     com.xennmap.presentation.navigation.RecordingLine(recording, distanceUnit)
@@ -417,6 +439,8 @@ fun NavigationCard(
     modifier: Modifier = Modifier,
     recording: com.xennmap.data.tracking.TrackingController.State.Recording? = null,
     speedMps: Float? = null,
+    headingDeg: Float? = null,
+    compassUnreliable: Boolean = false,
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -451,16 +475,23 @@ fun NavigationCard(
                     color = XennThemeExtended.colors.textSecondary,
                 )
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
-                    com.xennmap.ui.components.HelmValue(
-                        value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
-                        label = "Distance",
-                        primary = true,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    com.xennmap.ui.components.HelmValue(
-                        value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
-                        label = "Bearing",
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        com.xennmap.ui.components.HelmValue(
+                            value = FormatUtils.distance(plan.distanceMeters, distanceUnit),
+                            label = "Distance",
+                            primary = true,
+                        )
+                        com.xennmap.ui.components.HelmValue(
+                            value = "${GeoUtils.directionArrow(plan.bearingDeg)} ${GeoUtils.formatBearing(plan.bearingDeg)}",
+                            label = "Bearing",
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    com.xennmap.ui.components.CompassDial(
+                        headingDeg = headingDeg,
+                        targetBearingDeg = plan.bearingDeg.toFloat(),
+                        unreliable = compassUnreliable,
                     )
                 }
                 Spacer(Modifier.height(10.dp))

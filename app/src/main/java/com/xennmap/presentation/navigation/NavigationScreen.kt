@@ -187,7 +187,7 @@ internal fun RecordingLine(
         Spacer(Modifier.width(8.dp))
         Text(
             "${FormatUtils.distance(recording.distanceMeters, distanceUnit)} · ${FormatUtils.duration(recording.elapsedMillis(now))}",
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }

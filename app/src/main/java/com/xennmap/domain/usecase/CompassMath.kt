@@ -43,4 +43,14 @@ object CompassMath {
     /** True when [next] differs from [published] enough to be worth redrawing. */
     fun shouldPublish(published: Double?, next: Double, minChangeDeg: Double = 2.0): Boolean =
         published == null || abs(GeoUtils.angleDelta(published, next)) >= minChangeDeg
+
+    /**
+     * Signed turn from [fromDeg] to [toDeg] along the short way round, in (-180, 180].
+     * 350° → 10° is +20, 10° → 350° is −20. Used to animate a compass ring without
+     * spinning the long way when crossing north.
+     */
+    fun shortestDelta(fromDeg: Double, toDeg: Double): Double {
+        val d = ((toDeg - fromDeg) % 360 + 540) % 360 - 180
+        return if (d == -180.0) 180.0 else d
+    }
 }

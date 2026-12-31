@@ -35,6 +35,10 @@ target API 35. Same production signing identity.
   and Settings are reached from the tab bar.
 - The "Navigation assistance only" notice is removed from the Navigate tab and the map's
   navigation card to save space.
+- The map's Current Location and navigation cards show a compass dial (true north) that
+  turns with your heading; while navigating it adds a red arrow to the destination and a
+  red arc for how far off course you are. The map buttons moved to the top right.
+- Small stats (Speed, Est. travel time, Direction, Accuracy, REC) are larger and darker.
 - Home no longer shows the Notify Locations list or the safety notice (the notice stays on
   Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
   Navigate; the stored flag is kept so it can return without a migration.

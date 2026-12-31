@@ -237,12 +237,12 @@ fun StatValue(
     value: String,
     label: String,
     modifier: Modifier = Modifier,
-    valueStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    valueStyle: TextStyle = XennThemeExtended.helm.stat,
     valueColor: Color = Color.Unspecified,
 ) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(value, style = valueStyle, color = valueColor, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = XennThemeExtended.colors.textSecondary, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
