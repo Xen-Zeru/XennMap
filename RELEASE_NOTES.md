@@ -29,6 +29,9 @@ target API 35. Same production signing identity.
   Profile tab is now Settings.
 - Home is the launch screen and hides the tab bar: it keeps Open Map (the tab bar appears
   from there) and its Last trip card opens Navigate → Records.
+- Home no longer shows the Notify Locations list or the safety notice (the notice stays on
+  Navigate and the map). The Notify feature is hidden for now: its buttons are gone from
+  Navigate; the stored flag is kept so it can return without a migration.
 
 ## Saved locations
 

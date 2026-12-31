@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Warning
@@ -28,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -65,7 +63,6 @@ fun NavigationScreen(
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val selectedDepth by vm.selectedDepth.collectAsStateWithLifecycle()
     val sessionDepth by vm.sessionDestinationDepth.collectAsStateWithLifecycle()
-    val notifyIds by vm.notifyIds.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -114,7 +111,6 @@ fun NavigationScreen(
                 distanceUnit = ui.settings.distanceUnit,
                 destinationDepth = sessionDepth,
                 depthUnit = ui.settings.depthUnit,
-                isNotify = session.destination?.let { dest -> notifyIds.contains(dest.id) } == true,
                 onGoToMap = onGoToMap,
             )
             Spacer(Modifier.height(12.dp))
@@ -152,8 +148,6 @@ fun NavigationScreen(
                         depthMeters = if (ui.selected?.id == place.id) selectedDepth else null,
                         distanceUnit = ui.settings.distanceUnit,
                         depthUnit = ui.settings.depthUnit,
-                        isNotify = place.id in notifyIds,
-                        onToggleNotify = { vm.toggleNotify(place) },
                         onSelect = { vm.select(place) },
                         onStart = {
                             vm.startNavigation(place)
@@ -208,8 +202,6 @@ private fun DestinationCard(
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
     depthUnit: com.xennmap.domain.model.DepthUnit = com.xennmap.domain.model.DepthUnit.METERS,
     depthMeters: Double?,
-    isNotify: Boolean,
-    onToggleNotify: () -> Unit,
     onSelect: () -> Unit,
     onStart: () -> Unit,
 ) {
@@ -272,20 +264,10 @@ private fun DestinationCard(
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1.4f).heightIn(min = 52.dp)) {
+                    Button(onClick = onStart, enabled = preview != null, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Start", maxLines = 1)
-                    }
-                    OutlinedButton(onClick = onToggleNotify, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                        Icon(
-                            Icons.Rounded.Notifications,
-                            contentDescription = null,
-                            tint = if (isNotify) MaterialTheme.colorScheme.secondary else LocalContentColor.current,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(if (isNotify) "Notifying" else "Notify", maxLines = 1)
                     }
                 }
             }
@@ -303,7 +285,6 @@ private fun ActiveSessionCard(
     distanceUnit: com.xennmap.domain.model.DistanceUnit,
     destinationDepth: Double?,
     depthUnit: com.xennmap.domain.model.DepthUnit,
-    isNotify: Boolean,
     onGoToMap: () -> Unit,
 ) {
     val session by viewModel.sessionState.collectAsStateWithLifecycle()
@@ -391,20 +372,6 @@ private fun ActiveSessionCard(
                 }
                 OutlinedButton(onClick = { val saved = recording?.linked == true; viewModel.end(); if (saved) onEnded() }, modifier = Modifier.weight(0.8f).heightIn(min = 52.dp)) { Text("End", maxLines = 1) }
                 OutlinedButton(onClick = onGoToMap, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Map", maxLines = 1) }
-            }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { session.destination?.let { viewModel.toggleNotify(it) } }, modifier = Modifier.fillMaxWidth()) {
-                Icon(
-                    Icons.Rounded.Notifications,
-                    contentDescription = null,
-                    tint = if (isNotify) MaterialTheme.colorScheme.secondary else LocalContentColor.current,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    if (isNotify) "Notifying — shown on Dashboard" else "Notify me about this destination",
-                    maxLines = 1,
-                )
             }
         }
     }
