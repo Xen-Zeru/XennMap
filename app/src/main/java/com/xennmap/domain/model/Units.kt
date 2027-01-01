@@ -41,7 +41,7 @@ enum class LocationAccuracyMode(val label: String) {
 /** Toggles for optional map layers. */
 data class MapLayers(
     val bathymetryEnabled: Boolean = true,
-    val depthLabelsEnabled: Boolean = false,
+    val depthLabelsEnabled: Boolean = true,
     val savedPlacesVisible: Boolean = true,
 )
 
@@ -50,11 +50,13 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
     val depthUnit: DepthUnit = DepthUnit.METERS,
-    val speedUnit: SpeedUnit = SpeedUnit.KNOTS,
+    val speedUnit: SpeedUnit = SpeedUnit.KILOMETERS_PER_HOUR,
     val layers: MapLayers = MapLayers(),
     val accuracyMode: LocationAccuracyMode = LocationAccuracyMode.HIGH,
     /** How often a breadcrumb point is written while tracking (seconds). */
     val trackingIntervalSec: Int = 1,
+    /** Keep the screen on while XennMap is open (FLAG_KEEP_SCREEN_ON). */
+    val sailMode: Boolean = true,
     val tileStyleUrl: String = DEFAULT_STYLE_URL,
     val lastCameraLat: Double = DEFAULT_CAMERA_LAT,
     val lastCameraLng: Double = DEFAULT_CAMERA_LNG,

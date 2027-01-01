@@ -377,7 +377,14 @@ class MapRenderer(private val context: Context) {
         if (style.getLayer(L_BATHY_RASTER) == null) {
             val rasterLayer = RasterLayer(L_BATHY_RASTER, SRC_BATHY_RASTER).apply {
                 setProperties(
-                    PropertyFactory.rasterOpacity(0.55f),
+                    // Fade in from country to regional zoom so the rectangular edge of the
+                    // GEBCO grid never shows as a block when the whole archipelago is in view.
+                    PropertyFactory.rasterOpacity(
+                        Expression.interpolate(
+                            Expression.linear(), Expression.zoom(),
+                            Expression.stop(5f, 0f), Expression.stop(7f, 0.55f),
+                        )
+                    ),
                 )
                 minZoom = 0f
                 maxZoom = 13f

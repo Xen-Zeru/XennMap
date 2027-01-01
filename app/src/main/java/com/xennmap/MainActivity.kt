@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.xennmap.ui.theme.palette
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,16 @@ class MainActivity : ComponentActivity() {
             // Only the theme matters here; camera saves and other settings must not recompose the root.
             val themeMode by remember { appViewModel.settings.map { it.themeMode }.distinctUntilChanged() }
                 .collectAsStateWithLifecycle(initialThemeMode)
+            // Sail Mode: keep the screen on while XennMap is in front. The window flag is
+            // dropped automatically when the app is closed; the power button still sleeps.
+            val sailMode by remember { appViewModel.settings.map { it.sailMode }.distinctUntilChanged() }
+                .collectAsStateWithLifecycle(appViewModel.settings.value.sailMode)
+            // Keyed on the value so the flag is re-applied whenever the setting changes.
+            DisposableEffect(sailMode) {
+                val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (sailMode) window.addFlags(flag) else window.clearFlags(flag)
+                onDispose { window.clearFlags(flag) }
+            }
             val systemDark = isSystemInDarkTheme()
             val palette = themeMode.palette(systemDark)
             val darkTheme = palette.isDark

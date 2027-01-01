@@ -41,6 +41,7 @@ class PreferencesRepositoryImpl @Inject constructor(
         val SPEED_UNIT = stringPreferencesKey("speed_unit")
         val ACCURACY_MODE = stringPreferencesKey("accuracy_mode")
         val TRACKING_INTERVAL = intPreferencesKey("tracking_interval_sec")
+        val SAIL_MODE = booleanPreferencesKey("sail_mode")
         val TILE_STYLE_URL = stringPreferencesKey("tile_style_url")
         val BATHYMETRY = booleanPreferencesKey("layer_bathymetry")
         val DEPTH_LABELS = booleanPreferencesKey("layer_depth_labels")
@@ -59,15 +60,16 @@ class PreferencesRepositoryImpl @Inject constructor(
             depthUnit = p[Keys.DEPTH_UNIT]?.let { runCatching { DepthUnit.valueOf(it) }.getOrNull() }
                 ?: DepthUnit.METERS,
             speedUnit = p[Keys.SPEED_UNIT]?.let { runCatching { SpeedUnit.valueOf(it) }.getOrNull() }
-                ?: SpeedUnit.KNOTS,
+                ?: SpeedUnit.KILOMETERS_PER_HOUR,
             layers = MapLayers(
                 bathymetryEnabled = p[Keys.BATHYMETRY] ?: true,
-                depthLabelsEnabled = p[Keys.DEPTH_LABELS] ?: false,
+                depthLabelsEnabled = p[Keys.DEPTH_LABELS] ?: true,
                 savedPlacesVisible = p[Keys.SAVED_PLACES] ?: true,
             ),
             accuracyMode = p[Keys.ACCURACY_MODE]?.let { runCatching { LocationAccuracyMode.valueOf(it) }.getOrNull() }
                 ?: LocationAccuracyMode.HIGH,
             trackingIntervalSec = p[Keys.TRACKING_INTERVAL] ?: 1,
+            sailMode = p[Keys.SAIL_MODE] ?: true,
             tileStyleUrl = p[Keys.TILE_STYLE_URL] ?: AppSettings.DEFAULT_STYLE_URL,
             lastCameraLat = p[Keys.CAM_LAT] ?: AppSettings.DEFAULT_CAMERA_LAT,
             lastCameraLng = p[Keys.CAM_LNG] ?: AppSettings.DEFAULT_CAMERA_LNG,
@@ -92,6 +94,8 @@ class PreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setTrackingInterval(seconds: Int) = edit { it[Keys.TRACKING_INTERVAL] = seconds }
 
+    override suspend fun setSailMode(enabled: Boolean) = edit { it[Keys.SAIL_MODE] = enabled }
+
     override suspend fun setTileStyleUrl(url: String) = edit { it[Keys.TILE_STYLE_URL] = url }
 
     override suspend fun setLayers(layers: MapLayers) = edit {
@@ -100,6 +104,7 @@ class PreferencesRepositoryImpl @Inject constructor(
         it[Keys.SAVED_PLACES] = layers.savedPlacesVisible
     }
 
+    override suspend fun setBathymetry(enabled: Boolean) = edit { it[Keys.BATHYMETRY] = enabled }
     override suspend fun setDepthLabels(enabled: Boolean) = edit { it[Keys.DEPTH_LABELS] = enabled }
     override suspend fun setSavedPlacesVisible(enabled: Boolean) = edit { it[Keys.SAVED_PLACES] = enabled }
 

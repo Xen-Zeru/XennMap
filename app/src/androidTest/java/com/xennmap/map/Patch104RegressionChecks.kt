@@ -313,6 +313,7 @@ class Patch104RegressionChecks(private val runner: Instrumentation) {
         override suspend fun setSpeedUnit(unit: SpeedUnit) = Unit
         override suspend fun setAccuracyMode(mode: LocationAccuracyMode) = Unit
         override suspend fun setTrackingInterval(seconds: Int) = Unit
+        override suspend fun setSailMode(enabled: Boolean) = Unit
         override suspend fun setTileStyleUrl(url: String) = Unit
         override suspend fun setLayers(layers: MapLayers) = Unit
         override suspend fun saveCamera(lat: Double, lng: Double, zoom: Double) = Unit

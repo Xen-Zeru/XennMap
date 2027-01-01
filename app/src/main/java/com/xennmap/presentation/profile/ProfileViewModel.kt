@@ -70,9 +70,11 @@ class ProfileViewModel @Inject constructor(
     fun setAccuracyMode(mode: LocationAccuracyMode) = launchPref { preferencesRepository.setAccuracyMode(mode) }
 
     fun setTrackingInterval(seconds: Int) = launchPref { preferencesRepository.setTrackingInterval(seconds) }
+    fun setSailMode(enabled: Boolean) = launchPref { preferencesRepository.setSailMode(enabled) }
 
     fun setLayers(layers: MapLayers) = launchPref {
         val current = preferencesRepository.settingsState.value.layers
+        if (layers.bathymetryEnabled != current.bathymetryEnabled) preferencesRepository.setBathymetry(layers.bathymetryEnabled)
         if (layers.depthLabelsEnabled != current.depthLabelsEnabled) preferencesRepository.setDepthLabels(layers.depthLabelsEnabled)
         if (layers.savedPlacesVisible != current.savedPlacesVisible) preferencesRepository.setSavedPlacesVisible(layers.savedPlacesVisible)
     }
