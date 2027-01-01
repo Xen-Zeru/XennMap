@@ -120,6 +120,8 @@ class MapViewModel @Inject constructor(
         val gps: GpsState = GpsState(),
         /** Smoothed true compass heading (only while the UI is visible). */
         val compass: com.xennmap.domain.model.CompassHeading? = null,
+        /** Last GPS course while moving; the heading fallback on phones without a compass. */
+        val lastCourseDeg: Float? = null,
         val places: List<SavedPlace> = emptyList(),
         val selectedPlace: SavedPlace? = null,
         val placeSheetVisible: Boolean = false,
@@ -243,6 +245,9 @@ class MapViewModel @Inject constructor(
         }
         viewModelScope.launch {
             locationRepository.gpsState.collect { gps ->
+                com.xennmap.domain.model.movingCourse(gps.fix)?.let { course ->
+                    if (_uiState.value.lastCourseDeg != course) _uiState.update { it.copy(lastCourseDeg = course) }
+                }
                 val fix = gps.fix?.takeIf { gps.hasFix && gps.isStarted && FeatureAvailability.numericDepthEnabled }
                 gpsDepth.submit(fix?.latitude, fix?.longitude)
             }

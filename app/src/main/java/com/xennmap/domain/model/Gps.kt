@@ -26,10 +26,15 @@ data class CompassHeading(
 
 /**
  * The heading to show for the vessel: GPS course over ground while moving,
- * otherwise the compass (which shows where the bow/phone points).
+ * otherwise the compass (which shows where the bow/phone points). Phones without a
+ * magnetometer have no compass, so they fall back to [lastCourseDeg], the last GPS
+ * course recorded while moving, instead of showing no heading at all.
  */
-fun displayHeading(fix: GpsFix?, compass: CompassHeading?): Float? =
-    fix?.bearingDeg?.takeIf { fix.speedMps >= MOVING_SPEED_MPS } ?: compass?.trueDeg
+fun displayHeading(fix: GpsFix?, compass: CompassHeading?, lastCourseDeg: Float? = null): Float? =
+    movingCourse(fix) ?: compass?.trueDeg ?: lastCourseDeg
+
+/** GPS course over ground when the fix is moving fast enough for it to mean something. */
+fun movingCourse(fix: GpsFix?): Float? = fix?.bearingDeg?.takeIf { fix.speedMps >= MOVING_SPEED_MPS }
 
 enum class GpsSignalState(val label: String) {
     NO_FIX("No Signal"),

@@ -231,7 +231,7 @@ private fun MapScreenContent(
                 places = ui.places,
                 selectedPlaceId = ui.selectedPlace?.id,
                 fix = ui.gps.fix,
-                heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass, ui.lastCourseDeg),
                 trackPoints = trackPoints,
                 navDestination = ui.navState.destination,
                 navActive = ui.navState.isActive,
@@ -344,14 +344,14 @@ private fun MapScreenContent(
                     recording = ui.tracking as? com.xennmap.data.tracking.TrackingController.State.Recording,
                     speedMps = ui.gps.fix?.speedMps,
                     // The dial follows the phone like a handheld compass; GPS course only without a magnetometer.
-                    headingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    headingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass, ui.lastCourseDeg),
                     compassUnreliable = ui.compass?.unreliable == true,
                 )
             } else if(!measurement.active) {
                 LocationCard(
                     gps = ui.gps,
-                    heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
-                    dialHeadingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass),
+                    heading = com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass, ui.lastCourseDeg),
+                    dialHeadingDeg = ui.compass?.trueDeg ?: com.xennmap.domain.model.displayHeading(ui.gps.fix, ui.compass, ui.lastCourseDeg),
                     compassUnreliable = ui.compass?.unreliable == true,
                     distanceUnit = ui.settings.distanceUnit,
                     speedUnit = ui.settings.speedUnit,

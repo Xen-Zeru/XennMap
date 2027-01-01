@@ -6,6 +6,8 @@ target API 35. Same production signing identity.
 - **Heading line:** a red line runs 200 km ahead of the position arrow on the map, so
   you can see where the boat is pointing. It follows the arrow (GPS course while
   moving, phone compass when stopped) and shows whenever the arrow does.
+  Phones without a compass sensor (for example Galaxy A03) keep the last GPS course
+  while stopped, so the arrow and line stay visible after the boat has moved once.
 - **Depth while navigating is back:** the map's navigation card shows the charted depth
   at your position again, even when the card is collapsed. The expanded card also shows
   the depth at the destination.
