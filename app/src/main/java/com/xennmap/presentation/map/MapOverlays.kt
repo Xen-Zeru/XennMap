@@ -450,7 +450,7 @@ fun NavigationCard(
     speedUnit: SpeedUnit,
     depthUnit: DepthUnit,
     destinationDepth: ChartDepth?,
-    liveDepth: ChartDepth?,
+    reading: ChartedDepthState = ChartedDepthState(),
     onPauseResume: () -> Unit,
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -531,6 +531,18 @@ fun NavigationCard(
                         size = if (expanded) 116.dp else 84.dp,
                     )
                 }
+                if (FeatureAvailability.numericDepthEnabled) {
+                    Spacer(Modifier.height(XennSpacing.xs))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { CompactDepthRow(reading, depthUnit) }
+                        if (expanded) {
+                            com.xennmap.ui.components.StatValue(
+                                value = destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
+                                label = "At destination",
+                            )
+                        }
+                    }
+                }
                 if (expanded) {
                     Spacer(Modifier.height(XennSpacing.sm))
                     Row(horizontalArrangement = Arrangement.spacedBy(XennSpacing.lg)) {
@@ -546,18 +558,6 @@ fun NavigationCard(
                             value = GeoUtils.compassLabel(plan.bearingDeg),
                             label = "Direction",
                         )
-                        if (FeatureAvailability.bathymetryControlsEnabled) {
-                            com.xennmap.ui.components.StatValue(
-                                value = destinationDepth?.let { FormatUtils.depth(it.meters, depthUnit) } ?: "—",
-                                label = if (destinationDepth?.downloaded == true) "Destination (downloaded)" else "Destination (chart)",
-                            )
-                            if (liveDepth != null) {
-                                com.xennmap.ui.components.StatValue(
-                                    value = FormatUtils.depth(liveDepth.meters, depthUnit),
-                                    label = if (liveDepth.downloaded) "Here (downloaded)" else "Here (chart)",
-                                )
-                            }
-                        }
                     }
                     if (recordingLinked) {
                         Spacer(Modifier.height(XennSpacing.xs))

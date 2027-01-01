@@ -67,7 +67,7 @@ class PreferencesRepositoryImpl @Inject constructor(
             ),
             accuracyMode = p[Keys.ACCURACY_MODE]?.let { runCatching { LocationAccuracyMode.valueOf(it) }.getOrNull() }
                 ?: LocationAccuracyMode.HIGH,
-            trackingIntervalSec = p[Keys.TRACKING_INTERVAL] ?: 3,
+            trackingIntervalSec = p[Keys.TRACKING_INTERVAL] ?: 1,
             tileStyleUrl = p[Keys.TILE_STYLE_URL] ?: AppSettings.DEFAULT_STYLE_URL,
             lastCameraLat = p[Keys.CAM_LAT] ?: AppSettings.DEFAULT_CAMERA_LAT,
             lastCameraLng = p[Keys.CAM_LNG] ?: AppSettings.DEFAULT_CAMERA_LNG,

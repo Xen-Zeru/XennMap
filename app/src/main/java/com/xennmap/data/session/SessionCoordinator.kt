@@ -80,6 +80,8 @@ class SessionCoordinator @Inject constructor(
     private var recordingAdmissionNanos = 0L
     private var recordingAdmissionTimestamp = 0L
     private var gapPending = false
+    /** GPS went quiet or stale; joined to the line if the next fix is plausible within [JOIN_GAP_MS]. */
+    private var lossPending = false
     private val trackFilter = TrackPointFilter()
     @Volatile private var service: SessionForegroundService? = null
     private var serviceRequested = false
@@ -179,7 +181,7 @@ class SessionCoordinator @Inject constructor(
         session = created
         admitRecordingFromNow()
         track = created.trackId?.let { tracks.byIdOrNull(it) }
-        lastPoint = null; gapPending = false; lastObservedTimestamp = 0; lastObservedNanos = 0; lastFreshFixTimestamp = 0; lastFreshFixNanos = 0; lastPointNanos = 0
+        lastPoint = null; gapPending = false; lossPending = false; lastObservedTimestamp = 0; lastObservedNanos = 0; lastFreshFixTimestamp = 0; lastFreshFixNanos = 0; lastPointNanos = 0
     }
     fun pauseRecording() = command(SessionCommand.PAUSE_RECORDING)
     fun resumeRecording() = command(SessionCommand.RESUME_RECORDING)
@@ -193,7 +195,7 @@ class SessionCoordinator @Inject constructor(
             segment = session.segment + if (recordingInterrupted) 1 else 0))
         if (recordingInterrupted) {
             admitRecordingFromNow()
-            lastPoint = null; gapPending = false
+            lastPoint = null; gapPending = false; lossPending = false
         }
         if (guidanceInterrupted) guidanceNonce = UUID.randomUUID().toString()
         ensureService(); publish()
@@ -227,19 +229,19 @@ class SessionCoordinator @Inject constructor(
             }
             SessionCommand.STOP_GUIDANCE -> { persist(session.copy(guidanceJson = null, guidancePhase = IDLE, linked = false)); destination = null }
             SessionCommand.PAUSE_RECORDING -> if (session.recordingPhase == ACTIVE) {
-                persist(session.copy(recordingPhase = PAUSED)); lastPoint = null; gapPending = false
+                persist(session.copy(recordingPhase = PAUSED)); lastPoint = null; gapPending = false; lossPending = false
             }
             SessionCommand.RESUME_RECORDING -> if (session.trackId != null && allowed && session.recordingPhase != ACTIVE) {
                 persist(session.copy(recordingPhase = ACTIVE, segment = session.segment + 1))
                 admitRecordingFromNow()
-                lastPoint = null; gapPending = false; ensureService()
+                lastPoint = null; gapPending = false; lossPending = false; ensureService()
             }
             SessionCommand.STOP_RECORDING -> session.trackId?.let { id ->
                 val now = System.currentTimeMillis()
                 val change = ActiveTime.transition(session, session.copy(trackId = null, recordingPhase = IDLE, segment = 0, linked = false), now)
                 val next = stamped(change.next)
                 store.finalizeTrack(id, now, next, change.bankMillis)
-                session = next; track = null; lastPoint = null; gapPending = false
+                session = next; track = null; lastPoint = null; gapPending = false; lossPending = false
             }
         }
     }
@@ -423,14 +425,14 @@ class SessionCoordinator @Inject constructor(
         // The latest valid fix still carries any loss that occurred while this
         // actor was awaiting Room and its single pending sample was coalesced.
         if (gps.lossGeneration != lastObservedLossGeneration) {
-            if (lastPoint != null) gapPending = true
+            if (lastPoint != null) lossPending = true
             lastObservedLossGeneration = gps.lossGeneration
         }
         val fix = gps.fix
         if (fix == null || !gps.hasFix || !fix.fresh()) {
-            // Confirmed loss is a discontinuity even when the configured recording
-            // interval is long. The elapsed-gap threshold below is only a fallback.
-            if (lastPoint != null) gapPending = true
+            // A dropout (canopy, pocket, one bad fix) is joined back to the line when the
+            // next fix is plausible; otherwise it starts a new segment. See JOIN_GAP_MS.
+            if (lastPoint != null) lossPending = true
             mutablePlan.value = null
             publish(); return
         }
@@ -444,27 +446,39 @@ class SessionCoordinator @Inject constructor(
             val maximumGap = maxOf(15_000L, 3 * interval)
             val fixGap = if (fix.elapsedRealtimeNanos > 0 && lastFreshFixNanos > 0)
                 (fix.elapsedRealtimeNanos - lastFreshFixNanos) / 1_000_000 else fix.timestamp - lastFreshFixTimestamp
-            if (lastFreshFixTimestamp > 0 && fixGap > maximumGap) gapPending = true
+            if (lastFreshFixTimestamp > 0 && fixGap > maximumGap) lossPending = true
             lastFreshFixTimestamp = fix.timestamp
             lastFreshFixNanos = fix.elapsedRealtimeNanos
-            // A confirmed gap never bridges distance: the next fix starts a new segment.
-            val previous = if (gapPending) null else lastPoint
-            val sincePoint = if (fix.elapsedRealtimeNanos > 0 && lastPointNanos > 0)
-                (fix.elapsedRealtimeNanos - lastPointNanos) / 1_000_000 else fix.timestamp - (previous?.timestamp ?: 0)
-            val decision = trackFilter.evaluate(
+            // Hard gaps (pause, restore, storage failure, clock regression) never bridge.
+            // A GPS dropout is joined when the boat could really have covered the
+            // distance in the elapsed time; otherwise it starts a new segment.
+            val sinceLast = if (fix.elapsedRealtimeNanos > 0 && lastPointNanos > 0)
+                (fix.elapsedRealtimeNanos - lastPointNanos) / 1_000_000 else fix.timestamp - (lastPoint?.timestamp ?: 0)
+            val joinLoss = !gapPending && lossPending && lastPoint != null && sinceLast in 0..JOIN_GAP_MS
+            val split = gapPending || (lossPending && !joinLoss)
+            val previous = if (split) null else lastPoint
+            val sample = TrackPointFilter.Sample(fix.latitude, fix.longitude, fix.accuracyMeters, fix.speedMps)
+            var decision = trackFilter.evaluate(
                 previous?.let { TrackPointFilter.Sample(it.latitude, it.longitude, it.accuracyMeters) },
-                TrackPointFilter.Sample(fix.latitude, fix.longitude, fix.accuracyMeters),
-                sincePoint, interval,
+                sample, sinceLast, if (lossPending) 0L else interval,
             )
+            var restarted = false
+            if (joinLoss && decision == TrackPointFilter.Decision.Reject(TrackPointFilter.Reason.IMPLAUSIBLE_JUMP)) {
+                // Impossible to have sailed there: the path during the dropout is unknown.
+                decision = trackFilter.evaluate(null, sample, sinceLast, 0L)
+                restarted = true
+            }
+            // Back within the accuracy circle of the last point: the line never really broke.
+            if (joinLoss && decision == TrackPointFilter.Decision.Reject(TrackPointFilter.Reason.TOO_CLOSE)) lossPending = false
             if (decision is TrackPointFilter.Decision.Accept) {
-                val newSegment = gapPending || decision.newSegment
+                val newSegment = split || restarted || decision.newSegment
                 val next = stamped(session.copy(segment = session.segment + if (newSegment) 1 else 0))
                 val id = next.trackId ?: return
                 val point = TrackPoint(trackId = id, latitude = fix.latitude, longitude = fix.longitude,
                     speedMps = fix.speedMps, bearingDeg = fix.bearingDeg ?: 0f, accuracyMeters = fix.accuracyMeters,
                     timestamp = fix.timestamp, segmentId = next.segment)
                 track = store.append(point, decision.distanceDelta, next)
-                session = next; lastPoint = point; lastPointNanos = fix.elapsedRealtimeNanos; gapPending = false
+                session = next; lastPoint = point; lastPointNanos = fix.elapsedRealtimeNanos; gapPending = false; lossPending = false
             }
         }
         publish()
@@ -499,6 +513,8 @@ class SessionCoordinator @Inject constructor(
         createdAt = it.getLong("createdAt"), updatedAt = it.getLong("updatedAt")) }
 
     companion object {
+        /** GPS dropouts up to this long are joined to the line when the next fix is plausible. */
+        const val JOIN_GAP_MS = 60_000L
         private const val IDLE = "IDLE"
         private const val ACTIVE = "ACTIVE"
         private const val PAUSED = "PAUSED"

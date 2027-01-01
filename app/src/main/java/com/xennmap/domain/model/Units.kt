@@ -54,7 +54,7 @@ data class AppSettings(
     val layers: MapLayers = MapLayers(),
     val accuracyMode: LocationAccuracyMode = LocationAccuracyMode.HIGH,
     /** How often a breadcrumb point is written while tracking (seconds). */
-    val trackingIntervalSec: Int = 3,
+    val trackingIntervalSec: Int = 1,
     val tileStyleUrl: String = DEFAULT_STYLE_URL,
     val lastCameraLat: Double = DEFAULT_CAMERA_LAT,
     val lastCameraLng: Double = DEFAULT_CAMERA_LNG,

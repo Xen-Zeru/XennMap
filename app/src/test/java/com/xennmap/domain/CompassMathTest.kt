@@ -43,4 +43,14 @@ class CompassMathTest {
         assertEquals(180.0, CompassMath.shortestDelta(0.0, 180.0), 1e-9)
         assertEquals(180.0, CompassMath.shortestDelta(180.0, 0.0), 1e-9)
     }
+
+    @Test fun `display heading falls back to last GPS course on phones without a compass`() {
+        val stopped = com.xennmap.domain.model.GpsFix(14.0, 121.0, 5f, 0f, null, 1L)
+        val moving = stopped.copy(speedMps = 3f, bearingDeg = 75f)
+        val compass = com.xennmap.domain.model.CompassHeading(200f)
+        org.junit.Assert.assertEquals(75f, com.xennmap.domain.model.displayHeading(moving, compass, 10f)!!, 0f)
+        org.junit.Assert.assertEquals(200f, com.xennmap.domain.model.displayHeading(stopped, compass, 75f)!!, 0f)
+        org.junit.Assert.assertEquals(75f, com.xennmap.domain.model.displayHeading(stopped, null, 75f)!!, 0f)
+        org.junit.Assert.assertNull(com.xennmap.domain.model.displayHeading(stopped, null, null))
+    }
 }
