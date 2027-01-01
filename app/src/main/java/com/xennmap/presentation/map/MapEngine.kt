@@ -9,6 +9,7 @@ import java.io.File
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -43,6 +44,10 @@ class MapEngine(
     companion object {
         /** Furthest zoom-out for the bundled Philippine overview; closer zoom remains available. */
         const val MIN_BUNDLED_ZOOM = 3.6257
+
+        /** Camera lock: the map centre stays inside the PAGASA PAR box
+         *  (5°N–25°N, 115°E–135°E), so dragging can't leave the Philippine area. */
+        val PAR_CAMERA_BOUNDS: LatLngBounds = LatLngBounds.from(25.0, 135.0, 5.0, 115.0)
     }
 
     private val localBasemap = styleUrl == AppSettings.DEFAULT_STYLE_URL
@@ -191,6 +196,7 @@ class MapEngine(
             mapLibre = map
             mapLibreReady = true
             map.uiSettings.isLogoEnabled = false
+            map.setLatLngBoundsForCameraTarget(PAR_CAMERA_BOUNDS)
             if (localBasemap) {
                 map.setMinZoomPreference(MIN_BUNDLED_ZOOM)
                 // MBTiles metadata has plain-text credits; the SDK menu only
