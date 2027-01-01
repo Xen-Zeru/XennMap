@@ -47,7 +47,7 @@ data class MapLayers(
 
 /** All user preferences, persisted with DataStore. */
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
     val depthUnit: DepthUnit = DepthUnit.METERS,
     val speedUnit: SpeedUnit = SpeedUnit.KILOMETERS_PER_HOUR,

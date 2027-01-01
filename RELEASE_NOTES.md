@@ -1,3 +1,15 @@
+# XennMap v1.1.0
+
+Stable release: **1.1.0 / code 12**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity. v1.0.8 and v1.0.9 were not published
+separately; their changes (below) ship in this release.
+
+- **Map locked to the PAR:** the map can no longer be dragged away from the
+  Philippines. Its centre stays inside the Philippine Area of Responsibility box
+  (5°N–25°N, 115°E–135°E), so the map never scrolls off into empty space.
+- **Light theme by default:** new installs start in the Light theme (was System).
+  A theme you already picked is kept.
+
 # XennMap v1.0.9
 
 Stable release: **1.0.9 / code 11**, `com.xennmap`, Android 8.0 (API 26) or later,

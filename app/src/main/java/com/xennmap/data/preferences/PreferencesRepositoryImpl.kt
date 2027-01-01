@@ -54,7 +54,7 @@ class PreferencesRepositoryImpl @Inject constructor(
     private val flow: Flow<AppSettings> = context.xennDataStore.data.map { p ->
         AppSettings(
             themeMode = p[Keys.THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                ?: ThemeMode.SYSTEM,
+                ?: ThemeMode.LIGHT,
             distanceUnit = p[Keys.DISTANCE_UNIT]?.let { runCatching { DistanceUnit.valueOf(it) }.getOrNull() }
                 ?: DistanceUnit.KILOMETERS,
             depthUnit = p[Keys.DEPTH_UNIT]?.let { runCatching { DepthUnit.valueOf(it) }.getOrNull() }

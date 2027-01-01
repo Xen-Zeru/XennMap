@@ -4,7 +4,7 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.9 (code 11) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+XennMap v1.1.0 (code 12) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
 or later**. See [release notes](RELEASE_NOTES.md). Local release gates and source-hygiene checks are in
 [release preparation](docs/RELEASE_PREPARATION_1.0.5.md) and
 [v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md).
@@ -146,7 +146,7 @@ estimate, not surveyed distance or obstacle-aware routing:
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.9.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.1.0.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
@@ -170,10 +170,11 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Local v1.0.9 metadata: `versionName=1.0.9`, `versionCode=11`. The prepared signed APK
+Local v1.1.0 metadata: `versionName=1.1.0`, `versionCode=12`. The prepared signed APK
 and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
-v1.0.3–v1.0.7 remain unchanged.
+v1.0.3–v1.0.7 remain unchanged; v1.0.8 and v1.0.9 were not published separately and
+are included in v1.1.0.
 
 ## GPS, maps and guidance limitations
 
@@ -390,7 +391,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.7.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.1.0.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text
