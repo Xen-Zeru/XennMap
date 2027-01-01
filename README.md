@@ -4,7 +4,7 @@ GPS position, saved fishing spots and straight-line destination guidance for
 Philippine coastal travel. Save docks, ports, places and waypoints, then record
 trip breadcrumbs while using readable Light/Dark maps.
 
-XennMap v1.0.7 (code 9) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
+XennMap v1.0.9 (code 11) targets Android 15 (API 35) and supports **Android 8.0 (API 26)
 or later**. See [release notes](RELEASE_NOTES.md). Local release gates and source-hygiene checks are in
 [release preparation](docs/RELEASE_PREPARATION_1.0.5.md) and
 [v1.0.5 verification](docs/PATCH_1.0.5_VERIFICATION.md).
@@ -33,6 +33,9 @@ or later**. See [release notes](RELEASE_NOTES.md). Local release gates and sourc
   the record. **Record trip** records a free trip with no destination. Navigate →
   Records lists every trip with View on Map and Delete. Deleting a record requires
   confirmation and removes only that record and its points.
+- **Sail Mode** (Settings → GPS, on by default): keeps the screen on while XennMap is open, so the
+  map stays visible at the helm. The screen still turns off with the power button or
+  when you leave or close the app. The choice is remembered.
 - Foreground-service guidance and recording through app switches and screen lock,
   with independent notification controls and explicit interrupted-session recovery.
 - Fresh installations start with no saved places; save your own fishing spots,
@@ -73,8 +76,8 @@ not a live measurement**, does not account for current tides and does not measur
 clearance beneath a boat. Source consistency tests do not establish real-world
 accuracy or suitability for navigation.
 
-**Map depth labels (optional, default OFF):** Enable Depth labels in Map layers
-or Settings. Scattered numbers show **GEBCO estimated depths**, with the same
+**Map depth labels (default ON since v1.0.9):** Turn Depth labels on or off in Map
+layers or Settings. Scattered numbers show **GEBCO estimated depths**, with the same
 metre/feet/fathom preference as the numeric cards. Samples are fixed to real grid
 cell centres; changing units reformats cached elevations rather than reading grids
 again. Labels are hidden below zoom 9 and use sparse, collision-aware placement.
@@ -97,10 +100,11 @@ PAR coordinates and rhumb-line boundaries are attributed to
 and its [tropical-cyclone report](https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/tamss/weather/tcsummary/ARTC2019_web.pdf).
 No additional depth data is downloaded or extrapolated to fill gaps.
 
-**Temporarily unavailable:** Bathymetry raster remains forced OFF, including
-with older ON preferences. Its control remains OFF, disabled and labeled
-“Temporarily unavailable.” Contour lines and raster legends remain absent.
-GEBCO assets, provisioning and numeric queries are retained. GPS does not measure
+**Bathymetry shading (v1.0.9):** the bundled GEBCO 2024 grid is drawn as a
+translucent depth shading over the sea, below roads and labels. It is ON by default
+and can be turned off in Settings → Map or the map's layers sheet. It fades in from
+regional zoom, so the grid's rectangular edge is not drawn when the whole country is
+in view. Contour lines remain absent. GPS does not measure
 depth; this app is not sonar. Displayed numbers are estimated depths, not surveyed
 nautical-chart soundings or clearance beneath your boat.
 
@@ -142,7 +146,7 @@ estimate, not surveyed distance or obstacle-aware routing:
 
 Open the repository's
 [GitHub Releases](https://github.com/Xen-Zeru/XennMap/releases) page and download
-**XennMap-v1.0.7.apk**. Use the release's SHA-256 checksum to verify the download.
+**XennMap-v1.0.9.apk**. Use the release's SHA-256 checksum to verify the download.
 Open the APK on Android and allow installation from your browser/file manager
 if prompted. Enable device location and grant the location permission requested
 by XennMap; precise location is recommended for useful guidance.
@@ -166,10 +170,10 @@ copy of the previous APK and protect the production signing key. Historical
 prototype/debug builds can have incompatible signatures; do not uninstall them
 or clear their data to force this APK onto an existing test device.
 
-Local v1.0.7 metadata: `versionName=1.0.7`, `versionCode=9`. The prepared signed APK
+Local v1.0.9 metadata: `versionName=1.0.9`, `versionCode=11`. The prepared signed APK
 and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
-v1.0.3–v1.0.6 remain unchanged.
+v1.0.3–v1.0.7 remain unchanged.
 
 ## GPS, maps and guidance limitations
 
@@ -280,7 +284,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 The original datasets, compressed packages and 198 binary grids remain in Git.
 The generated large `.mbtiles` file is intentionally ignored but **required for
-the APK**, even while bathymetry UI is unavailable. From the repository root:
+the APK**; the map's bathymetry shading reads it directly. From the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -412,18 +416,17 @@ also lives beside the private key. No off-machine backup has been performed by
 this preparation. Losing this identity/password prevents normal APK updates to
 installs made with it; generating a new key is not a recovery method.
 
-### Numeric depth and restoring bathymetry later
+### Numeric depth and bathymetry switches
 
 `numericDepthEnabled = true` enables the Map readings and unit selector.
-`depthLabelsEnabled = true` independently makes the opt-in map-label controls available;
-the saved label preference defaults OFF.
-It does not enable any rendered depth layer. To restore raster controls later,
-set `bathymetryControlsEnabled = true` in
-`app/src/main/java/com/xennmap/presentation/common/FeatureAvailability.kt`, rebuild,
-and enable the desired layers in the app if their saved values are OFF. Existing
-raw ON values may apply again after that flag is enabled. Review dormant legacy
-raster-dependent information panels before restoring them; v1.0.5 verifies the
-new numeric Map path with rendering disabled. Do not clear data.
+`depthLabelsEnabled = true` independently makes the map-label controls available;
+the saved label preference defaults ON (since v1.0.9).
+It does not enable any rendered depth layer. `bathymetryControlsEnabled = true`
+(since v1.0.9, in
+`app/src/main/java/com/xennmap/presentation/common/FeatureAvailability.kt`) enables
+the bathymetry raster and its Settings and layers-sheet switches; the saved layer
+preference defaults ON. Set it back to `false` and rebuild to hide the raster and its
+controls again. Do not clear data.
 Download UI was removed and requires a separate explicit product change;
 `offlineDownloadsEnabled = true` alone does not restore it.
 

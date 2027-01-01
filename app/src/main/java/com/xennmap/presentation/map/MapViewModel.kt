@@ -482,6 +482,7 @@ class MapViewModel @Inject constructor(
     fun setLayers(layers: MapLayers) {
         viewModelScope.launch {
             val current = preferencesRepository.settingsState.value.layers
+            if (layers.bathymetryEnabled != current.bathymetryEnabled) preferencesRepository.setBathymetry(layers.bathymetryEnabled)
             if (layers.depthLabelsEnabled != current.depthLabelsEnabled) preferencesRepository.setDepthLabels(layers.depthLabelsEnabled)
             if (layers.savedPlacesVisible != current.savedPlacesVisible) preferencesRepository.setSavedPlacesVisible(layers.savedPlacesVisible)
         }

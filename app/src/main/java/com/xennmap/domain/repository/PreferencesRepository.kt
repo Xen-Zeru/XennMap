@@ -24,10 +24,13 @@ interface PreferencesRepository {
 
     suspend fun setTrackingInterval(seconds: Int)
 
+    suspend fun setSailMode(enabled: Boolean)
+
     suspend fun setTileStyleUrl(url: String)
 
     suspend fun setLayers(layers: com.xennmap.domain.model.MapLayers)
 
+    suspend fun setBathymetry(enabled: Boolean) = setLayers(settingsState.value.layers.copy(bathymetryEnabled = enabled))
     suspend fun setDepthLabels(enabled: Boolean) = setLayers(settingsState.value.layers.copy(depthLabelsEnabled = enabled))
     suspend fun setSavedPlacesVisible(enabled: Boolean) = setLayers(settingsState.value.layers.copy(savedPlacesVisible = enabled))
 

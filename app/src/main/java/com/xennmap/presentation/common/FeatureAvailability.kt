@@ -7,7 +7,7 @@ object FeatureAvailability {
     const val depthLabelsEnabled = true
     const val numericDepthEnabled = true
     const val offlineDownloadsEnabled = false
-    const val bathymetryControlsEnabled = false
+    const val bathymetryControlsEnabled = true
     const val unavailableMessage = "Temporarily unavailable"
 
     fun visibleLayers(saved: MapLayers): MapLayers = saved.copy(

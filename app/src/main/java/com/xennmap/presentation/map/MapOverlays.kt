@@ -630,7 +630,7 @@ fun LayersSheet(
             )
             LayerToggle(
                 "Depth labels",
-                "GEBCO estimated depths · PAR ∩ bundled grids · ${depthUnit.label} (change in Profile)",
+                "GEBCO estimated depths · PAR ∩ bundled grids · ${depthUnit.label} (change in Settings)",
                 FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
                 onToggleDepthLabels,
                 enabled = FeatureAvailability.depthLabelsEnabled,

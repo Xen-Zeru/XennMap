@@ -1,3 +1,25 @@
+# XennMap v1.0.9
+
+Stable release: **1.0.9 / code 11**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity. Includes everything in v1.0.8.
+
+- **Sail Mode:** a new switch in Settings → GPS keeps the screen from timing out while
+  XennMap is open, so the map stays visible at the helm. Pressing the power button
+  still turns the screen off, and leaving or closing the app lets it sleep normally.
+  No extra permission is needed. It is on by default and the choice is remembered.
+- **Bathymetry is back:** the bundled GEBCO 2024 depth grid is shaded over the sea,
+  under roads and labels. It is **on by default**; turn it off in Settings → Map or the
+  map's layers sheet. The shading fades in from regional zoom, so no rectangle is drawn
+  over the whole-country view.
+- **Settings:** the disabled "Satellite imagery" row is removed. Depth-label text now
+  says "units in Settings".
+- **About:** shows "Developed by Xenn-Jan".
+- **New defaults** for a fresh install: Theme System, distance Kilometers, depth
+  Meters, speed **km/h** (was knots), Bathymetry on, **Depth labels on** (was off),
+  Saved places on, **Sail Mode on**, High accuracy and a 1 s tracking interval.
+  Settings you already changed on an upgraded phone are kept; settings you never
+  touched follow the new defaults.
+
 # XennMap v1.0.8
 
 Stable release: **1.0.8 / code 10**, `com.xennmap`, Android 8.0 (API 26) or later,

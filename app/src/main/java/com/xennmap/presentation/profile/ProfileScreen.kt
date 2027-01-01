@@ -108,7 +108,7 @@ fun ProfileScreen(
             if (FeatureAvailability.numericDepthEnabled) {
                 Spacer(Modifier.height(12.dp))
                 Text("Charted depth units", style = MaterialTheme.typography.titleMedium)
-                Text("Numeric GEBCO readings are available on Map. Bathymetry rendering remains unavailable.", style = MaterialTheme.typography.bodySmall)
+                Text("Used for depth readings, depth labels and bathymetry shading on the map.", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DepthUnit.entries.forEach { unit ->
@@ -149,7 +149,7 @@ fun ProfileScreen(
             }
             ToggleRow(
                 "Depth labels",
-                "GEBCO estimated depths · PAR ∩ bundled grids · units in Profile",
+                "GEBCO estimated depths · PAR ∩ bundled grids · units in Settings",
                 FeatureAvailability.visibleLayers(layers).depthLabelsEnabled,
                 enabled = FeatureAvailability.depthLabelsEnabled,
             ) {
@@ -158,27 +158,17 @@ fun ProfileScreen(
             ToggleRow("Saved places", "Show your pins on the map", layers.savedPlacesVisible) {
                 vm.setLayers(layers.copy(savedPlacesVisible = it))
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Satellite imagery", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Available in a future update.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = XennThemeExtended.colors.textSecondary,
-                    )
-                }
-                Switch(checked = false, onCheckedChange = null, enabled = false)
-            }
         }
 
         // ------------------------------------------------------------------ gps
         SectionHeader("GPS")
         SettingsCard {
+            ToggleRow(
+                "Sail Mode",
+                "Keeps the screen on while XennMap is open. Press the power button or close the app to let it sleep.",
+                ui.settings.sailMode,
+            ) { vm.setSailMode(it) }
+            Spacer(Modifier.height(8.dp))
             Text("Location accuracy", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -230,6 +220,12 @@ fun ProfileScreen(
             Text("XennMap ${ui.versionName}", style = MaterialTheme.typography.titleMedium)
             Text(
                 context.getString(R.string.tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = XennThemeExtended.colors.textSecondary,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Developed by Xenn-Jan",
                 style = MaterialTheme.typography.bodyMedium,
                 color = XennThemeExtended.colors.textSecondary,
             )
