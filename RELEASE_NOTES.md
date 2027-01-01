@@ -1,3 +1,26 @@
+# XennMap v1.0.8
+
+Stable release: **1.0.8 / code 10**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity.
+
+- **Heading line:** a red line runs 200 km ahead of the position arrow on the map, so
+  you can see where the boat is pointing. It follows the arrow (GPS course while
+  moving, phone compass when stopped) and shows whenever the arrow does.
+- **Depth while navigating is back:** the map's navigation card shows the charted depth
+  at your position again, even when the card is collapsed. The expanded card also shows
+  the depth at the destination.
+- **Continuous, more accurate tracks:**
+  - A short GPS dropout (under 60 s: canopy, pocket, one bad fix) no longer breaks the
+    trip into pieces. If the boat could really have covered the distance, the line
+    continues and the distance counts. After a longer loss, or an impossible jump,
+    a new piece starts as before.
+  - Pieces of a trip (after a long GPS loss or a pause) are joined on the map by a thin
+    dotted line, so the trip reads as one path without guessing the route in between.
+  - While GPS reports the boat moving (about 2 kn or more), points are kept closer
+    together, so turns keep their shape. When stopped, the anti-drift rule is unchanged.
+  - New installs record a point every **1 s** (was 3 s). If you already chose an
+    interval in Settings, it is kept; choose 1 s there for the most detail.
+
 # XennMap v1.0.7
 
 Stable release: **1.0.7 / code 9**, `com.xennmap`, Android 8.0 (API 26) or later,

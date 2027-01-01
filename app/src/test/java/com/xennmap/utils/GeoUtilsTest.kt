@@ -37,6 +37,22 @@ class GeoUtilsTest {
         assert(d.isFinite() && d > 19_900_000)
     }
 
+    @Test fun `destination point 50 km out lands 50 km away on the same bearing`() {
+        val (lat, lon) = GeoUtils.destinationPoint(14.0, 121.0, 0.0, 50_000.0)
+        assertEquals(14.0 + 50_000.0 / 6_371_008.8 * 180.0 / Math.PI, lat, 1e-9)
+        assertEquals(121.0, lon, 1e-9)
+        for (bearing in listOf(0.0, 45.0, 137.5, 270.0)) {
+            val (la, lo) = GeoUtils.destinationPoint(14.0, 121.0, bearing, 50_000.0)
+            assertEquals(50_000.0, GeoUtils.haversine(14.0, 121.0, la, lo), 1.0)
+            assertEquals(0.0, GeoUtils.angleDelta(bearing, GeoUtils.initialBearing(14.0, 121.0, la, lo)), 0.01)
+        }
+    }
+
+    @Test fun `destination point wraps across the antimeridian`() {
+        val (_, lon) = GeoUtils.destinationPoint(0.0, 179.9, 90.0, 50_000.0)
+        assertEquals(-179.65, lon, 0.01)
+    }
+
     @Test fun `initial bearing cardinal directions`() {
         assertEquals(0.0, GeoUtils.initialBearing(0.0, 0.0, 1.0, 0.0), 1e-9)
         assertEquals(90.0, GeoUtils.initialBearing(0.0, 0.0, 0.0, 1.0), 1e-9)

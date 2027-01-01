@@ -9,6 +9,7 @@ import com.xennmap.domain.model.MapLayers
 import com.xennmap.domain.model.PlaceCategory
 import com.xennmap.domain.model.SavedPlace
 import com.xennmap.domain.model.TrackPoint
+import com.xennmap.ui.theme.Danger
 import com.xennmap.ui.theme.Primary
 import com.xennmap.ui.theme.Secondary
 import com.xennmap.ui.theme.Warning
@@ -197,8 +198,8 @@ class MapRenderer(private val context: Context) {
 
     private fun emptySources(style: org.maplibre.android.maps.Style) {
         listOf(
-            SRC_PLACES, SRC_PLACE_SELECTED, SRC_TRACK, SRC_TRACK_POINTS,
-            SRC_NAV, SRC_ACCURACY, SRC_LOCATION, SRC_SELECTED, SRC_PRESET,
+            SRC_PLACES, SRC_PLACE_SELECTED, SRC_TRACK, SRC_TRACK_GAP, SRC_TRACK_POINTS,
+            SRC_NAV, SRC_HEADING, SRC_ACCURACY, SRC_LOCATION, SRC_SELECTED, SRC_PRESET,
         ).forEach { id ->
             runCatching { style.addSource(GeoJsonSource(id, EMPTY_COLLECTION)) }
         }
@@ -228,6 +229,19 @@ class MapRenderer(private val context: Context) {
                     PropertyFactory.lineColor(Warning.toArgb()),
                     PropertyFactory.lineWidth(2.5f),
                     PropertyFactory.lineDasharray(arrayOf(2f, 1.5f)),
+                )
+            }
+        )
+        // Where GPS was lost or recording paused: dotted, so the trip reads as one path
+        // without pretending the boat's exact route there is known.
+        style.addLayer(
+            LineLayer(L_TRACK_GAP, SRC_TRACK_GAP).apply {
+                setProperties(
+                    PropertyFactory.lineColor(secondary),
+                    PropertyFactory.lineWidth(2f),
+                    PropertyFactory.lineDasharray(arrayOf(0.5f, 2f)),
+                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                    PropertyFactory.lineOpacity(0.7f),
                 )
             }
         )
@@ -290,6 +304,18 @@ class MapRenderer(private val context: Context) {
                     PropertyFactory.circleColor(android.graphics.Color.TRANSPARENT),
                     PropertyFactory.circleStrokeColor(white),
                     PropertyFactory.circleStrokeWidth(2.4f),
+                )
+            }
+        )
+        // Heading line: where the bow points, drawn under the position arrow.
+        style.addLayer(
+            LineLayer(L_HEADING, SRC_HEADING).apply {
+                setProperties(
+                    PropertyFactory.lineColor(Danger.toArgb()),
+                    PropertyFactory.lineWidth(3f),
+                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+                    PropertyFactory.lineOpacity(0.9f),
                 )
             }
         )
@@ -386,11 +412,14 @@ class MapRenderer(private val context: Context) {
         if (state.trackPoints !== trackJsonFor) {
             trackJsonFor = state.trackPoints
             trackLineJson = trackLine(state.trackPoints)
+            trackGapJson = trackGaps(state.trackPoints)
             trackPointsJson = trackPoints(thinned(state.trackPoints))
         }
         setGeoJson(style, SRC_TRACK, trackLineJson)
+        setGeoJson(style, SRC_TRACK_GAP, trackGapJson)
         setGeoJson(style, SRC_TRACK_POINTS, trackPointsJson)
         setGeoJson(style, SRC_NAV, navLine(state))
+        setGeoJson(style, SRC_HEADING, headingLine(state.fix, state.heading))
         setGeoJson(style, SRC_ACCURACY, accuracyPolygon(state.fix))
         setGeoJson(style, SRC_LOCATION, locationPoint(state.fix, state.heading))
         setGeoJson(
@@ -428,6 +457,7 @@ class MapRenderer(private val context: Context) {
         setVisible(style, L_PLACES, state.layers.savedPlacesVisible)
         setVisible(style, L_PLACE_SELECTED, state.selectedPlaceId != null || state.navActive)
         setVisible(style, L_TRACK, state.trackPoints.isNotEmpty())
+        setVisible(style, L_TRACK_GAP, state.trackPoints.size > 1)
         setVisible(style, L_TRACK_POINTS, state.trackPoints.size > 1)
         setVisible(style, L_NAV, state.navActive && state.navDestination != null)
         setVisible(style, L_SELECTED, state.selectedPoint != null)
@@ -492,6 +522,12 @@ class MapRenderer(private val context: Context) {
         })
     }
 
+    /** Dotted connectors from the end of each segment to the start of the next. */
+    private fun trackGaps(points: List<TrackPoint>): String =
+        GeoJsonBuilder.collection(points.zipWithNext().filter { (a, b) -> a.segmentId != b.segmentId }.map { (a, b) ->
+            GeoJsonBuilder.lineString(listOf(a.longitude to a.latitude, b.longitude to b.latitude), GeoJsonBuilder.props())
+        })
+
     private fun trackPoints(points: List<TrackPoint>): String =
         GeoJsonBuilder.collection(
             points.map { point ->
@@ -520,6 +556,7 @@ class MapRenderer(private val context: Context) {
     // Track JSON is rebuilt only when the breadcrumb list itself changes, not on every GPS tick.
     private var trackJsonFor: List<TrackPoint>? = null
     private var trackLineJson: String = EMPTY_COLLECTION
+    private var trackGapJson: String = EMPTY_COLLECTION
     private var trackPointsJson: String = EMPTY_COLLECTION
 
     /** Breadcrumb dots are decoration: cap them so long trips stay cheap to draw. */
@@ -527,6 +564,21 @@ class MapRenderer(private val context: Context) {
         if (points.size <= MAX_TRACK_DOTS) return points
         val step = (points.size + MAX_TRACK_DOTS - 1) / MAX_TRACK_DOTS
         return points.filterIndexed { i, _ -> i % step == 0 || i == points.lastIndex }
+    }
+
+    /** Great-circle line from the fix along [heading], [HEADING_LINE_METERS] long. */
+    private fun headingLine(fix: GpsFix?, heading: Float?): String {
+        fix ?: return EMPTY_COLLECTION
+        heading ?: return EMPTY_COLLECTION
+        // Round so tiny heading jitter does not re-tile the source on every compass tick.
+        val bearing = Math.round(heading * 2.0) / 2.0
+        val points = (0..HEADING_LINE_SEGMENTS).map { i ->
+            val (lat, lng) = com.xennmap.utils.GeoUtils.destinationPoint(
+                fix.latitude, fix.longitude, bearing, HEADING_LINE_METERS * i / HEADING_LINE_SEGMENTS,
+            )
+            lng to lat
+        }
+        return GeoJsonBuilder.collection(listOf(GeoJsonBuilder.lineString(points, GeoJsonBuilder.props())))
     }
 
     private fun locationPoint(fix: GpsFix?, heading: Float?): String {
@@ -581,8 +633,10 @@ class MapRenderer(private val context: Context) {
         const val SRC_PLACES = "xenn-places"
         const val SRC_PLACE_SELECTED = "xenn-place-selected"
         const val SRC_TRACK = "xenn-track"
+        const val SRC_TRACK_GAP = "xenn-track-gap"
         const val SRC_TRACK_POINTS = "xenn-track-points"
         const val SRC_NAV = "xenn-nav"
+        const val SRC_HEADING = "xenn-heading"
         const val SRC_ACCURACY = "xenn-accuracy"
         const val SRC_LOCATION = "xenn-location"
         const val SRC_SELECTED = "xenn-selected"
@@ -594,8 +648,12 @@ class MapRenderer(private val context: Context) {
         const val L_PRESET_FILL = "xenn-l-preset-fill"
         const val L_PRESET_LINE = "xenn-l-preset-line"
         const val L_TRACK = "xenn-l-track"
+        const val L_TRACK_GAP = "xenn-l-track-gap"
         const val L_TRACK_POINTS = "xenn-l-track-points"
         const val L_NAV = "xenn-l-nav"
+        const val L_HEADING = "xenn-l-heading"
+        const val HEADING_LINE_METERS = 200_000.0
+        const val HEADING_LINE_SEGMENTS = 32
         const val L_PLACES = "xenn-l-places"
         const val L_PLACE_SELECTED = "xenn-l-place-selected"
         const val L_ACCURACY = "xenn-l-accuracy"

@@ -93,6 +93,27 @@ class TrackPointFilterTest {
         assertTrue(filter.evaluate(at(0.0, 0.0, 1f), at(5.0, 0.0, 1f), 10_000, 3_000) is Decision.Accept)
     }
 
+    @Test fun `moving boats keep tighter spacing so turns are not cut`() {
+        val filter = TrackPointFilter()
+        // 10 m accuracy each: stopped needs 20 m, moving at 3 m/s needs only 10 m.
+        assertEquals(Decision.Reject(Reason.TOO_CLOSE), filter.evaluate(at(0.0, 0.0, 10f), at(12.0, 0.0, 10f), 1_000, 1_000))
+        assertTrue(filter.evaluate(at(0.0, 0.0, 10f), at(12.0, 0.0, 10f).copy(speedMps = 3f), 1_000, 1_000) is Decision.Accept)
+        assertEquals(Decision.Reject(Reason.TOO_CLOSE), filter.evaluate(at(0.0, 0.0, 10f), at(8.0, 0.0, 10f).copy(speedMps = 3f), 1_000, 1_000))
+    }
+
+    @Test fun `a 90 degree turn at 1 second fixes keeps its corner`() {
+        val filter = TrackPointFilter()
+        // 4 m/s east for 30 s, then north for 30 s, 6 m accuracy, Doppler speed reported.
+        val path = List(31) { at(0.0, 4.0 * it, 6f).copy(speedMps = 4f) } + List(30) { at(4.0 * (it + 1), 120.0, 6f).copy(speedMps = 4f) }
+        var last: TrackPointFilter.Sample? = null
+        val kept = mutableListOf<TrackPointFilter.Sample>()
+        path.forEach { p -> if (filter.evaluate(last, p, 1_000, 1_000) is Decision.Accept) { kept += p; last = p } }
+        // Corner point (120 m east, 0 north) must be within 8 m of a kept point.
+        val c = path[30]
+        val corner = kept.minOf { com.xennmap.utils.GeoUtils.distanceMeters(c.latitude, c.longitude, it.latitude, it.longitude) }
+        assertTrue("corner missed by $corner m", corner <= 8.0)
+    }
+
     @Test fun `a single GPS spike is rejected and does not stall recording`() {
         val filter = TrackPointFilter()
         val anchor = at(0.0, 0.0, 5f)

@@ -52,7 +52,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xennmap.data.maps.basemap.BasemapStatus
 import com.xennmap.domain.model.AppSettings
-import com.xennmap.domain.model.ChartDepth
 import com.xennmap.domain.model.ThemeMode
 import com.xennmap.presentation.common.MapCommand
 import com.xennmap.ui.components.ConfirmDialog
@@ -337,7 +336,7 @@ private fun MapScreenContent(
                     speedUnit = ui.settings.speedUnit,
                     depthUnit = ui.settings.depthUnit,
                     destinationDepth = ui.navDestinationDepth,
-                    liveDepth = ui.depthMeters?.let { ChartDepth(it, ui.depthDownloaded) },
+                    reading = gpsDepthReading,
                     onPauseResume = {
                         if (ui.navState.isActive) vm.pauseNavigation() else vm.resumeNavigation()
                     },

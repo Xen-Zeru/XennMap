@@ -11,7 +11,9 @@ import kotlin.math.max
  * kilometres of phantom distance over a long stop. This filter:
  *  - rejects fixes whose reported accuracy is worse than [MAX_ACCURACY_M];
  *  - requires each step to exceed both [MIN_STEP_M] and the combined
- *    uncertainty of the two fixes (the sum of both accuracy radii);
+ *    uncertainty of the two fixes (the sum of both accuracy radii). While GPS
+ *    reports real movement (Doppler speed >= [MOVING_SPEED_MPS]) only half of that
+ *    uncertainty is required, so turns keep their shape instead of being cut;
  *  - rejects physically implausible jumps above [MAX_SPEED_MPS], but after
  *    [MAX_CONSECUTIVE_JUMPS] in a row it accepts the new position as the start of a
  *    new segment (zero distance) so one bad anchor point can never stall recording.
@@ -26,6 +28,8 @@ class TrackPointFilter {
         val longitude: Double,
         /** Reported horizontal accuracy in metres; 0 or less means unknown. */
         val accuracyMeters: Float,
+        /** GPS (Doppler) speed of this fix in m/s; 0 when stopped or unknown. */
+        val speedMps: Float = 0f,
     )
 
     sealed interface Decision {
@@ -71,13 +75,18 @@ class TrackPointFilter {
         const val MAX_ACCURACY_M = 30f
         const val MIN_STEP_M = 4.0
         const val ACCURACY_FACTOR = 1.0
+        /** Spacing factor while moving: drift at anchor cannot fake a Doppler speed. */
+        const val MOVING_ACCURACY_FACTOR = 0.5
+        /** About 2 kn. Below this the full anti-drift spacing applies. */
+        const val MOVING_SPEED_MPS = 1.0f
         /** ~49 kn; well above any fishing banca or small motorboat. */
         const val MAX_SPEED_MPS = 25.0
         const val MAX_CONSECUTIVE_JUMPS = 5
 
         fun minimumStep(previous: Sample, next: Sample): Double {
             val uncertainty = previous.accuracyMeters.coerceAtLeast(0f) + next.accuracyMeters.coerceAtLeast(0f)
-            return max(MIN_STEP_M, ACCURACY_FACTOR * uncertainty)
+            val factor = if (next.speedMps >= MOVING_SPEED_MPS) MOVING_ACCURACY_FACTOR else ACCURACY_FACTOR
+            return max(MIN_STEP_M, factor * uncertainty)
         }
     }
 }

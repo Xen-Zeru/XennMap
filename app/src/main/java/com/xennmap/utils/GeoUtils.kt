@@ -96,6 +96,22 @@ object GeoUtils {
         return (deg + 360.0) % 360.0
     }
 
+    /**
+     * Point reached by travelling [distanceMeters] from (lat, lon) along the great circle
+     * that starts at [bearingDeg] (true). Returns (latitude, longitude).
+     */
+    fun destinationPoint(lat: Double, lon: Double, bearingDeg: Double, distanceMeters: Double): Pair<Double, Double> {
+        val delta = distanceMeters / EARTH_RADIUS_M
+        val theta = Math.toRadians(bearingDeg)
+        val phi1 = Math.toRadians(lat)
+        val lambda1 = Math.toRadians(lon)
+        val sinPhi2 = sin(phi1) * cos(delta) + cos(phi1) * sin(delta) * cos(theta)
+        val phi2 = kotlin.math.asin(sinPhi2.coerceIn(-1.0, 1.0))
+        val lambda2 = lambda1 + atan2(sin(theta) * sin(delta) * cos(phi1), cos(delta) - sin(phi1) * sinPhi2)
+        val lon2 = ((Math.toDegrees(lambda2) + 540.0) % 360.0) - 180.0
+        return Math.toDegrees(phi2) to lon2
+    }
+
     /** Normalises any angle to [0, 360). */
     fun normalizeDegrees(deg: Double): Double = ((deg % 360.0) + 360.0) % 360.0
 

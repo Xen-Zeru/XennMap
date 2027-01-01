@@ -652,7 +652,7 @@ class BackgroundSessionChecks(private val runner: Instrumentation) {
                     elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() - 16_000_000_000L)
                 check(stale.elapsedRealtimeNanos > 0) { "Policy fixture requires emulator uptime above sixteen seconds" }
                 fixtureGps(stale)
-                check(tracks.points(ownedId).size == beforeGap.size && field(sessions, "gapPending") == true)
+                check(tracks.points(ownedId).size == beforeGap.size && field(sessions, "lossPending") == true)
                 delay(2)
                 val resumed = fresh(first.latitude + 0.002)
                 check((resumed.elapsedRealtimeNanos - baselineFix.elapsedRealtimeNanos) in 1..9_999_999_999L)
@@ -663,7 +663,7 @@ class BackgroundSessionChecks(private val runner: Instrumentation) {
                 check(tracks.observeTracks().first().single { it.id == ownedId }.distanceMeters == distanceBeforeGap) {
                     "Gap recovery added a synthetic bridge to distance"
                 }
-                log("STATE FIXTURE: duplicate/compass suppressed; stationary accepted as fresh without append; 16s stale rejected; immediate fresh movement starts new segment with zero distance delta")
+                log("STATE FIXTURE: duplicate/compass suppressed; stationary accepted as fresh without append; 16s stale rejected; implausible jump after dropout starts new segment with zero distance delta")
                 // Blocked actor: StateFlow collectors enqueue only the latest sample.
                 // Preserve the loss generation even if no-fix itself is never processed.
                 @Suppress("UNCHECKED_CAST")
@@ -683,6 +683,34 @@ class BackgroundSessionChecks(private val runner: Instrumentation) {
                 check(tracks.observeTracks().first().single { it.id==ownedId }.distanceMeters==coalescedDistance)
             }
             log("STATE FIXTURE: lost→fresh while actor blocked preserved generation and split segment without bridge")
+            // v1.0.8: a short dropout followed by a fix the boat could really reach joins the line.
+            var joinCount=0
+            var joinSegment=0
+            var joinDistance=0.0
+            serialized {
+                val before=tracks.points(ownedId)
+                val last=before.last()
+                joinCount=before.size+1
+                joinSegment=last.segmentId
+                joinDistance=tracks.observeTracks().first().single { it.id==ownedId }.distanceMeters
+                delay(2_000) // 20 m in 2 s = 10 m/s: plausible for a boat.
+                @Suppress("UNCHECKED_CAST")
+                val source=field(locations,"mutableGps") as kotlinx.coroutines.flow.MutableStateFlow<GpsState>
+                val saved=source.value
+                val lost=saved.copy(fix=null,signal=GpsSignalState.NO_FIX,lossGeneration=saved.lossGeneration+1)
+                source.value=lost;delay(30)
+                source.value=lost.copy(fix=GpsFix(last.latitude+0.00018,last.longitude,4f,10f,0f,
+                    System.currentTimeMillis(),SystemClock.elapsedRealtimeNanos()),signal=GpsSignalState.GOOD,isStarted=true)
+                delay(30)
+            }
+            await("plausible fix after dropout records a point") { tracks.points(ownedId).size>=joinCount }
+            serialized {
+                check(tracks.points(ownedId).last().segmentId==joinSegment) { "Short plausible dropout split the segment" }
+                val added=tracks.observeTracks().first().single { it.id==ownedId }.distanceMeters-joinDistance
+                check(added in 15.0..25.0) { "Joined dropout should add ~20 m, added $added" }
+                check(field(sessions,"lossPending")==false)
+            }
+            log("STATE FIXTURE: short dropout + plausible fix joined the same segment and counted its distance")
             sessions.pauseRecording()
             await("policy pause drained provider") { sessions.recording.value?.isPaused==true && !locations.gpsState.value.isStarted }
             val cached=GpsFix(11.3,123.9,4f,0f,0f,System.currentTimeMillis(),SystemClock.elapsedRealtimeNanos())

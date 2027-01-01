@@ -209,10 +209,13 @@ Reopening reconnects to a running service without duplication. Swiping the task
 away does not intentionally stop sessions. Process termination, Android Task
 Manager Stop, force-stop and reboot can interrupt work; the next launch offers
 explicit Resume/End, rather than automatically restarting. Recording Resume uses
-the same trip and a new segment. No points or distance are invented across known
-gaps, Pause/Resume or recovery. Recording retains the existing interval and 4 m
-movement policy: fresh stationary fixes update location/guidance, but only the
-first point of a segment is saved until the movement threshold is met.
+the same trip and a new segment. A GPS dropout under 60 s is joined to the line
+only when the next fix is reachable at a realistic boat speed; longer losses,
+impossible jumps, Pause/Resume and recovery start a new segment with no invented
+distance, drawn on the map as a dotted connector. Recording defaults to a 1 s
+interval with a 4 m movement floor (tighter spacing while GPS reports movement):
+fresh stationary fixes update location/guidance, but only the first point of a
+segment is saved until the movement threshold is met.
 
 Android or manufacturer restrictions can still interrupt execution. Samsung
 was tested for 15 minutes locked while USB charging, with service continuity and
