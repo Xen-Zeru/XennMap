@@ -173,7 +173,8 @@ or clear their data to force this APK onto an existing test device.
 Local v1.1.0 metadata: `versionName=1.1.0`, `versionCode=12`. The prepared signed APK
 and checksum are in ignored `dist/`; the release checksum file identifies the published artifact. The production certificate
 fingerprint and signing-backup instructions are documented below. Published
-v1.0.3–v1.0.9 remain unchanged.
+v1.0.3–v1.0.7 remain unchanged; v1.0.8 and v1.0.9 were not published separately and
+are included in v1.1.0.
 
 ## GPS, maps and guidance limitations
 
@@ -390,7 +391,7 @@ debug-key fallback; missing credentials produce an unsigned validation build.
 
 Verify with Android SDK `apksigner verify --verbose --print-certs` and
 `aapt dump badging`, then copy only the verified release-signed APK to ignored
-`dist/XennMap-v1.0.7.apk` and generate its SHA-256. The production certificate
+`dist/XennMap-v1.1.0.apk` and generate its SHA-256. The production certificate
 SHA-256 fingerprint is:
 
 ```text

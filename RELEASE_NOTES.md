@@ -1,7 +1,8 @@
 # XennMap v1.1.0
 
 Stable release: **1.1.0 / code 12**, `com.xennmap`, Android 8.0 (API 26) or later,
-target API 35. Same production signing identity. Includes everything in v1.0.9.
+target API 35. Same production signing identity. v1.0.8 and v1.0.9 were not published
+separately; their changes (below) ship in this release.
 
 - **Map locked to the PAR:** the map can no longer be dragged away from the
   Philippines. Its centre stays inside the Philippine Area of Responsibility box
