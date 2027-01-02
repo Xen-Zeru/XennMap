@@ -157,6 +157,8 @@ class LocationsViewModel @Inject constructor(
 
     fun startNavigation(place: SavedPlace) {
         navigationSession.start(place)
+        // Straight into navigation on the map: no place card asking to Navigate again.
+        commandBus.send(MapCommand.FlyToPlace(place.id, place, openSheet = false))
     }
 
     fun toggleFavorite(place: SavedPlace) {

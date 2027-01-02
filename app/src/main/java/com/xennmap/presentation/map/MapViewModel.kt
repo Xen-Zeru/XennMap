@@ -504,7 +504,7 @@ class MapViewModel @Inject constructor(
 
     fun startNavigation(place: SavedPlace) {
         navigationSession.start(place)
-        commandBus.send(MapCommand.FlyToPlace(place.id, place))
+        commandBus.send(MapCommand.FlyToPlace(place.id, place, openSheet = false))
         _uiState.update { it.copy(placeSheetVisible = false, selectedPlace = null) }
     }
 
