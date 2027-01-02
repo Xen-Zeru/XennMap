@@ -224,11 +224,11 @@ private fun XennTabBar(tabs: List<BottomTab>, currentRoute: String?, onSelect: (
                         Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(
+                    com.xennmap.ui.components.FitText(
                         tab.label,
                         style = MaterialTheme.typography.labelMedium,
                         color = if (selected) MaterialTheme.colorScheme.onSurface else tint,
-                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 2.dp),
                     )
                 }
             }

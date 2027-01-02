@@ -336,7 +336,7 @@ fun SelectedPointSheet(
                 OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1.2f)) {
                     Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Navigate", maxLines = 1)
+                    com.xennmap.ui.components.FitText("Navigate")
                 }
                 OutlinedButton(onClick = onCancel, modifier = Modifier.weight(0.6f)) {
                     Icon(

@@ -271,15 +271,15 @@ private fun PlaceCard(
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = onOpenOnMap, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
+                OutlinedButton(onClick = onOpenOnMap, modifier = Modifier.weight(0.75f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(XennIcons.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Map", maxLines = 1)
+                    com.xennmap.ui.components.FitText("Map")
                 }
-                OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
+                OutlinedButton(onClick = onNavigate, modifier = Modifier.weight(1.25f).heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(XennIcons.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Navigate", maxLines = 1)
+                    com.xennmap.ui.components.FitText("Navigate")
                 }
                 IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
                     Icon(XennIcons.Edit, contentDescription = "Edit ${place.name}", tint = XennThemeExtended.colors.textSecondary)

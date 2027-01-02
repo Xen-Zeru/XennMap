@@ -10,7 +10,8 @@ import javax.inject.Singleton
 
 /** One-shot commands that drive the map camera/layers from other screens. */
 sealed interface MapCommand {
-    data class FlyToPlace(val placeId: Long, val place: SavedPlace) : MapCommand
+    /** [openSheet] false = just frame the place (e.g. navigation already started), no place card. */
+    data class FlyToPlace(val placeId: Long, val place: SavedPlace, val openSheet: Boolean = true) : MapCommand
     data class FlyTo(val latitude: Double, val longitude: Double, val zoom: Double? = null) : MapCommand
     data class ShowTrack(val trackId: Long?) : MapCommand
     data class ShowPresetArea(val preset: RegionPreset) : MapCommand

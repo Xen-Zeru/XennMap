@@ -20,6 +20,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -310,3 +313,31 @@ fun Disclaimer(modifier: Modifier = Modifier) {
 }
 
 const val DISCLAIMER_TEXT = "Navigation assistance only — not a substitute for official charts or safe watchkeeping."
+
+/**
+ * One-line label that shrinks its font (down to 70 %) instead of being cut off, so
+ * "Navigate" never shows as "Naviga" on narrow phones or with large system text.
+ */
+@Composable
+fun FitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+) {
+    val base = style.fontSize.takeIf { it != androidx.compose.ui.unit.TextUnit.Unspecified } ?: 14.sp
+    var scale by androidx.compose.runtime.remember(text, base) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    var ready by androidx.compose.runtime.remember(text, base) { androidx.compose.runtime.mutableStateOf(false) }
+    Text(
+        text = text,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        style = style.copy(fontSize = base * scale),
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { result ->
+            if (result.didOverflowWidth && scale > 0.7f) scale = (scale * 0.92f).coerceAtLeast(0.7f)
+            else ready = true
+        },
+    )
+}

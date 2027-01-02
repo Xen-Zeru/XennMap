@@ -206,7 +206,7 @@ private fun MapScreenContent(
             when (command) {
                 is MapCommand.FlyToPlace -> {
                     engine.flyTo(command.place.latitude, command.place.longitude, 13.0)
-                    vm.selectPlace(command.place.id)
+                    if (command.openSheet) vm.selectPlace(command.place.id)
                 }
                 is MapCommand.FlyTo -> engine.flyTo(command.latitude, command.longitude, command.zoom)
                 is MapCommand.CenterOnMe -> {

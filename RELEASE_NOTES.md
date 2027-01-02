@@ -1,3 +1,15 @@
+# XennMap v1.1.1
+
+Stable release: **1.1.1 / code 13**, `com.xennmap`, Android 8.0 (API 26) or later,
+target API 35. Same production signing identity. Includes everything in v1.1.0.
+
+- **Navigate goes straight to the map:** tapping Navigate on a saved place (Locations,
+  the Navigate tab or the map) now opens the map already navigating and recording.
+  The extra place card asking you to Navigate again no longer pops up.
+- **"Navigate" label fixed:** the bottom tab bar and the Map/Navigate buttons on
+  Locations cards no longer cut words off ("Naviga", "Locatio") on narrow phones or
+  with large system text; the label shrinks slightly to fit instead.
+
 # XennMap v1.1.0
 
 Stable release: **1.1.0 / code 12**, `com.xennmap`, Android 8.0 (API 26) or later,

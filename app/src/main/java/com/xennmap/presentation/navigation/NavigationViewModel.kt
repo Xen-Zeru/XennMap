@@ -140,7 +140,7 @@ class NavigationViewModel @Inject constructor(
 
     fun startNavigation(place: SavedPlace) {
         navigationSession.start(place)
-        commandBus.send(MapCommand.FlyToPlace(place.id, place))
+        commandBus.send(MapCommand.FlyToPlace(place.id, place, openSheet = false))
     }
 
     fun pause() = navigationSession.pause()
@@ -151,6 +151,6 @@ class NavigationViewModel @Inject constructor(
 
     fun showOnMap() {
         val destination = navigationSession.state.value.destination ?: return
-        commandBus.send(MapCommand.FlyToPlace(destination.id, destination))
+        commandBus.send(MapCommand.FlyToPlace(destination.id, destination, openSheet = false))
     }
 }
